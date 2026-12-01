@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Raw source downloads (rebuilt by the pipeline)
+raw/
+*.sqlite
+*.db
+
+# Front end
+node_modules/
+web/dist/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
