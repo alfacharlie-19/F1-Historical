@@ -1,6 +1,6 @@
 # F1 historical dashboard: plan
 
-Written 1 December 2026. **Status: proposed, not yet approved.** The open questions are at the end. The working copy of this plan is a Claude Doc; this file is a snapshot of it.
+Written 1 December 2026, revised 2 December 2026. **Status: source, stack and Indy 500 handling approved; eras cut to 9. Phase 1 starts after this revision is reviewed.** The working copy of this plan is a Claude Doc; this file is a snapshot of it.
 
 Use F1DB as the single source of record, build everything in a small Python + DuckDB pipeline, and publish precomputed JSON to a static site on GitHub Pages. Total cost is $0 a month. The whole dataset is a few megabytes, so BigQuery, DuckDB-WASM and any server are more machinery than this needs.
 
@@ -25,27 +25,29 @@ F1DB is the best fit for both jobs: it covers 1950 to now in one downloadable SQ
 Data caveats handled in the pipeline:
 
 - **Non-championship races** aren't in F1DB or Jolpica, so they can't be counted by accident. The README will say so.
-- **The Indianapolis 500** (1950-1960) is in both, because it was a World Championship round for drivers. It will be tagged `is_indy500` with a site-wide toggle. It never counted for constructors (1958-1960).
+- **The Indianapolis 500** (1950-1960) is in both, because it was a World Championship round for drivers. It will be tagged `is_indy500` and counted by default, with a site-wide toggle to exclude it. It never counted for constructors (1958-1960).
 
 The APIs couldn't be called directly from the planning environment (its network proxy blocks those hosts), so the status column comes from each project's own docs and release pages. Phase 1 starts by downloading F1DB and confirming row counts.
 
 ## 2. Data volume
 
-About 150,000 rows in total, roughly 3-5 MB as Parquet and under 1 MB of gzipped JSON per typical page load. These are estimates from known race and entry counts; phase 1 replaces them with real counts.
+About 190,000 rows across the tables we need, and 3-5 MB once trimmed to what the site publishes. These are real counts from the F1DB release downloaded on 2 December 2026, which already includes the Qatar GP (round 22, 29 November). The full F1DB file is 74 MB uncompressed (16 MB zipped) because it carries practice, warm-up and other data we won't publish.
 
-| Table | Approx. rows, 1950-2026 | Why |
-| --- | --- | --- |
-| Races | ~1,170 | Championship rounds |
-| Race results | ~27,000 | ~23 entries per race on average |
-| Starting grid | ~26,000 | One per starter |
-| Qualifying | ~30,000 | Includes non-qualifiers and pre-qualifying |
-| Sprint results + sprint grid | ~1,600 | 2021 onward |
-| Fastest laps | ~1,200 | Ties in the 1950s |
-| Driver standings per round | ~36,000 | Every classified driver after every round |
-| Constructor standings per round | ~13,000 | 1958 onward |
-| Drivers, constructors, circuits | ~1,800 | Reference tables |
+| F1DB table | Rows, 1950-2026 R22 |
+| --- | --- |
+| Races | 1,172 |
+| Race results | 27,775 |
+| Qualifying (final classification) | 27,192 |
+| Starting grid | 26,012 |
+| Fastest laps (every driver's best lap) | 17,322 |
+| Driver standings per round | 21,710 |
+| Constructor standings per round | 10,731 |
+| Sprint results / sprint grid / sprint qualifying | 612 / 611 / 488 |
+| Pre-qualifying | 647 |
+| Season entrant-driver links | 3,886 |
+| Drivers / constructors / circuits | 921 / 187 / 78 |
 
-Lap times and pit stops are left out; none of the planned views need them.
+Lap-level data and pit stops (22,831 rows) are left out; none of the views need them. F1DB's per-round driver standings appear to list only drivers with points, which is fine for validation; the site's own standings will include everyone.
 
 ## 3. Storage and hosting
 
@@ -106,20 +108,18 @@ Validation covers every season. Hand-checked first: 1950, 1954, 1958, 1964, 1976
 
 Best possible counted total = best-N of (actual results so far plus a maximum score in every remaining round), including sprint, fastest lap and known multipliers. Constructors' maximum is a 1-2 finish (one car's win before 1979). Eliminated when best possible is below the leader's current counted total; clinched when nobody else can reach the leader. Exact ties go to countback and show as "alive only on countback".
 
-### Proposed eras (editable in `eras.csv`)
+### Eras (editable in `eras.csv`)
+
+Cut from 13 to 9. Each boundary is a change big enough to reshuffle the competitive order.
 
 | Era | Years | Boundary reason |
 | --- | --- | --- |
-| Front-engine pioneers | 1950-1953 | 4.5 L / 1.5 L supercharged; 1952-53 run to F2 rules |
-| 2.5-litre | 1954-1960 | 2.5 L engines; rear-engine cars take over by 1959-60 |
+| Early years | 1950-1960 | Front-engined cars; 4.5 L, then 2.5 L from 1954. Rear engines take over by 1959-60 |
 | 1.5-litre | 1961-1965 | 1.5 L engine formula |
 | 3-litre | 1966-1976 | 3.0 L formula; wings arrive 1968 |
-| Ground effect | 1977-1982 | Venturi floors; turbos arrive |
-| Flat-bottom turbo | 1983-1988 | Flat floors mandated; turbo peak until the 1989 ban |
-| Naturally aspirated 3.5 L | 1989-1994 | Turbo ban; active suspension, banned for 1994 |
-| V10 | 1995-2005 | 3.0 L; grooved tyres and narrow cars from 1998 |
-| V8 | 2006-2008 | 2.4 L V8 |
-| Aero reset | 2009-2013 | New aero rules, KERS, slicks return |
+| Ground effect and turbo | 1977-1988 | Venturi floors, then flat floors from 1983; turbos until the 1989 ban |
+| Naturally aspirated | 1989-2005 | 3.5 L, then 3.0 L V10 from 1995; active aids banned for 1994 |
+| V8 | 2006-2013 | 2.4 L V8; 2009 aero reset, KERS and slicks fall inside it |
 | Turbo hybrid | 2014-2021 | 1.6 L V6 hybrid power units |
 | Ground effect returns | 2022-2025 | Venturi floors, 18-inch wheels |
 | 2026 rules | 2026- | New power units, active aero, smaller cars |
@@ -155,11 +155,11 @@ Each phase lands as its own pull request and ends with something usable.
 5. **Era and all-time views.** Editable eras, championships, all-time leaders with era and year-range filters.
 6. **README and polish.**
 
-## Open questions
+## Decisions (2 December 2026)
 
-- Approve F1DB as the main source and the static-site approach, or change them.
-- Indy 500 counted by default (matches official records), or not?
-- Keep 13 eras, or fewer (e.g. merge 1950-1960 and 2006-2013)?
+- F1DB as the main source and the static-site stack: approved.
+- Indy 500 (1950-1960) counts by default, matching official records. A toggle can turn it off.
+- Eras cut to 9 (section 5).
 
 ## Sources
 
