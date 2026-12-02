@@ -1,6 +1,6 @@
 # F1 historical dashboard: plan
 
-Written 1 December 2026, revised 2 December 2026. **Status: source, stack and Indy 500 handling approved; eras cut to 9. Phase 1 starts after this revision is reviewed.** The working copy of this plan is a Claude Doc; this file is a snapshot of it.
+Written 1 December 2026, revised 2 December 2026. **Status: source, stack and Indy 500 handling approved; eras cut to 9. The build happens separately in Claude Code.** The working copy of this plan is a Claude Doc; this file is a snapshot of it.
 
 Use F1DB as the single source of record, build everything in a small Python + DuckDB pipeline, and publish precomputed JSON to a static site on GitHub Pages. Total cost is $0 a month. The whole dataset is a few megabytes, so BigQuery, DuckDB-WASM and any server are more machinery than this needs.
 
@@ -63,6 +63,15 @@ Recommendation: a plain static site on GitHub Pages, fed by JSON files that the 
 | BigQuery + Looker Studio | Pennies | Low infra, but per-round elimination logic is awkward | Load job after each race | Overkill for 150k rows |
 
 The data layer stays independent: the pipeline writes versioned JSON plus a Parquet copy of every table to `data/`, which any front end can read.
+
+### Public repo and search visibility (decided 2 December 2026)
+
+The repo is public, which keeps GitHub Pages and Actions free on a personal account.
+
+- **The site stays out of search results** via `<meta name="robots" content="noindex">` on every page. Anyone with the link can use it. Don't also disallow crawlers in `robots.txt`: a blocked crawler never sees the noindex tag, and the bare URL can still be listed if someone links to it.
+- **The repo itself is searchable** on GitHub and can appear in Google. Keep keys and personal notes out of commits.
+- **Attribution:** README and site footer credit F1DB (CC BY 4.0) and say the project is unofficial.
+- **Scheduled Actions pause after 60 days without repo activity.** The off-season (early December to early March) is about 90 days with no race data, so the update job refreshes a last-checked date in `data/manifest.json` once a month to keep a commit landing. If it pauses anyway, re-enable it in the Actions tab.
 
 ## 4. Update pipeline
 
