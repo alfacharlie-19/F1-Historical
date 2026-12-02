@@ -1,6 +1,6 @@
 # F1 historical dashboard: plan
 
-Written 1 December 2026, revised 2 December 2026. **Status: source, stack and Indy 500 handling approved; eras cut to 9. The build happens separately in Claude Code.** The working copy of this plan is a Claude Doc; this file is a snapshot of it.
+Written 1 December 2026, revised 2 December 2026. **Status: source, stack and Indy 500 handling approved; era boundaries still open. The build happens separately in Claude Code.** The working copy of this plan is a Claude Doc; this file is a snapshot of it.
 
 Use F1DB as the single source of record, build everything in a small Python + DuckDB pipeline, and publish precomputed JSON to a static site on GitHub Pages. Total cost is $0 a month. The whole dataset is a few megabytes, so BigQuery, DuckDB-WASM and any server are more machinery than this needs.
 
@@ -119,7 +119,7 @@ Best possible counted total = best-N of (actual results so far plus a maximum sc
 
 ### Eras (editable in `eras.csv`)
 
-Cut from 13 to 9. Each boundary is a change big enough to reshuffle the competitive order.
+Open question: these 9 boundaries are a working draft, cut from 13. Each boundary is a change big enough to reshuffle the competitive order.
 
 | Era | Years | Boundary reason |
 | --- | --- | --- |
@@ -168,7 +168,91 @@ Each phase lands as its own pull request and ends with something usable.
 
 - F1DB as the main source and the static-site stack: approved.
 - Indy 500 (1950-1960) counts by default, matching official records. A toggle can turn it off.
-- Eras cut to 9 (section 5).
+- Eras: still open. The 9 in section 5 are the working draft; one option is splitting 1989-2005 at 1995 (3.5 L vs 3.0 L V10).
+
+## 7. Pages and charts
+
+Five pages cover every requirement: Season, Race, Era, All-time and About the data. Every chart reads a precomputed `mart` table, so the front end only filters and draws. This adds two tables to the data model: `mart.race_results` (one row per driver per session, with qualifying, grid, finish, status and points joined) and `mart.champions` (one row per season and championship). Two optional pages (driver and constructor profiles) are listed at the end; I'd leave them out of the first build.
+
+**Site-wide controls:** a "data as of" stamp (last race and F1DB version), an Indy 500 toggle (on by default, only visible where 1950-1960 is in range), and the same colour for each team everywhere.
+
+### Season page (any year)
+
+Controls: year picker, Drivers / Constructors toggle, "as of round" slider, and a highlight picker for up to 4 competitors. The constructors toggle is disabled for 1950-1957, when there was no constructors' championship, with a note saying so.
+
+| Element | Type | Fed by | Covers |
+| --- | --- | --- | --- |
+| Championship position by round | Bump chart, one line per competitor, team colours; markers where a driver changed team | `mart.standings_by_round` | Position per round; drivers who changed teams |
+| Cumulative points by round | Line chart. In dropped-score years, a solid line for counted points and a faint line for gross points | `mart.standings_by_round`, `mart.points` | Cumulative points per round; dropped scores |
+| Title race (remaining points) | Per contender, a bar from current points to maximum possible, against the leader's current total. Eliminated contenders greyed, clinch marked, countback-only ties labelled. Follows the round slider | `mart.standings_by_round` | Max points still available, gap to leader, eliminated / clinched |
+| Standings table (as of selected round) | Table: position, name, team(s), points, sprint points, counted / dropped, wins, gap to leader, max possible, status | `mart.standings_by_round`, `mart.points` | Standings; sprint points in totals |
+| Results matrix | Grid: rows are competitors, columns are rounds, each cell shows finish position (or DNF / DSQ / DNS / NC), shaded by result, with a small sprint marker on sprint weekends. Click a column to open the Race page | `mart.race_results` | Race-by-race results at a glance; sprint shown separately |
+
+### Race page (one round)
+
+Controls: previous / next round, Race / Sprint tab on sprint weekends.
+
+| Element | Type | Fed by | Covers |
+| --- | --- | --- | --- |
+| Race results | Table: finish, driver, team, qualifying position, grid position, places gained vs grid, places gained vs qualifying, status (Finished / DNF / DSQ / DNS / NC) with the reason, laps, race points, fastest-lap marker, shared-drive marker | `mart.race_results` | Finishing order, why drivers didn't finish, qualifying vs grid vs finish, points |
+| Qualifying to grid to finish | Dot plot with three dots per driver joined by lines, so grid penalties and pit-lane starts stand out separately from race gains | `mart.race_results` | Positions gained or lost; grid not treated as qualifying |
+| Sprint results | Same table for the sprint (sprint qualifying, sprint grid, finish, sprint points) | `mart.race_results` (session = sprint) | Sprint results and points shown separately |
+| Championship impact | Small table: points and position before and after the round, and max possible after it | `mart.standings_by_round` | Links each race to the title race |
+
+### Era page
+
+Controls: era picker (from `eras.csv`), custom year range, Drivers / Constructors toggle.
+
+| Element | Type | Fed by | Covers |
+| --- | --- | --- | --- |
+| Champions of the era | Strip of seasons, each coloured by the champion's team, labelled with the driver | `mart.champions` | Era context |
+| Era leaders | Same leaderboard as All-time, pre-filtered to the era | `mart.season_stats` | Leaders by era |
+| Team dominance | Stacked bars per season showing share of wins by constructor | `mart.season_stats` | Addition: shows who owned each era |
+
+### All-time page
+
+Controls: era filter (multi-select), year range, Drivers / Constructors toggle, Totals / Per start toggle.
+
+| Element | Type | Fed by | Covers |
+| --- | --- | --- | --- |
+| Championships by driver | Horizontal bar chart, top 25, bars split by the team each title was won with | `mart.champions` | Championships by driver |
+| Championships by constructor | Horizontal bar chart | `mart.champions` | Championships by constructor |
+| Champions timeline | One row per season since 1950, driver and constructor champion, team colours | `mart.champions` | Context; easy reference |
+| Leaderboard | Table with tabs for wins, poles, podiums, fastest laps, starts and points, top 50, filterable by era and year range | `mart.season_stats` | All-time leaders with era filter |
+
+### About the data page
+
+| Element | Type | Fed by | Covers |
+| --- | --- | --- | --- |
+| Scoring rules by season | Table generated from the config files | `config.*` | Shows the era-correct rules |
+| Validation status | Table of seasons that don't match official standings, with the reason. Those seasons also get a warning badge on the Season page | validation report | Flags mismatched seasons |
+| Sources and choices | F1DB attribution; Indy 500 handling; non-championship races excluded; definitions | static text | Attribution; flagged choices |
+
+### Requirement coverage
+
+| Your requirement | Where it lives |
+| --- | --- |
+| Standings race by race, cumulative points and position per round | Season: position chart, points chart, results matrix |
+| Drivers / constructors toggle | Season and Era controls |
+| Race results: order, DNF / DSQ / DNS / NC and why, qualifying vs finish, points | Race page: results table and dot plot |
+| Sprint results and points separately and in totals | Race page sprint tab; sprint column in the Season standings; sprint marker in the matrix |
+| Max points still available, gap, eliminated / clinched | Season: title race chart and standings table |
+| Filter by regulation era, adjustable boundaries | Era page; `eras.csv` (boundaries still open) |
+| All-time championships by driver and constructor | All-time page |
+| All-time leaders in wins, poles, podiums, fastest laps, starts, points, filterable by era | All-time leaderboard |
+| Era-correct points from a config table | Pipeline; shown on About the data |
+| Check against official standings and flag mismatches | Validation in the pipeline; About the data page; Season badge |
+| Consistent team colours; drivers who changed teams | `team_colors.csv`; markers on Season charts |
+| Grid position is not qualifying position | Separate columns and dots on the Race page |
+| Flag Indy 500 and non-championship choices | Indy toggle; About the data |
+
+### Gaps and definitions to settle
+
+- **All-time points mislead.** A win has been worth 25 points since 2010, against 8 to 10 before, so the all-time points list will be almost all modern drivers. I'd keep official points as the default and add "points as % of the maximum available that season" beside it. I would not re-score history under today's system.
+- **Proposed definitions to confirm before building:** a start is taking the race start (DNQ and DNS don't count); pole is first in qualifying, not first on the grid; a shared drive counts as a start for each driver; a podium in a shared car counts for each driver who shared it.
+- **Shared fastest laps** in the 1950s count as a fastest lap for each driver involved.
+- **Optional driver and constructor pages** (career totals, season-by-season finishes, teammates). Useful, but not in your list. I'd add them after phase 5 if you want them.
+- **Mobile:** the results matrix needs horizontal scrolling on a phone. Everything else fits a single column.
 
 ## Sources
 
