@@ -1,0 +1,25 @@
+season_from,season_to,championship,race_scale,sprint_scale,fastest_lap_points,fastest_lap_rule,shared_drive,cars_scoring,count_indy500,countback,notes
+1950,1957,driver,s1950,,1,any,split,all,true,scoring,Fastest-lap point split between tied drivers; shared-drive points split equally
+1958,1959,driver,s1950,,1,any,none,all,true,scoring,Shared cars score nothing from 1958
+1960,1960,driver,s1960,,0,,none,all,true,scoring,Sixth place scores; fastest-lap point dropped
+1961,1990,driver,s1961,,0,,none,all,true,scoring,Win worth 9
+1991,1999,driver,s1991,,0,,none,all,true,scoring,Win worth 10
+2000,2002,driver,s1991,,0,,none,all,true,all,F1DB orders non-scorers by every finishing position from 2000
+2003,2009,driver,s2003,,0,,none,all,true,all,Points to eighth
+2010,2018,driver,s2010,,0,,none,all,true,all,25-18-15
+2019,2020,driver,s2010,,1,top10,none,all,true,all,Fastest-lap point for a top-10 finisher
+2021,2021,driver,s2010,sprint2021,1,top10,none,all,true,all,Sprints score 3-2-1
+2022,2024,driver,s2010,sprint2022,1,top10,none,all,true,all,Sprints score 8 down to 1
+2025,2099,driver,s2010,sprint2022,0,,none,all,true,all,Fastest-lap point dropped
+1958,1959,constructor,s1950,,0,,none,best,false,scoring,Best-placed car only; no fastest-lap point; Indy 500 never counted
+1960,1961,constructor,s1960,,0,,none,best,false,scoring,Win worth 8 for constructors through 1961
+1962,1978,constructor,s1961,,0,,none,best,false,scoring,Best-placed car only
+1979,1990,constructor,s1961,,0,,none,all,false,scoring,Every car scores from 1979
+1991,1999,constructor,s1991,,0,,none,all,false,scoring,
+2000,2002,constructor,s1991,,0,,none,all,false,all,
+2003,2009,constructor,s2003,,0,,none,all,false,all,
+2010,2018,constructor,s2010,,0,,none,all,false,all,
+2019,2020,constructor,s2010,,1,top10,none,all,false,all,
+2021,2021,constructor,s2010,sprint2021,1,top10,none,all,false,all,
+2022,2024,constructor,s2010,sprint2022,1,top10,none,all,false,all,
+2025,2099,constructor,s2010,sprint2022,0,,none,all,false,all,

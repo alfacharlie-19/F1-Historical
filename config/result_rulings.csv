@@ -1,0 +1,22 @@
+season,round,session,driver_id,position_text,ruling,points,reason
+1953,5,race,alberto-ascari,4,no_fastest_lap,,French GP: fastest lap credited to Fangio alone
+1956,2,race,juan-manuel-fangio,4,fixed_points,0,Monaco GP: Fangio scored nothing for the shared fourth place; Castellotti kept his half
+1957,5,race,maurice-trintignant,4,fixed_points,3,British GP: Trintignant credited the full fourth-place points
+1957,5,race,peter-collins,4,fixed_points,0,British GP: Collins scored nothing for taking over Trintignant's car
+1958,8,race,bruce-mclaren,5,ineligible_no_pass,,German GP: Formula 2 class entry; points not reassigned
+1958,8,race,edgar-barth,6,ineligible_no_pass,,German GP: Formula 2 class entry; points not reassigned
+1958,8,race,ian-burgess,7,ineligible_no_pass,,German GP: Formula 2 class entry; points not reassigned
+1958,8,race,tony-marsh,8,ineligible_no_pass,,German GP: Formula 2 class entry; points not reassigned
+1958,10,race,masten-gregory,4,ineligible_no_pass,,Italian GP: car shared with Carroll Shelby; shared cars scored nothing from 1958
+1963,4,race,graham-hill,3,ineligible_no_pass,,French GP: push start on the grid; finish stood but no points
+1967,7,race,jackie-oliver,5,ineligible_pass_down,,German GP: Formula 2 class entry
+1967,7,race,alan-rees,7,ineligible_pass_down,,German GP: Formula 2 class entry
+1969,7,race,henri-pescarolo,5,ineligible_pass_down,,German GP: Formula 2 class entry
+1969,7,race,richard-attwood,6,ineligible_pass_down,,German GP: Formula 2 class entry
+1969,7,race,kurt-ahrens-jr,7,ineligible_pass_down,,German GP: Formula 2 class entry
+1969,7,race,rolf-stommelen,8,ineligible_pass_down,,German GP: Formula 2 class entry
+1969,7,race,peter-westbury,9,ineligible_pass_down,,German GP: Formula 2 class entry
+1969,7,race,xavier-perrot,10,ineligible_pass_down,,German GP: Formula 2 class entry
+1984,14,race,jo-gartner,5,ineligible_no_pass,,Italian GP: Osella's second car was not entered for the championship
+1984,14,race,gerhard-berger,6,ineligible_no_pass,,Italian GP: ATS's second car was not entered for the championship
+1987,16,race,yannick-dalmas,5,ineligible_no_pass,,Australian GP: Larrousse's second car was not entered for the championship

@@ -1,0 +1,8 @@
+# Hand-entered corrections applied on top of F1DB when it is slow or wrong.
+# - race: 2026-23          # season-round
+#   session: race          # race | sprint
+#   driver_id: some-driver
+#   field: position_text
+#   value: DSQ
+#   source: https://...
+[]

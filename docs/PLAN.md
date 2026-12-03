@@ -103,6 +103,9 @@ One GitHub Action rebuilds the entire dataset from the newest F1DB release whene
 | `season_rules` | season, championship, round_from | Race scale, sprint scale, fastest-lap points and eligibility, shared-drive rule, constructor rule (best car / all cars), Indy counted or not |
 | `drop_rules` | season, championship, block | Best N results counted per block of rounds (handles split seasons) |
 | `race_adjustments` | race_id, session | Multiplier and reason: half points, 2014 double points, shortened-race scales from 2022 |
+| `result_rulings` | race, session, driver | Results that score nothing (F2 entries, push starts, unregistered cars) or a fixed amount. Added in Phase 1 |
+| `points_penalties` | race, championship, competitor | Points deductions, e.g. constructors' penalties. Added in Phase 1 |
+| `exclusions` | season, championship, competitor | Excluded from a championship. Added in Phase 1 |
 
 Rules to cover:
 
@@ -193,10 +196,22 @@ Each phase lands as its own pull request and ends with something usable.
 - Team colour per constructor-season in config; logos for recent teams only; flags from country codes.
 - Current-season calendar on Season, "next race" card on Home, both from the normal post-race rebuild.
 
+## Phase 1 findings (2 December 2026)
+
+Built against F1DB v2026.22.0. Recomputed points match F1DB's official standings for all 146 season-championships (77 driver, 69 constructor), round by round as well as final. What it took beyond the rules in section 5:
+
+- **Constructor identity is constructor + engine** (`cooper:climax`, `red-bull:honda`), because that is how the constructors' championship was scored and how F1DB stores it.
+- **Tie-breaks:** F1DB orders tied competitors by countback on points-paying finishes only through 1999, and on every finishing position from 2000 (`countback` column in `season_rules.csv`). Eight ties in 1967-1999 are still ordered differently by F1DB; they are reported as warnings, not failures, because points match.
+- **Result rulings** (`result_rulings.csv`): Formula 2 entries at the 1958, 1967 and 1969 German GPs, Graham Hill's 1963 French GP push start, unregistered second cars in 1984 and 1987, and three one-off 1950s shared-drive or fastest-lap credits.
+- **Points penalties** (`points_penalties.csv`): constructors' deductions for 1995 Brazil, 2000 Austria, 2018 Force India and 2020 Racing Point.
+- **Exclusions** (`exclusions.csv`): Schumacher 1997, McLaren 2007.
+- **F1DB per-round standings use counted points** (after drops), so cumulative-points charts should draw counted totals, with gross as the faint line.
+- **F1DB data quirks:** four duplicate qualifying or grid positions, listed with reasons in `known_discrepancies.yaml`.
+
 ### Check early in the build, before the pages that depend on them
 
-- **Constructor lineage:** does F1DB's constructor chronology track renames and lineage (Racing Point → Aston Martin, Toro Rosso → AlphaTauri → RB, etc.)? Needed before the Constructor profile.
-- **Upcoming calendar:** does F1DB include future rounds of the current season? If not, pull the schedule from OpenF1 or Jolpica. Needed before the Season calendar and Home card.
+- **Constructor lineage:** answered 2 December 2026: yes. `constructor_chronology` (217 rows) lists each team's line with year ranges, e.g. Minardi → Toro Rosso → AlphaTauri → RB → Racing Bulls. Loaded as `core.constructor_chronology`.
+- **Upcoming calendar:** answered 2 December 2026: yes for the current season. F1DB v2026.22.0 already lists round 23 before it has run. Still to see: whether next season's calendar appears before its first race.
 - **FastF1 auth:** confirm the F1TV login FastF1 needs since October 2026 still gives position data for track outlines, before the Race detail map.
 
 ## 7. Pages and charts

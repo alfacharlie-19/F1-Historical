@@ -1,0 +1,10 @@
+era_id,name,season_from,season_to,boundary_reason
+early,Early years,1950,1960,"Front-engined cars; 4.5 L, then 2.5 L from 1954. Rear engines take over by 1959-60"
+1500cc,1.5-litre,1961,1965,1.5 L engine formula
+3litre,3-litre,1966,1976,3.0 L formula; wings arrive 1968
+ground-effect-turbo,Ground effect and turbo,1977,1988,"Venturi floors, then flat floors from 1983; turbos until the 1989 ban"
+na,Naturally aspirated,1989,2005,"3.5 L, then 3.0 L V10 from 1995; active aids banned for 1994"
+v8,V8,2006,2013,"2.4 L V8; 2009 aero reset, KERS and slicks fall inside it"
+turbo-hybrid,Turbo hybrid,2014,2021,1.6 L V6 hybrid power units
+ground-effect-returns,Ground effect returns,2022,2025,"Venturi floors, 18-inch wheels"
+rules-2026,2026 rules,2026,2099,"New power units, active aero, smaller cars"
