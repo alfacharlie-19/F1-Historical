@@ -243,7 +243,7 @@ export function scenarioChart({ lines, races, rounds, fromRound, width }) {
     width, height,
     marginLeft: 44, marginRight: 90, marginBottom: 30, marginTop: 20,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 134), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
+    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 134), tickFormat: (d) => (d === 0 ? "Start" : d), tickSize: 0, tickPadding: 8 },
     y: { label: "Points", domain: [0, yMax], tickSize: 0 },
     marks,
   });

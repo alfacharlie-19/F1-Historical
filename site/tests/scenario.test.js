@@ -107,3 +107,16 @@ test("picks round-trip through the URL and positions stay unique", async () => {
   assert.deepEqual(decodePicks(s), p);
   assert.deepEqual(decodePicks("junk,,19x:a:1"), {});
 });
+
+test("planning past the last pick counts the unpicked races as run", { skip: !have }, () => {
+  const s = load(2021);
+  const picks = { 20: { race: { "lewis-hamilton": 1 } } };
+  const short = runScenario(s, "driver", 19, picks);
+  const long = runScenario(s, "driver", 19, picks, { through: 22 });
+  assert.equal(short.endRound, 20);
+  assert.deepEqual(long.rounds, [20, 21, 22]);
+  assert.equal(long.maxLeft, 0);
+  // Verstappen keeps a 14-point lead minus Hamilton's 25: Hamilton champion with no races left.
+  assert.equal(long.rows[0].id, "lewis-hamilton");
+  assert.equal(long.decided?.round, 22);
+});

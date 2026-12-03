@@ -3,7 +3,7 @@
   import { getSeason } from "../lib/data.js";
   import { fmtPts } from "../lib/format.js";
   import {
-    runScenario, roundsAfter, isSupported, maxForRace, actualPicks, encodePicks, decodePicks, setPick,
+    runScenario, roundsAfter, isSupported, maxForRace, actualPicks, encodePicks, decodePicks, setPick, takenBy,
   } from "../lib/scenario.js";
   import { scenarioChart } from "../lib/charts.js";
   import Chart from "../lib/Chart.svelte";
@@ -22,6 +22,17 @@
       .catch(() => (loadError = `No data for ${y}.`));
   });
   const ready = $derived(data && data.season === year);
+  // Before round 1 everyone is on 0, so the default drivers follow last season's final order.
+  let prevOrder = $state(new Map());
+  $effect(() => {
+    const y = year;
+    prevOrder = new Map();
+    if (!index.seasons.some((s) => s.season === y - 1)) return;
+    getSeason(y - 1)
+      .then((d) => { if (y === year) prevOrder = new Map(d.standings.driver.competitors.map((c, i) => [c.id, i])); })
+      .catch(() => {});
+  });
+  const seasons = $derived(index.seasons.filter((s) => s.scenario || s.season === year));
 
   const champ = $derived(route.query.c === "constructor" && data?.has_constructors ? "constructor" : "driver");
   const done = $derived(data ? data.races.filter((r) => r.completed).map((r) => r.round) : []);
@@ -74,7 +85,14 @@
     if (!ready) return [];
     const valid = new Set(startDrivers.map((r) => r.id));
     let ids = (route.query.d ?? "").split(",").filter((id) => valid.has(id));
-    if (!route.query.d) ids = startDrivers.filter((r) => !r.excluded).slice(0, 6).map((r) => r.id);
+    if (!route.query.d) {
+      let order = startDrivers.filter((r) => !r.excluded);
+      if (fromRound === 0) {
+        const at = (id) => prevOrder.get(id) ?? 999;
+        order = [...order].sort((a, b) => at(a.id) - at(b.id));
+      }
+      ids = order.slice(0, 6).map((r) => r.id);
+    }
     return ids;
   });
   // Picks for drivers not in the grid still count (e.g. after "Fill with what happened").
@@ -111,6 +129,12 @@
     writePicks(next);
   }
 
+  // " · VER" after a position another driver already holds; picking it moves it.
+  function owner(taken, pos, self) {
+    const d = taken.get(pos);
+    return d && d !== self ? ` · ${info(d, "driver").short}` : "";
+  }
+
   // ---- presets ----
   let presetDriver = $state("");
   $effect(() => { if (!contenders.includes(presetDriver)) presetDriver = contenders[0] ?? ""; });
@@ -133,7 +157,7 @@
   }
 
   // ---- results ----
-  const result = $derived(supported ? runScenario(data, champ, fromRound, picks) : null);
+  const result = $derived(supported ? runScenario(data, champ, fromRound, picks, { through: planned.at(-1)?.round }) : null);
   const leaderPts = $derived(result?.rows.find((r) => !r.excluded)?.points ?? 0);
   let showAll = $state(false);
   const pickedTeams = $derived(new Set(contenders.map((id) => driverTeam.get(id))));
@@ -166,7 +190,9 @@
   const chartLines = $derived.by(() => {
     if (!result) return [];
     const st = data.standings[champ];
-    const ids = champ === "driver" ? contenders : [...new Set(contenders.map((id) => driverTeam.get(id)))].filter(Boolean);
+    const grid = champ === "driver" ? contenders : contenders.map((id) => driverTeam.get(id)).filter(Boolean);
+    const top = result.rows.filter((r) => !r.excluded && r.points > 0).slice(0, 4).map((r) => r.id);
+    const ids = [...new Set([...top, ...grid])];
     return ids.slice(0, MAX_D).map((id) => {
       const c = st.competitors.find((x) => x.id === id);
       const r = result.rows.find((x) => x.id === id);
@@ -175,7 +201,12 @@
       return { id, ...info(id), real, plan: r.series.map((s) => ({ round: s.round, points: s.points })) };
     }).filter(Boolean);
   });
-  const chartRounds = $derived(data ? data.races.filter((r) => r.round <= Math.max(result?.endRound ?? 0, fromRound, 1)).map((r) => r.round) : []);
+  const chartRounds = $derived.by(() => {
+    if (!data) return [];
+    const last = Math.max(result?.endRound ?? 0, fromRound, 1);
+    const rounds = data.races.filter((r) => r.round <= last).map((r) => r.round);
+    return fromRound === 0 ? [0, ...rounds] : rounds; // 0 = before round 1
+  });
 
   const delta = (r) => (r.startPos && r.pos ? r.startPos - r.pos : 0);
 </script>
@@ -189,7 +220,7 @@
   <div class="controls card" role="group" aria-label="Scenario settings">
     <label class="field"><span>Season</span>
       <select value={year} onchange={(e) => (location.hash = href(["scenarios", e.currentTarget.value], { c: route.query.c }))}>
-        {#each [...index.seasons].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
+        {#each [...seasons].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
       </select>
     </label>
     <div class="field"><span>Championship</span>
@@ -274,18 +305,20 @@
                 <td class="who"><span class="swatch" style:background={d.color}></span>{d.name}<span class="teamname">{d.team}</span></td>
                 {#each planned as r}
                   {@const p = picks[r.round]}
+                  {@const raceTaken = takenBy(p?.race)}
+                  {@const sprintTaken = takenBy(p?.sprint)}
                   <td>
                     <div class="cellpicks">
                       <select class="pos" class:set={p?.race?.[id]} aria-label={`${d.name}, ${r.name} Grand Prix finish`}
                         value={p?.race?.[id] ?? ""} onchange={(e) => pick(r.round, "race", id, e.currentTarget.value)}>
                         <option value="">–</option>
-                        {#each positions as x}<option value={x}>P{x}</option>{/each}
+                        {#each positions as x}<option value={x}>P{x}{owner(raceTaken, x, id)}</option>{/each}
                       </select>
                       {#if r.sprint}
                         <select class="pos small" class:set={p?.sprint?.[id]} aria-label={`${d.name}, ${r.name} sprint finish`}
                           value={p?.sprint?.[id] ?? ""} onchange={(e) => pick(r.round, "sprint", id, e.currentTarget.value)}>
                           <option value="">Sprint –</option>
-                          {#each positions as x}<option value={x}>Sprint P{x}</option>{/each}
+                          {#each positions as x}<option value={x}>Sprint P{x}{owner(sprintTaken, x, id)}</option>{/each}
                         </select>
                       {/if}
                       {#if hasFl}

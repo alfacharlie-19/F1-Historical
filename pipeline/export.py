@@ -13,7 +13,6 @@
 
 from __future__ import annotations
 
-import functools
 import hashlib
 import json
 import shutil
@@ -78,6 +77,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
     if site.exists():
         shutil.rmtree(site)
     colors = Colors(config.team_colors())
+    cfg = config.load()
 
     races = _rows(
         con,
@@ -130,8 +130,8 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
     }
 
     eras = _rows(con, "SELECT * FROM era_map ORDER BY season_from")
-    era_names = {e["era_id"]: e["name"] for e in config.load().eras}
-    era_reasons = {e["era_id"]: e["boundary_reason"] for e in config.load().eras}
+    era_names = {e["era_id"]: e["name"] for e in cfg.eras}
+    era_reasons = {e["era_id"]: e["boundary_reason"] for e in cfg.eras}
 
     def team_info(team_id: str, season: int) -> dict:
         constructor_id, _, engine_id = team_id.partition(":")
@@ -169,7 +169,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                 "sprint": r["has_sprint"], "indy": r["is_indy500"], "completed": r["is_completed"],
                 "winner": winner["driver_id"] if winner else None,
                 "winner_team": winner["team_id"] if winner else None,
-                **race_adjustment(season, r["round"]),
+                **race_adjustment(season, r["round"], cfg),
             })
             if winner:
                 drv_ids.add(winner["driver_id"])
@@ -250,7 +250,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
             "drivers": {d: driver_info(d) for d in sorted(drv_ids)},
             "teams": {t: team_info(t, season) for t in sorted(team_ids)},
             "standings": champ_out,
-            "rules": scoring_rules(season),
+            "rules": scoring_rules(season, cfg),
         })
 
         def leader(champ):
@@ -262,6 +262,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
         season_index.append({
             "season": season, "era": era_id, "rounds": len(srows), "completed": len(completed),
             "has_constructors": "constructor" in champ_out,
+            "scenario": scoring_rules(season, cfg)["supported"],
             "champion_driver": ({"id": dl, **driver_info(dl)} if dl and done else None),
             "champion_team": ({"id": cl, **team_info(cl, season)} if cl and done else None),
         })
@@ -356,16 +357,11 @@ def points_system(season: int) -> str:
     return ", ".join(parts)
 
 
-@functools.cache
-def _cfg() -> config.Config:
-    return config.load()
-
-
-def scoring_rules(season: int) -> dict:
+def scoring_rules(season: int, cfg: config.Config | None = None) -> dict:
     """How points are scored in a season, for the scenario planner: points tables by
     position, fastest-lap and countback rules per championship. `supported` is false where
     the planner can't model the season (best-results-count seasons, best-car-only scoring)."""
-    cfg = _cfg()
+    cfg = cfg or config.load()
     out: dict = {"supported": True}
     for champ in ("driver", "constructor"):
         rule = cfg.rule(season, champ)
@@ -390,10 +386,10 @@ def scoring_rules(season: int) -> dict:
     return out
 
 
-def race_adjustment(season: int, rnd: int) -> dict:
+def race_adjustment(season: int, rnd: int, cfg: config.Config | None = None) -> dict:
     """Points multiplier and fastest-lap override for a race, when config sets one
     (e.g. 2014 Abu Dhabi double points, half points for stopped races)."""
-    hit = _cfg().adjustments.get((season, rnd, "race"))
+    hit = (cfg or config.load()).adjustments.get((season, rnd, "race"))
     if not hit:
         return {}
     adj = hit[1]

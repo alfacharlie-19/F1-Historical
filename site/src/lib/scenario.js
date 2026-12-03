@@ -123,7 +123,13 @@ export function runScenario(season, champ, fromRound, picks = {}, opts = {}) {
   }
 
   const planned = roundsAfter(season, fromRound);
-  const lastPicked = Math.max(fromRound, ...planned.filter((r) => hasPicks(picks[r.round])).map((r) => r.round));
+  // Run through opts.through (the end of the plan; races without picks score nothing),
+  // or else through the last round with picks.
+  const lastPicked = Math.max(
+    fromRound,
+    Math.min(opts.through ?? 0, planned.at(-1)?.round ?? 0),
+    ...planned.filter((r) => hasPicks(picks[r.round])).map((r) => r.round),
+  );
 
   for (const race of planned) {
     if (race.round > lastPicked) break;
@@ -238,9 +244,9 @@ export function actualPicks(season, fromRound) {
   return out;
 }
 
-/** Positions already picked in one session, so the picker can grey them out. */
-export function takenPositions(p) {
-  return new Set(Object.values(p ?? {}));
+/** Who holds each position in one session's picks: Map pos -> driverId. */
+export function takenBy(session) {
+  return new Map(Object.entries(session ?? {}).map(([d, pos]) => [pos, d]));
 }
 
 // ---- URL state ----
