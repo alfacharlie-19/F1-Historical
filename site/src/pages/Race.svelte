@@ -31,6 +31,14 @@
   const driver = (id) => race.drivers[id] ?? { name: id };
   const team = (id) => race.teams[id] ?? { label: id, color: "#888" };
 
+  const lapLine = $derived(
+    race?.laps
+      ? `${race.laps} laps` +
+          (race.circuit.length_km ? ` of a ${race.circuit.length_km} km lap` : "") +
+          (race.circuit.turns ? `, ${race.circuit.turns} turns` : "") + "."
+      : "",
+  );
+
   const gained = (a, b) => (a == null || b == null ? null : a - b);
   function delta(n) {
     if (n == null) return "";
@@ -61,15 +69,16 @@
     const ends = rows.filter((r) => r.finish == null);
     return Plot.plot({
       width, height: 26 * n + 50, marginLeft: 52, marginRight: 56, marginTop: 28,
-      style: { color: cssVar("--text-2"), fontSize: "11px", fontFamily: "var(--font-mono)" },
-      x: { domain: [1, maxPos], label: "Position", axis: "top", grid: true, ticks: Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => p === 1 || p % 5 === 0), tickSize: 0 },
+      style: { color: cssVar("--text-2"), fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
+      x: { domain: [1, maxPos], label: "Position", axis: "top", ticks: Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => p === 1 || p % 5 === 0), tickSize: 0 },
       y: { domain: rows.map((r) => r.order), label: null, tickSize: 0, tickFormat: (i) => rows[i].label },
       marks: [
+        Plot.gridX(Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => p === 1 || p % 5 === 0), { stroke: grid, strokeOpacity: 1 }),
         Plot.link(segs.filter((s) => s.kind === "penalty"), { x1: "x1", x2: "x2", y1: "order", y2: "order", stroke: text3, strokeWidth: 1.5, strokeDasharray: "2,3" }),
-        Plot.link(segs.filter((s) => s.kind === "race"), { x1: "x1", x2: "x2", y1: "order", y2: "order", stroke: "color", strokeWidth: 2.25, strokeOpacity: 0.8 }),
+        Plot.link(segs.filter((s) => s.kind === "race"), { x1: "x1", x2: "x2", y1: "order", y2: "order", stroke: "color", strokeWidth: 2, strokeLinecap: "round" }),
         Plot.dot(pts.filter((p) => p.stage === "Qualifying"), { x: "x", y: "order", r: 4.5, stroke: text3, strokeWidth: 1.5, fill: surface }),
         Plot.dot(pts.filter((p) => p.stage === "Grid" || p.stage === "Pit lane"), { x: "x", y: "order", r: 4, fill: text3, symbol: (d) => (d.stage === "Pit lane" ? "square" : "circle") }),
-        Plot.dot(pts.filter((p) => p.stage === "Finish"), { x: "x", y: "order", r: 5.5, fill: "color", stroke: surface, strokeWidth: 1.5 }),
+        Plot.dot(pts.filter((p) => p.stage === "Finish"), { x: "x", y: "order", r: 5.5, fill: "color", stroke: surface, strokeWidth: 2 }),
         Plot.text(ends, { x: maxPos, y: "order", text: (d) => (d.status_class === "DNF" ? "Ret" : d.status_class), dx: 12, textAnchor: "start", fill: text3 }),
         Plot.tip(pts, Plot.pointer({ x: "x", y: "order", title: (d) => `${driver(d.driver_id).name}\n${d.stage}: P${d.x}` })),
       ],
@@ -85,15 +94,14 @@
   {:else}
     <div class="head">
       <div class="title">
-        <p class="kicker"><a href={href(["season", year])}>{year}</a> · round {race.round} of {race.rounds_total}</p>
         <h1><span class={`fi fi-${race.circuit.cc}`}></span>{race.name} Grand Prix</h1>
+        <p class="crumb"><a href={href(["season", year])}>{year} season</a>, round {race.round} of {race.rounds_total}</p>
         <p class="sub">{race.official_name}</p>
         <p class="meta">
-          {race.circuit.full_name}, {race.circuit.place}, {race.circuit.country} · {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-          {#if race.laps} · {race.laps} laps{/if}
-          {#if race.circuit.length_km} · {race.circuit.length_km} km lap{/if}
-          {#if race.circuit.turns} · {race.circuit.turns} turns{/if}
-          {#if race.circuit.type === "STREET"} · <span class="tag">Street circuit</span>{/if}
+          {race.circuit.full_name}, {race.circuit.place}, {race.circuit.country}.
+          {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.
+          {#if race.laps}{lapLine}{/if}
+          {#if race.circuit.type === "STREET"}<span class="tag">Street circuit</span>{/if}
           {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
         </p>
       </div>
@@ -234,8 +242,7 @@
   .head-gap { margin-top: 32px; }
   .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding: 32px 0 16px; }
   .title { min-width: 0; }
-  .kicker { font-family: var(--font-mono); color: var(--accent); font-size: 0.85rem; margin: 0 0 6px; }
-  .kicker a { color: inherit; }
+  .crumb { margin: 8px 0 0; color: var(--text-2); font-weight: 500; }
   h1 .fi { font-size: 0.8em; margin-right: 12px; }
   .sub { color: var(--text-2); margin: 6px 0 0; }
   .meta { color: var(--text-3); font-size: 0.88rem; margin: 4px 0 0; }

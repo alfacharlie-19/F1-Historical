@@ -6,7 +6,7 @@ function surface() {
   return getComputedStyle(document.documentElement).getPropertyValue("--surface").trim() || "#ffffff";
 }
 
-/** Make every team colour readable on the current surface (light or dark). */
+/** Clamp every team colour into the chart lightness band for the white sheet. */
 function fixColors(d) {
   const s = surface();
   for (const t of Object.values(d.teams ?? {})) t.color = readable(t.color, s);

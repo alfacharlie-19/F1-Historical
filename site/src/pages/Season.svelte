@@ -118,10 +118,10 @@
 <div class="wrap">
   <div class="head">
     <div>
-      <p class="kicker">{data?.era_name ?? ""}</p>
       <h1>{year} season</h1>
       {#if data}
         <p class="sub">
+          {#if data.era_name}<span class="era">{data.era_name}.</span>{/if}
           {data.completed} of {data.rounds_total} rounds run{#if !isFinal && asOfRace}, standings after round {asOf}, {asOfRace.name}{/if}.
           {#if data.has_drops}<span class="tag">Dropped scores</span>{/if}
         </p>
@@ -173,9 +173,9 @@
     <p class="card">No rounds have been run yet this season.</p>
   {:else}
     <!-- Leader tiles -->
-    <section class="tiles">
+    <section class="card tiles" aria-label="Season leaders">
       {#each tiles as t}
-        <div class="card tile">
+        <div class="tile">
           <h3>Most {t.key}</h3>
           {#each [["Driver", t.driver], ["Team", t.team]] as [label, l]}
             {#if l}
@@ -196,7 +196,7 @@
 
     <!-- Highlight chips -->
     <div class="chips" aria-label="Highlighted in charts">
-      <span class="note">Highlighted:</span>
+      <span class="note">In the charts:</span>
       {#each highlight as id}
         {@const r = rows.find((x) => x.id === id)}
         {@const s = hiStyle.get(id)}
@@ -348,15 +348,17 @@
 
 <style>
   .head { padding: 32px 0 16px; }
-  .kicker { font-family: var(--font-mono); color: var(--accent); font-size: 0.85rem; margin: 0 0 6px; }
   .sub { color: var(--text-2); margin: 8px 0 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .bar { padding: 14px 16px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 20px; }
-  .tile { padding: 16px; }
+  .era { color: var(--text); font-weight: 500; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 20px; padding: 0; }
+  .tile { padding: 16px 22px 18px; }
+  .tile + .tile { border-left: 1px solid var(--line); }
+  @media (max-width: 760px) { .tile + .tile { border-left: 0; border-top: 1px solid var(--line); } }
   .leader { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; }
   .who { font-weight: 500; min-width: 0; }
-  .lab { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); }
-  .val { font-size: 1.8rem; font-weight: 500; line-height: 1; }
+  .lab { display: block; font-size: 0.8rem; color: var(--text-3); }
+  .val { font-size: 2rem; font-weight: 800; font-stretch: 125%; line-height: 1; font-variant-numeric: proportional-nums; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
   .chip {
     font: inherit; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;
@@ -366,25 +368,25 @@
   .dim { color: var(--text-3); }
   .teamname { color: var(--text-3); font-size: 0.82rem; margin-left: 6px; }
   tr.pick { cursor: pointer; }
-  tr.hl td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  tr.hl td { background: color-mix(in srgb, var(--accent) 4%, transparent); }
   tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
   .matrix { font-size: 0.78rem; }
-  .matrix th.rc { text-align: center; padding: 6px 2px; font-family: var(--font-mono); }
+  .matrix th.rc { text-align: center; padding: 6px 2px; font-variant-numeric: tabular-nums; }
   .matrix th.rc a { text-decoration: none; color: var(--text-2); }
   .matrix th.rc.sel { box-shadow: inset 0 -2px 0 var(--accent); }
   .matrix th.rc :global(.fi) { margin: 0 0 2px; }
   .matrix td { padding: 3px; }
   .matrix td.who { padding-right: 10px; font-weight: 500; position: sticky; left: 0; background: var(--surface); }
   .cell {
-    text-align: center; font-family: var(--font-mono); min-width: 30px; border-bottom: 2px solid var(--surface);
+    text-align: center; font-variant-numeric: tabular-nums; min-width: 30px; border-bottom: 2px solid var(--surface);
     border-right: 2px solid var(--surface); border-radius: 3px;
   }
   td.cell.after { opacity: 0.35; }
   .cell sup { font-size: 0.62rem; margin-left: 1px; opacity: 0.8; }
   /* One hue, ordinal: win darkest to finished lightest. Retirements are text-only. */
-  .cell.win { background: var(--text); color: var(--bg); font-weight: 600; }
-  .cell.podium { background: color-mix(in srgb, var(--text) 62%, var(--surface)); color: var(--bg); }
+  .cell.win { background: var(--text); color: var(--surface); font-weight: 600; }
+  .cell.podium { background: color-mix(in srgb, var(--text) 62%, var(--surface)); color: var(--surface); }
   .cell.points { background: color-mix(in srgb, var(--text) 28%, var(--surface)); }
   .cell.finish { background: color-mix(in srgb, var(--text) 9%, var(--surface)); }
   .cell.out { color: var(--text-3); }

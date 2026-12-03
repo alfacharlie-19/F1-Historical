@@ -15,14 +15,14 @@
 
 <div class="wrap">
   <section class="hero">
-    <p class="kicker">{firstYear}–{index.current_season} · {index.seasons.length} seasons</p>
     <h1>Every Formula 1 championship, race by race.</h1>
     <p class="lede">
-      Standings rebuilt from each season's own scoring rules, so points read the way they did at
-      the time: dropped scores, shared drives, half points and all.
+      All {index.seasons.length} seasons from {firstYear} to {index.current_season}, with standings rebuilt from
+      each season's own scoring rules. Points read the way they did at the time: dropped scores,
+      shared drives, half points and all.
     </p>
     <div class="cta">
-      <a class="primary" href={href(["season", index.current_season])}>{index.current_season} season</a>
+      <a class="primary" href={href(["season", index.current_season])}>Open the {index.current_season} season</a>
       <a href={href(["race", index.last_race.season, index.last_race.round])}>Latest race</a>
     </div>
   </section>
@@ -33,10 +33,10 @@
       <a class="card next" href={href(["race", n.season, n.round])}>
         <h3>Next race</h3>
         <p class="big"><span class={`fi fi-${n.cc}`}></span>{n.name}</p>
-        <p>{n.circuit} · round {n.round}{n.sprint ? " · sprint weekend" : ""}</p>
-        <p class="when num">
+        <p>{n.circuit}, round {n.round}{n.sprint ? ", sprint weekend" : ""}</p>
+        <p class="when">
           {fmtDate(n.date, { weekday: "short", day: "numeric", month: "long" })}
-          {#if daysTo != null && daysTo >= 0}<span class="tag accent">{daysTo === 0 ? "today" : `in ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>{/if}
+          {#if daysTo != null && daysTo >= 0}<span class="tag accent">{daysTo === 0 ? "Today" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>{/if}
         </p>
       </a>
     {/if}
@@ -51,42 +51,46 @@
     {/if}
   </div>
 
-  <section class="section">
+  <section class="section pages-wrap">
     <h2>Pages</h2>
-    <div class="pages">
+    <ul class="pages">
       {#each pages as p}
-        <a class="card page" class:later={p.later} href={`#/${p.id}`}>
-          <span class="name">{p.label}</span>
-          {#if p.later}<span class="tag">Coming later</span>{/if}
-          <span class="blurb">{p.blurb}</span>
-        </a>
+        <li class:later={p.later}>
+          <a href={`#/${p.id}`}>
+            <span class="name">{p.label}{#if p.later} <span class="tag">Coming later</span>{/if}</span>
+            <span class="blurb">{p.blurb}</span>
+          </a>
+        </li>
       {/each}
-    </div>
+    </ul>
   </section>
 </div>
 
 <style>
-  .hero { padding: 56px 0 32px; max-width: 760px; }
-  .kicker { font-family: var(--font-mono); color: var(--accent); font-size: 0.85rem; margin: 0 0 12px; }
-  .hero h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); text-transform: uppercase; }
-  .lede { color: var(--text-2); font-size: 1.08rem; max-width: 620px; }
-  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .hero { padding: 64px 0 36px; max-width: 820px; }
+  .hero h1 { font-size: clamp(2.3rem, 5.6vw, 4rem); line-height: 1.02; }
+  .lede { color: var(--text-2); font-size: 1.08rem; max-width: 62ch; margin: 18px 0 0; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
   .cta a {
     text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: var(--radius);
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line-strong); background: var(--surface);
   }
-  .cta a.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .cta a.primary { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .cta a:hover { border-color: var(--text); }
   .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
   .next { text-decoration: none; display: block; }
-  .next:hover, .page:hover { border-color: var(--line-strong); }
+  .next:hover { border-color: var(--line-strong); }
   .next p { margin: 4px 0 0; color: var(--text-2); }
-  .next .big { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; color: var(--text); margin-top: 8px; }
+  .next .big { font-size: 1.75rem; font-weight: 800; font-stretch: 118%; letter-spacing: -0.015em; color: var(--text); margin-top: 6px; }
   .when { display: flex; gap: 8px; align-items: center; }
-  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
-  .page { text-decoration: none; display: flex; flex-direction: column; gap: 6px; padding: 16px; }
-  .page .name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; text-transform: uppercase; }
-  .page .blurb { color: var(--text-2); font-size: 0.9rem; }
-  .page.later { background: transparent; }
-  .page.later .name { color: var(--text-2); }
-  .page .tag { align-self: flex-start; }
+  .pages-wrap { margin-top: 44px; }
+  .pages-wrap h2 { padding-bottom: 10px; border-bottom: 1.5px solid var(--text); }
+  .pages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 32px; }
+  .pages li { border-bottom: 1px solid var(--line); }
+  .pages a { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; text-decoration: none; }
+  .pages a:hover .name { text-decoration: underline; }
+  .pages .name { font-weight: 700; font-stretch: 112%; font-size: 1.05rem; }
+  .pages .blurb { color: var(--text-2); font-size: 0.9rem; }
+  .pages li.later .name { color: var(--text-2); }
+  .pages .tag { margin-left: 6px; font-stretch: 100%; font-weight: 500; }
 </style>
