@@ -15,6 +15,7 @@ function fixColors(d) {
     for (const t of x.teams ?? []) t.color = readable(t.color, s);
   }
   for (const x of d.lineage ?? []) x.color = readable(x.color, s);
+  for (const x of [...(d.driver_seasons ?? []), ...(d.constructor_seasons ?? [])]) if (x.c) x.c = readable(x.c, s);
   return d;
 }
 
@@ -38,3 +39,4 @@ export const getDrivers = () => load("drivers.json");
 export const getDriver = (id) => load(`driver/${id}.json`);
 export const getConstructors = () => load("constructors.json");
 export const getConstructor = (id) => load(`constructor/${id}.json`);
+export const getEras = () => load("eras.json");

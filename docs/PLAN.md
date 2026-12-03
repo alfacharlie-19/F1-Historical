@@ -142,7 +142,7 @@ Open question: these 9 boundaries are a working draft, cut from 13. Each boundar
 | V8 | 2006-2013 | 2.4 L V8; 2009 aero reset, KERS and slicks fall inside it |
 | Turbo hybrid | 2014-2021 | 1.6 L V6 hybrid power units |
 | Ground effect returns | 2022-2025 | Venturi floors, 18-inch wheels |
-| 2026 rules | 2026- | New power units, active aero, smaller cars |
+| Active aero | 2026- | New power units, active aero, smaller cars |
 
 ### Data model
 

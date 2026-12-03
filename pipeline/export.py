@@ -7,6 +7,7 @@
     driver/<id>.json      one driver's career: seasons, races, teammates
     constructors.json     every constructor, for the Constructors page picker
     constructor/<id>.json one constructor's history: seasons, drivers, races, names over time
+    eras.json             per-season stats for every driver and constructor, for the Eras page
 """
 
 from __future__ import annotations
@@ -128,6 +129,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
 
     eras = _rows(con, "SELECT * FROM era_map ORDER BY season_from")
     era_names = {e["era_id"]: e["name"] for e in config.load().eras}
+    era_reasons = {e["era_id"]: e["boundary_reason"] for e in config.load().eras}
 
     def team_info(team_id: str, season: int) -> dict:
         constructor_id, _, engine_id = team_id.partition(":")
@@ -310,6 +312,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                    driver_info)
     export_constructors(con, site, races, results, st_by_season, stats_by, team_info,
                         driver_info)
+    export_eras(con, site, races, results, stats_by, colors, driver_info)
 
     current = max(races_by_season)
     upcoming = next((r for r in races_by_season[current] if not r["is_completed"]), None)
@@ -323,7 +326,8 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                        "circuit": upcoming["circuit"], "cc": upcoming["country_code"],
                        "sprint": upcoming["has_sprint"]} if upcoming else None),
         "eras": [{"id": e["era_id"], "name": era_names.get(e["era_id"]),
-                  "from": e["season_from"], "to": e["season_to"]} for e in eras],
+                  "from": e["season_from"], "to": min(e["season_to"], current),
+                  "reason": era_reasons.get(e["era_id"])} for e in eras],
         "seasons": season_index,
     })
 
@@ -644,4 +648,84 @@ def export_constructors(con, site: Path, races, results, st_by_season, stats_by,
     _write(site / "constructors.json", {
         "default": lead["competitor_id"].partition(":")[0] if lead else index[0]["id"],
         "constructors": index,
+    })
+
+
+def export_eras(con, site: Path, races, results, stats_by, colors, driver_info) -> None:
+    """eras.json: one row per driver-season and per constructor-season, so the Eras page can
+    sum any range of years in the browser. Grands Prix only (no sprints); a start excludes
+    DNQ, DNP and DNS. Constructors are grouped by constructor, all engines together.
+
+    Driver rows:      y season, id, team (constructor raced most), st starts, w wins, p poles,
+                      pd podiums, fl fastest laps, pos final (or current) position, ch champion
+    Constructor rows: y, id, st races started, w races won, p poles, pd podium finishes,
+                      pr races with a podium, one one-two finishes, pos best constructors'
+                      championship position, ch constructors' champion
+    """
+    started = lambda x: x["status_class"] not in ("DNQ", "DNP", "DNS")
+    rr = [x for x in results if x["session"] == "race"]
+
+    drv: dict[tuple[int, str], dict] = {}
+    team_n: dict[tuple[int, str], dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    con_rows: dict[tuple[int, str], dict] = {}
+    by_race_con: dict[tuple[int, str], list[dict]] = defaultdict(list)
+    for x in rr:
+        key = (x["season"], x["driver_id"])
+        team_n[key][x["constructor_id"]] += 1
+        by_race_con[(x["race_id"], x["constructor_id"])].append(x)
+    for (season, champ, cid), st in stats_by.items():
+        if champ == "driver":
+            drv[(season, cid)] = {
+                "y": season, "id": cid, "st": st.get("starts", 0), "w": st.get("wins", 0),
+                "p": st.get("poles", 0), "pd": st.get("podiums", 0),
+                "fl": st.get("fastest_laps", 0), "pos": st.get("position"),
+                "ch": 1 if st.get("champion") else 0,
+            }
+    for key, d in drv.items():
+        n = team_n.get(key)
+        if n:
+            team = max(n, key=lambda k: (n[k], k))
+            d["team"] = team
+            d["c"] = colors.get(team, key[0])
+
+    season_of = {r["race_id"]: r["season"] for r in races}
+    for (rid, cid), xs in by_race_con.items():
+        season = season_of[rid]
+        c = con_rows.setdefault((season, cid), {
+            "y": season, "id": cid, "st": 0, "w": 0, "p": 0, "pd": 0, "pr": 0, "one": 0,
+            "pos": None, "ch": 0, "c": colors.get(cid, season)})
+        fins = {x["finish"] for x in xs if x["finish"]}
+        c["st"] += any(started(x) for x in xs)
+        c["w"] += 1 in fins
+        c["one"] += 1 in fins and 2 in fins
+        c["p"] += any(x["pole"] for x in xs)
+        c["pd"] += sum(1 for f in fins if f <= 3)
+        c["pr"] += any(f <= 3 for f in fins)
+    for (season, champ, tid), st in stats_by.items():
+        if champ != "constructor":
+            continue
+        c = con_rows.get((season, tid.partition(":")[0]))
+        if not c:
+            continue
+        if st.get("position") and (c["pos"] is None or st["position"] < c["pos"]):
+            c["pos"] = st["position"]
+        if st.get("champion"):
+            c["ch"] = 1
+
+    names = {c["constructor_id"]: {"name": c["name"], "cc": c["cc"]} for c in _rows(
+        con,
+        """
+        SELECT c.constructor_id, c.name, lower(co.alpha2_code) AS cc
+        FROM core.constructor c LEFT JOIN core.country co ON co.country_id = c.country_id
+        """,
+    )}
+    d_rows = sorted(drv.values(), key=lambda d: (d["y"], d["pos"] or 999, d["id"]))
+    c_rows = sorted(con_rows.values(), key=lambda c: (c["y"], c["pos"] or 999, -c["w"], c["id"]))
+    _write(site / "eras.json", {
+        "drivers": {d: {k: v for k, v in driver_info(d).items() if k in ("name", "last", "nat")}
+                    for d in sorted({x["id"] for x in d_rows})},
+        "constructors": {c: names.get(c, {"name": c, "cc": None})
+                         for c in sorted({x["id"] for x in c_rows})},
+        "driver_seasons": d_rows,
+        "constructor_seasons": c_rows,
     })
