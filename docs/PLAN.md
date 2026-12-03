@@ -214,6 +214,14 @@ Built against F1DB v2026.22.0. Recomputed points match F1DB's official standings
 - **Upcoming calendar:** answered 2 December 2026: yes for the current season. F1DB v2026.22.0 already lists round 23 before it has run. Still to see: whether next season's calendar appears before its first race.
 - **FastF1 auth:** confirm the F1TV login FastF1 needs since October 2026 still gives position data for track outlines, before the Race detail map.
 
+## Phase 2 notes (2 December 2026)
+
+- Built: Home, Season overview and Race detail, plus the shared nav. The other five pages show a "coming later" placeholder.
+- The results matrix from the earlier draft is on Season overview; the sprint is a tab on Race detail.
+- Season leader tiles, the stats table and the matrix are computed in the browser as of the selected round, from per-round results in the season file.
+- Team colours are per constructor and season range (`team_colors.csv`), not per constructor-season row, to keep the file short.
+- Not yet: track maps (waiting on the FastF1 login check), the Indy 500 on/off toggle (needs points recomputed without it), and the remaining-points tracker (Phase 3).
+
 ## 7. Pages and charts
 
 **Superseded on 3 December 2026 by [PAGES.md](PAGES.md)**, which is now the page list (eight pages, including driver and constructor profiles and head-to-head). The tables below are the earlier five-page draft. Keep them as a reference for chart detail that PAGES.md doesn't spell out yet: the remaining-points title race chart, the results matrix, the sprint tab on Race, and the About the data page. Decide during the build whether each of those folds into one of the eight pages.

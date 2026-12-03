@@ -1,0 +1,136 @@
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #efede8;
+  --line: #e2dfd8;
+  --line-strong: #c9c5bb;
+  --text: #17171a;
+  --text-2: #55555c;
+  --text-3: #85858c;
+  --accent: #d6001c;
+  --accent-ink: #ffffff;
+  --muted-series: #c9c6bf;
+  --win: #b8860b;
+  --good: #1d7a46;
+  --bad: #b3261e;
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 6px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111114;
+    --surface: #18181c;
+    --surface-2: #222228;
+    --line: #2b2b32;
+    --line-strong: #3c3c45;
+    --text: #ececef;
+    --text-2: #a9a9b2;
+    --text-3: #75757e;
+    --accent: #ff3347;
+    --accent-ink: #111114;
+    --muted-series: #3a3a42;
+    --win: #e0b041;
+    --good: #4cc27f;
+    --bad: #ff6b5e;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+h1 { font-size: 2.6rem; }
+h2 { font-size: 1.45rem; text-transform: uppercase; letter-spacing: 0.04em; }
+h3 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2); }
+
+.num, td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 640px) { .wrap { padding: 0 16px; } h1 { font-size: 2rem; } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.section { margin-top: 28px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.note { color: var(--text-3); font-size: 0.85rem; }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); font-weight: 600; }
+select, button.btn {
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  min-height: 36px;
+}
+select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+.seg button {
+  font: inherit; font-size: 0.9rem; border: 0; background: var(--surface); color: var(--text-2);
+  padding: 7px 14px; min-height: 36px;
+}
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th {
+  text-align: left; font-weight: 600; font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--text-3); padding: 8px 10px; border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th.num, td.num { text-align: right; }
+tbody tr:hover { background: var(--surface-2); }
+th button.sort { all: unset; cursor: pointer; }
+th button.sort:focus-visible { outline: 2px solid var(--accent); }
+
+.swatch { display: inline-block; width: 4px; height: 1.1em; border-radius: 2px; vertical-align: -0.2em; margin-right: 8px; }
+.fi { border-radius: 2px; box-shadow: 0 0 0 1px var(--line); margin-right: 6px; }
+.tag {
+  display: inline-block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 3px; background: var(--surface-2); color: var(--text-2); vertical-align: 0.1em;
+}
+.tag.accent { background: var(--accent); color: var(--accent-ink); }
+
+/* Plot */
+.plot svg { overflow: visible; }
+.plot [aria-label="tip"] { font-family: var(--font-body); }

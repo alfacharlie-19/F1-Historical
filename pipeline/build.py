@@ -15,7 +15,7 @@ from pathlib import Path
 
 import duckdb
 
-from . import config, core, fetch, points, validate
+from . import config, core, export, fetch, marts, points, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = [
@@ -23,6 +23,7 @@ TABLES = [
     "core.engine_manufacturer", "core.circuit", "core.country", "core.entry",
     "core.qualifying", "core.grid", "core.result", "core.fastest_lap",
     "core.official_standing", "mart.points", "mart.standings_by_round",
+    "mart.race_results", "mart.season_stats",
 ]
 
 
@@ -46,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     core.build(con, db_path, cfg)
     points.compute(con, cfg)
     report = validate.run(con, cfg)
+    marts.build(con)
 
     out: Path = args.out
     (out / "parquet").mkdir(parents=True, exist_ok=True)
@@ -67,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
         "validation_ok": report.ok,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    export.run(con, out, manifest)
     (out / "validation.json").write_text(json.dumps(report.to_dict(), indent=2) + "\n")
     (out / "VALIDATION.md").write_text(render_markdown(report, tag))
 

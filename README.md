@@ -2,7 +2,7 @@
 
 A historical Formula 1 dashboard: season, era and all-time views, with points calculated under the scoring rules that applied in each season.
 
-**Status:** Phase 1 (data and points engine) is built. The site comes next. The plan is in [docs/PLAN.md](docs/PLAN.md) and the page list in [docs/PAGES.md](docs/PAGES.md).
+**Status:** Phases 1 and 2 are built: the data and points engine, and the site's Home, Season and Race pages. The other five pages come in later phases. The plan is in [docs/PLAN.md](docs/PLAN.md) and the page list in [docs/PAGES.md](docs/PAGES.md).
 
 ## Running the pipeline
 
@@ -19,6 +19,9 @@ This downloads the newest [F1DB](https://github.com/f1db/f1db) release into `raw
 | `data/parquet/core.*.parquet` | Races, drivers, constructors, circuits, entries, qualifying, grids, results (race and sprint), fastest laps, official standings |
 | `data/parquet/mart.points.parquet` | Recomputed points per race, session and competitor, with counted / dropped |
 | `data/parquet/mart.standings_by_round.parquet` | Standings after every round: counted and gross points, position, wins |
+| `data/parquet/mart.race_results.parquet` | One row per race, session and driver: qualifying, grid, finish, status, points |
+| `data/parquet/mart.season_stats.parquet` | Per season and competitor: starts, wins, poles, podiums, fastest laps, DNFs, final position |
+| `data/site/` | JSON the site reads: `index.json`, `season/<year>.json`, `race/<year>-<round>.json` |
 | `data/VALIDATION.md`, `data/validation.json` | The comparison with official standings |
 | `data/manifest.json` | F1DB version, checksum, last race, build time |
 
@@ -27,6 +30,18 @@ The build exits non-zero if any season's recomputed standings differ from the of
 Options: `--tag v2026.22.0` builds a specific release; `--f1db path/to/f1db.db` uses a local file.
 
 Tests: `uv run pytest`. The last test runs the full build when an F1DB download is in `raw/`.
+
+## Running the site
+
+Needs Node 24. The site is Vite + Svelte + Observable Plot in `site/`, and reads `data/site/` through the `site/public/data` symlink.
+
+```bash
+cd site && npm install && npm run dev
+```
+
+`npm run build` writes a static build to `site/dist/`. Pushing to `main` deploys it to GitHub Pages through `.github/workflows/pages.yml` (Pages source must be set to "GitHub Actions" in the repo settings). Every page carries `noindex`.
+
+Team colours live in `config/team_colors.csv` (constructor, season range, hex). Constructors without a row get a stable fallback colour. On the site, colours that are too dark or too light for the background are nudged until they reach 3:1 contrast.
 
 ## Points rules
 
@@ -42,6 +57,7 @@ Every point is recomputed from these files; F1DB's own points are used only to c
 | `config/points_penalties.csv` | Points deductions |
 | `config/exclusions.csv` | Competitors excluded from a championship |
 | `config/eras.csv` | Era boundaries (draft) |
+| `config/team_colors.csv` | Team colour per constructor and season range |
 | `config/overrides.yaml` | Hand corrections applied on top of F1DB when it is slow or wrong |
 | `config/known_discrepancies.yaml` | Accepted differences from F1DB, each with a reason |
 
