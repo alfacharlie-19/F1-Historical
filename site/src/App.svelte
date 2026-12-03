@@ -52,14 +52,14 @@
 <footer class="wrap foot">
   {#if index}
     <p>
-      Data as of the {index.last_race.season} round {index.last_race.round} race
-      ({fmtDate(index.last_race.date)}), F1DB {index.f1db_version}.
+      Data up to round {index.last_race.round} of {index.last_race.season} ({fmtDate(index.last_race.date)}),
+      F1DB {index.f1db_version}.
     </p>
   {/if}
   <p>
-    Data from <a href="https://github.com/f1db/f1db">F1DB</a> (CC BY 4.0). Points are recomputed
-    from each season's own rules and shown as scored at the time. Unofficial project, not
-    associated with Formula 1 or the FIA.
+    Data from <a href="https://github.com/f1db/f1db">F1DB</a> (CC BY 4.0). Points are recalculated
+    with each season's scoring rules. This is an unofficial site, not affiliated with Formula 1
+    or the FIA.
   </p>
 </footer>
 

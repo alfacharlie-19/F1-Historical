@@ -17,9 +17,8 @@
   <section class="hero">
     <h1>Every Formula 1 championship, race by race.</h1>
     <p class="lede">
-      All {index.seasons.length} seasons from {firstYear} to {index.current_season}, with standings rebuilt from
-      each season's own scoring rules. Points read the way they did at the time: dropped scores,
-      shared drives, half points and all.
+      All {index.seasons.length} seasons from {firstYear} to {index.current_season}. Each season's standings use
+      that season's scoring rules, including dropped scores, shared drives and half-points races.
     </p>
     <div class="cta">
       <a class="primary" href={href(["season", index.current_season])}>Open the {index.current_season} season</a>

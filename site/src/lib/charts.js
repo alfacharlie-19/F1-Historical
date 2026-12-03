@@ -104,7 +104,7 @@ export function pointsChart({ rows, races, rounds, asOf, highlight, showGross, w
     Plot.text(labels, { x: "round", y: "labelY", text: (d) => `${d.short} ${fmtPts(d.value)}`, textAnchor: "start", dx: 11, fill: t.text, fontSize: 12, fontWeight: 600 }),
     Plot.tip(all, Plot.pointer({
       x: "round", y: "value",
-      title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\n${fmtPts(d.points)} pts${showGross && d.gross !== d.points ? ` (${fmtPts(d.gross)} gross)` : ""} · P${d.pos ?? "–"}`,
+      title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\n${fmtPts(d.points)} pts${showGross && d.gross !== d.points ? ` (${fmtPts(d.gross)} gross)` : ""}, P${d.pos ?? "–"}`,
     })),
   );
 
@@ -144,7 +144,7 @@ export function bumpChart({ rows, races, rounds, asOf, highlight, width, depth =
     Plot.text(ends, { x: "round", y: "value", text: (d) => d.short, textAnchor: "start", dx: 10, fill: t.text, fontSize: 12, fontWeight: 600 }),
     Plot.tip(shown, Plot.pointer({
       x: "round", y: "value",
-      title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\nP${d.value} · ${fmtPts(d.points)} pts`,
+      title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\nP${d.value}, ${fmtPts(d.points)} pts`,
     })),
   );
 

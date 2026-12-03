@@ -182,7 +182,7 @@
         <aside class="side">
           {#if retired.length}
             <section class="card">
-              <h3>Retirements and other results</h3>
+              <h3>Retirements and other non-finishers</h3>
               <ul class="ret">
                 {#each retired as x}
                   <li>
@@ -215,7 +215,7 @@
           {/if}
           <section class="card">
             <h3>Track map</h3>
-            <p class="note">{year >= 2018 ? "Track layouts for 2018 on are coming in a later update." : "No track maps before 2018."}</p>
+            <p class="note">{year >= 2018 ? "Track maps for 2018 onwards aren't added yet." : "Track maps start from 2018."}</p>
           </section>
         </aside>
       </div>

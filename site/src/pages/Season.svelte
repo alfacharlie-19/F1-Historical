@@ -170,7 +170,7 @@
   {:else if !data}
     <p class="note">Loading…</p>
   {:else if !rounds.length}
-    <p class="card">No rounds have been run yet this season.</p>
+    <p class="card">No rounds have run yet this season.</p>
   {:else}
     <!-- Leader tiles -->
     <section class="card tiles" aria-label="Season leaders">
@@ -205,13 +205,13 @@
           {r?.name} <span aria-hidden="true">×</span>
         </button>
       {/each}
-      <span class="note">Click a table row to add or remove (up to 4).</span>
+      <span class="note">Click a row in the standings table to add or remove it (4 at most).</span>
     </div>
 
     <section class="section card">
       <div class="section-head">
         <h2>Points by round</h2>
-        {#if showGross}<span class="note">Solid: counted points. Faint: all points scored, before drops.</span>{/if}
+        {#if showGross}<span class="note">Solid lines: points that count. Faint lines: all points scored, including dropped results.</span>{/if}
       </div>
       <Chart label="Cumulative points by round" make={(w) => pointsChart({ rows, races, rounds, asOf, highlight, showGross, width: w })}>
         {#snippet children(el)}<FlagAxis plotEl={el} {races} {rounds} onpick={(r) => setQuery({ r })} />{/snippet}
@@ -221,7 +221,7 @@
     <section class="section card">
       <div class="section-head">
         <h2>Championship position</h2>
-        <span class="note">Top 10 plus highlighted. Hover for details.</span>
+        <span class="note">The top 10 and anyone highlighted.</span>
       </div>
       <Chart label="Championship position by round" make={(w) => bumpChart({ rows, races, rounds, asOf, highlight, width: w })}>
         {#snippet children(el)}<FlagAxis plotEl={el} {races} {rounds} onpick={(r) => setQuery({ r })} />{/snippet}
@@ -231,7 +231,7 @@
     <section class="section card">
       <div class="section-head">
         <h2>{champ === "driver" ? "Drivers" : "Constructors"} after round {asOf}</h2>
-        <span class="note">Grand Prix stats; sprints count toward points only.</span>
+        <span class="note">Wins, poles and podiums are Grands Prix only. Sprints add points.</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -281,7 +281,7 @@
         <span class="legend note">
           <span class="cell win">1</span> win <span class="cell podium">2</span> podium
           <span class="cell points">6</span> points <span class="cell finish">14</span> finished
-          <span class="cell out">Ret</span> out <sup>S</sup> sprint finish
+          <span class="cell out">Ret</span> retired <sup>S</sup> sprint position
         </span>
       </div>
       <div class="table-wrap">
