@@ -156,3 +156,14 @@ def load(config_dir: Path = CONFIG_DIR, last_season: int = 2099) -> Config:
         known_discrepancies=_yaml("known_discrepancies.yaml", config_dir),
         overrides=_yaml("overrides.yaml", config_dir),
     )
+
+
+def team_colors(config_dir: Path = CONFIG_DIR) -> list[dict]:
+    """team_colors.csv rows: constructor_id, season_from, season_to, hex."""
+    out = []
+    for r in _rows("team_colors.csv", config_dir):
+        if not r["hex"].startswith("#") or len(r["hex"]) != 7:
+            raise ValueError(f"team_colors.csv: bad hex {r['hex']!r} for {r['constructor_id']}")
+        out.append({"constructor_id": r["constructor_id"], "season_from": int(r["season_from"]),
+                    "season_to": int(r["season_to"]), "hex": r["hex"].upper()})
+    return out

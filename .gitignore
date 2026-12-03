@@ -11,7 +11,7 @@ raw/
 
 # Front end
 node_modules/
-web/dist/
+site/dist/
 
 # OS / editor
 .DS_Store

@@ -1,0 +1,150 @@
+import * as Plot from "@observablehq/plot";
+import { fmtPts } from "./format.js";
+
+export function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function theme() {
+  return {
+    text: cssVar("--text"),
+    text2: cssVar("--text-2"),
+    text3: cssVar("--text-3"),
+    grid: cssVar("--line"),
+    muted: cssVar("--muted-series"),
+    surface: cssVar("--surface"),
+  };
+}
+
+/**
+ * Highlighted competitors get their team colour; a second highlighted competitor in the
+ * same colour is dashed so teammates stay distinguishable without relying on colour.
+ */
+export function styleHighlights(rows, highlightIds) {
+  // Teammates share a colour, and historic liveries are often near-identical greens, so
+  // any highlight close in colour to an earlier one gets a dash pattern as well.
+  const DASHES = [null, "6,4", "2,3", "10,3,2,3"];
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const near = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 70;
+  const out = new Map();
+  for (const id of highlightIds) {
+    const r = rows.find((x) => x.id === id);
+    if (!r) continue;
+    const similar = [...out.values()].filter((s) => near(s.color, r.color)).length;
+    out.set(id, { color: r.color, dash: DASHES[Math.min(similar, DASHES.length - 1)] });
+  }
+  return out;
+}
+
+/**
+ * Vertical offsets (dy, in px) so end labels don't overlap: sort by value and push each
+ * label at least `gap` px from the one above. yMax/plotH convert values to pixels.
+ */
+function spreadLabels(ends, yMax, plotH, gap) {
+  const px = (v) => plotH - (v / yMax) * plotH;
+  const sorted = [...ends].sort((a, b) => b.value - a.value).map((d) => ({ ...d, y0: px(d.value) }));
+  let prev = -Infinity;
+  for (const d of sorted) {
+    const y = Math.max(d.y0, prev + gap);
+    d.labelY = d.value - ((y - d.y0) / plotH) * yMax;
+    prev = y;
+  }
+  return sorted;
+}
+
+/** Round ticks, thinned so labels don't collide on narrow charts. */
+function roundTicks(rounds, plotWidth) {
+  const step = Math.max(1, Math.ceil((rounds.length * 22) / Math.max(plotWidth, 1)));
+  return rounds.filter((_, i) => i % step === 0);
+}
+
+const roundName = (races, r) => races.find((x) => x.round === r)?.name ?? `Round ${r}`;
+
+function lineData(rows, asOf, key) {
+  return rows.flatMap((r) =>
+    r.series
+      .filter((s) => s.round <= asOf && s[key] != null)
+      .map((s) => ({ id: r.id, name: r.name, short: r.short, round: s.round, value: s[key], points: s.points, gross: s.gross, pos: s.pos })),
+  );
+}
+
+/** Cumulative points by round. Counted points solid; gross points faint in dropped-score years. */
+export function pointsChart({ rows, races, rounds, asOf, highlight, showGross, width }) {
+  const t = theme();
+  const hi = styleHighlights(rows, highlight);
+  const all = lineData(rows, asOf, "points");
+  const base = all.filter((d) => !hi.has(d.id));
+  const top = all.filter((d) => hi.has(d.id));
+  const gross = showGross ? lineData(rows.filter((r) => hi.has(r.id)), asOf, "gross") : [];
+  const ends = rows
+    .filter((r) => hi.has(r.id))
+    .map((r) => top.filter((d) => d.id === r.id).at(-1))
+    .filter(Boolean);
+
+  const height = Math.max(280, Math.min(420, width * 0.5));
+  const plotH = height - 50;
+  const yMax = Math.max(1, ...all.map((d) => d.value), ...gross.map((d) => d.value));
+
+  const marks = [
+    Plot.ruleY([0], { stroke: t.grid }),
+    Plot.lineY(base, { x: "round", y: "value", z: "id", stroke: t.muted, strokeWidth: 1.25 }),
+  ];
+  for (const [id, s] of hi) {
+    if (showGross)
+      marks.push(Plot.lineY(gross.filter((d) => d.id === id), { x: "round", y: "value", stroke: s.color, strokeOpacity: 0.3, strokeWidth: 1.5, strokeDasharray: s.dash }));
+    marks.push(Plot.lineY(top.filter((d) => d.id === id), { x: "round", y: "value", stroke: s.color, strokeWidth: 2.25, strokeDasharray: s.dash }));
+  }
+  marks.push(
+    Plot.dot(ends, { x: "round", y: "value", fill: (d) => hi.get(d.id).color, r: 4, stroke: t.surface, strokeWidth: 2 }),
+    Plot.text(spreadLabels(ends, yMax, plotH, 13), { x: "round", y: "labelY", text: (d) => `${d.short} ${fmtPts(d.value)}`, textAnchor: "start", dx: 8, fill: t.text, fontSize: 11, fontWeight: 600 }),
+    Plot.tip(all, Plot.pointer({
+      x: "round", y: "value",
+      title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\n${fmtPts(d.points)} pts${showGross && d.gross !== d.points ? ` (${fmtPts(d.gross)} gross)` : ""} · P${d.pos ?? "–"}`,
+    })),
+  );
+
+  return Plot.plot({
+    width, height,
+    marginLeft: 44, marginRight: 90, marginBottom: 30, marginTop: 20,
+    style: { color: t.text2, fontSize: "11px", fontFamily: "var(--font-mono)" },
+    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 134), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
+    y: { label: "Points", grid: true, domain: [0, yMax], tickSize: 0 },
+    marks,
+  });
+}
+
+/** Championship position by round (bump chart), top `depth` positions. */
+export function bumpChart({ rows, races, rounds, asOf, highlight, width, depth = 10 }) {
+  const t = theme();
+  const hi = styleHighlights(rows, highlight);
+  const all = lineData(rows, asOf, "pos");
+  const shown = all.filter((d) => d.value <= depth || hi.has(d.id));
+  const maxPos = Math.max(depth, ...shown.map((d) => d.value));
+  const base = shown.filter((d) => !hi.has(d.id));
+  const ends = rows.filter((r) => hi.has(r.id)).map((r) => shown.filter((d) => d.id === r.id).at(-1)).filter(Boolean);
+
+  const marks = [Plot.lineY(base, { x: "round", y: "value", z: "id", stroke: t.muted, strokeWidth: 1.25, curve: "bump-x" })];
+  for (const [id, s] of hi) {
+    const ds = shown.filter((d) => d.id === id);
+    marks.push(
+      Plot.lineY(ds, { x: "round", y: "value", stroke: s.color, strokeWidth: 2.25, strokeDasharray: s.dash, curve: "bump-x" }),
+      Plot.dot(ds, { x: "round", y: "value", fill: s.color, r: 3.5, stroke: t.surface, strokeWidth: 1.5 }),
+    );
+  }
+  marks.push(
+    Plot.text(ends, { x: "round", y: "value", text: (d) => d.short, textAnchor: "start", dx: 9, fill: t.text, fontSize: 11, fontWeight: 600 }),
+    Plot.tip(shown, Plot.pointer({
+      x: "round", y: "value",
+      title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\nP${d.value} · ${fmtPts(d.points)} pts`,
+    })),
+  );
+
+  return Plot.plot({
+    width, height: Math.max(260, Math.min(30 * maxPos + 50, 520)),
+    marginLeft: 36, marginRight: 70, marginBottom: 30,
+    style: { color: t.text2, fontSize: "11px", fontFamily: "var(--font-mono)" },
+    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 106), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
+    y: { domain: [1, maxPos], reverse: true, label: "Position", ticks: Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => maxPos <= 12 || p === 1 || p % 5 === 0), tickFormat: (d) => `P${d}`, tickSize: 0, grid: true },
+    marks,
+  });
+}

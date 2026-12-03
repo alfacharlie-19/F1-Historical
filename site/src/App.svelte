@@ -1,0 +1,99 @@
+<script>
+  import { route } from "./lib/router.svelte.js";
+  import { getIndex } from "./lib/data.js";
+  import { fmtDate } from "./lib/format.js";
+  import Home from "./pages/Home.svelte";
+  import Season from "./pages/Season.svelte";
+  import Race from "./pages/Race.svelte";
+  import Later from "./pages/Later.svelte";
+  import { PAGES } from "./lib/pages.js";
+
+
+  let index = $state(null);
+  let error = $state(null);
+  getIndex().then((d) => (index = d)).catch((e) => (error = e.message));
+
+  const page = $derived(route.parts[0] ?? "");
+  let menuOpen = $state(false);
+  $effect(() => {
+    page;
+    menuOpen = false;
+  });
+</script>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#/"><span class="mark" aria-hidden="true"></span>F1 Historical</a>
+    <button class="menu btn" aria-expanded={menuOpen} aria-controls="nav" onclick={() => (menuOpen = !menuOpen)}>Menu</button>
+    <nav id="nav" class:open={menuOpen} aria-label="Pages">
+      {#each PAGES as p}
+        <a href={`#/${p.id}`} aria-current={page === p.id ? "page" : undefined} class:later={p.later}>{p.label}</a>
+      {/each}
+    </nav>
+  </div>
+</header>
+
+<main>
+  {#if error}
+    <div class="wrap"><p class="card">Couldn't load the data: {error}</p></div>
+  {:else if !index}
+    <div class="wrap"><p class="note">Loading…</p></div>
+  {:else if page === ""}
+    <Home {index} pages={PAGES} />
+  {:else if page === "season"}
+    <Season {index} />
+  {:else if page === "race"}
+    <Race {index} />
+  {:else}
+    <Later page={PAGES.find((p) => p.id === page)} />
+  {/if}
+</main>
+
+<footer class="wrap foot">
+  {#if index}
+    <p>
+      Data as of the {index.last_race.season} round {index.last_race.round} race
+      ({fmtDate(index.last_race.date)}), F1DB {index.f1db_version}.
+    </p>
+  {/if}
+  <p>
+    Data from <a href="https://github.com/f1db/f1db">F1DB</a> (CC BY 4.0). Points are recomputed
+    from each season's own rules and shown as scored at the time. Unofficial project, not
+    associated with Formula 1 or the FIA.
+  </p>
+</footer>
+
+<style>
+  .top {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; gap: 24px; height: 56px; }
+  .brand {
+    font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-transform: uppercase;
+    letter-spacing: 0.04em; text-decoration: none; display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  }
+  .mark { width: 22px; height: 14px; background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); transform: skewX(-20deg); }
+  nav { display: flex; gap: 4px; overflow-x: auto; }
+  nav a {
+    text-decoration: none; color: var(--text-2); font-weight: 500; font-size: 0.92rem;
+    padding: 6px 10px; border-radius: var(--radius); white-space: nowrap;
+  }
+  nav a:hover { color: var(--text); background: var(--surface-2); }
+  nav a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+  nav a.later { color: var(--text-3); }
+  .menu { display: none; margin-left: auto; }
+  @media (max-width: 820px) {
+    .menu { display: block; }
+    nav {
+      display: none; position: absolute; top: 56px; left: 0; right: 0; flex-direction: column;
+      background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 16px 12px;
+    }
+    nav.open { display: flex; }
+  }
+  main { min-height: 70vh; padding-bottom: 48px; }
+  .foot { border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 32px; color: var(--text-3); font-size: 0.82rem; }
+  .foot p { margin: 0 0 6px; }
+</style>

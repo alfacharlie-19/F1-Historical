@@ -1,0 +1,265 @@
+<script>
+  import * as Plot from "@observablehq/plot";
+  import { route, href, setQuery } from "../lib/router.svelte.js";
+  import { getRace, getSeason } from "../lib/data.js";
+  import { fmtPts, fmtDate, fmtGap, STATUS_LABEL, ordinal } from "../lib/format.js";
+  import { cssVar } from "../lib/charts.js";
+  import Chart from "../lib/Chart.svelte";
+
+  let { index } = $props();
+
+  const year = $derived(Number(route.parts[1]) || index.last_race.season);
+  const round = $derived(Number(route.parts[2]) || (year === index.last_race.season ? index.last_race.round : 1));
+
+  let race = $state(null);
+  let season = $state(null);
+  let error = $state(null);
+  $effect(() => {
+    const y = year, r = round;
+    error = null;
+    getRace(y, r).then((d) => { if (y === year && r === round) race = d; }).catch(() => (error = `No race ${y} round ${r}.`));
+    getSeason(y).then((d) => { if (y === year) season = d; }).catch(() => {});
+  });
+
+  const session = $derived(route.query.s === "sprint" && race?.results.sprint.length ? "sprint" : "race");
+  const results = $derived(race?.results[session] ?? []);
+  const started = $derived(results.filter((x) => !["DNQ", "DNP"].includes(x.status_class)));
+  const nonStarters = $derived(results.filter((x) => ["DNQ", "DNP"].includes(x.status_class)));
+  const retired = $derived(results.filter((x) => ["DNF", "DSQ", "DNS", "NC"].includes(x.status_class)));
+  const hasQuali = $derived(results.some((x) => x.qualifying != null));
+
+  const driver = (id) => race.drivers[id] ?? { name: id };
+  const team = (id) => race.teams[id] ?? { label: id, color: "#888" };
+
+  const gained = (a, b) => (a == null || b == null ? null : a - b);
+  function delta(n) {
+    if (n == null) return "";
+    return n > 0 ? `▲${n}` : n < 0 ? `▼${-n}` : "–";
+  }
+
+  function goto(y, r) {
+    location.hash = href(["race", y, r], session === "sprint" ? { s: "sprint" } : {});
+  }
+
+  // Dot plot: qualifying -> grid -> finish per driver, ordered by result.
+  function positionsChart(width) {
+    const text = cssVar("--text"), text3 = cssVar("--text-3"), grid = cssVar("--line"), surface = cssVar("--surface");
+    const rows = started.map((x, i) => ({ ...x, order: i, label: driver(x.driver_id).code || driver(x.driver_id).last || driver(x.driver_id).name, color: team(x.team_id).color }));
+    const n = rows.length;
+    const maxPos = Math.max(n, ...rows.map((r) => Math.max(r.qualifying ?? 0, r.grid ?? 0)));
+    const pts = rows.flatMap((r) => [
+      hasQuali && r.qualifying != null ? { ...r, stage: "Qualifying", x: r.qualifying } : null,
+      r.grid != null ? { ...r, stage: r.pit_lane_start ? "Pit lane" : "Grid", x: r.grid } : null,
+      r.finish != null ? { ...r, stage: "Finish", x: r.finish } : null,
+    ].filter(Boolean));
+    const segs = rows.flatMap((r) => {
+      const out = [];
+      if (hasQuali && r.qualifying != null && r.grid != null && r.qualifying !== r.grid) out.push({ ...r, x1: r.qualifying, x2: r.grid, kind: "penalty" });
+      if (r.grid != null && r.finish != null) out.push({ ...r, x1: r.grid, x2: r.finish, kind: "race" });
+      return out;
+    });
+    const ends = rows.filter((r) => r.finish == null);
+    return Plot.plot({
+      width, height: 26 * n + 50, marginLeft: 52, marginRight: 56, marginTop: 28,
+      style: { color: cssVar("--text-2"), fontSize: "11px", fontFamily: "var(--font-mono)" },
+      x: { domain: [1, maxPos], label: "Position", axis: "top", grid: true, ticks: Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => p === 1 || p % 5 === 0), tickSize: 0 },
+      y: { domain: rows.map((r) => r.order), label: null, tickSize: 0, tickFormat: (i) => rows[i].label },
+      marks: [
+        Plot.link(segs.filter((s) => s.kind === "penalty"), { x1: "x1", x2: "x2", y1: "order", y2: "order", stroke: text3, strokeWidth: 1.5, strokeDasharray: "2,3" }),
+        Plot.link(segs.filter((s) => s.kind === "race"), { x1: "x1", x2: "x2", y1: "order", y2: "order", stroke: "color", strokeWidth: 2.25, strokeOpacity: 0.8 }),
+        Plot.dot(pts.filter((p) => p.stage === "Qualifying"), { x: "x", y: "order", r: 4.5, stroke: text3, strokeWidth: 1.5, fill: surface }),
+        Plot.dot(pts.filter((p) => p.stage === "Grid" || p.stage === "Pit lane"), { x: "x", y: "order", r: 4, fill: text3, symbol: (d) => (d.stage === "Pit lane" ? "square" : "circle") }),
+        Plot.dot(pts.filter((p) => p.stage === "Finish"), { x: "x", y: "order", r: 5.5, fill: "color", stroke: surface, strokeWidth: 1.5 }),
+        Plot.text(ends, { x: maxPos, y: "order", text: (d) => (d.status_class === "DNF" ? "Ret" : d.status_class), dx: 12, textAnchor: "start", fill: text3 }),
+        Plot.tip(pts, Plot.pointer({ x: "x", y: "order", title: (d) => `${driver(d.driver_id).name}\n${d.stage}: P${d.x}` })),
+      ],
+    });
+  }
+</script>
+
+<div class="wrap">
+  {#if error}
+    <p class="card head-gap">{error}</p>
+  {:else if !race}
+    <p class="note head-gap">Loading…</p>
+  {:else}
+    <div class="head">
+      <div class="title">
+        <p class="kicker"><a href={href(["season", year])}>{year}</a> · round {race.round} of {race.rounds_total}</p>
+        <h1><span class={`fi fi-${race.circuit.cc}`}></span>{race.name} Grand Prix</h1>
+        <p class="sub">{race.official_name}</p>
+        <p class="meta">
+          {race.circuit.full_name}, {race.circuit.place}, {race.circuit.country} · {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          {#if race.laps} · {race.laps} laps{/if}
+          {#if race.circuit.length_km} · {race.circuit.length_km} km lap{/if}
+          {#if race.circuit.turns} · {race.circuit.turns} turns{/if}
+          {#if race.circuit.type === "STREET"} · <span class="tag">Street circuit</span>{/if}
+          {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
+        </p>
+      </div>
+      <div class="nav">
+        <button class="btn" disabled={!race.prev} onclick={() => goto(year, race.prev)}>← R{race.prev ?? ""}</button>
+        <select aria-label="Season" value={year} onchange={(e) => goto(e.currentTarget.value, 1)}>
+          {#each [...index.seasons].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
+        </select>
+        <select aria-label="Race" value={round} onchange={(e) => goto(year, e.currentTarget.value)}>
+          {#each season?.races ?? [] as r}<option value={r.round}>R{r.round} {r.name}</option>{/each}
+        </select>
+        <button class="btn" disabled={!race.next} onclick={() => goto(year, race.next)}>R{race.next ?? ""} →</button>
+      </div>
+    </div>
+
+    {#if !race.completed}
+      <div class="card">
+        <h2>Not run yet</h2>
+        <p>This race is scheduled for {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}{race.time ? ` at ${race.time} UTC` : ""}.{race.sprint ? " It's a sprint weekend." : ""} Results appear after the next data update.</p>
+      </div>
+    {:else}
+      {#if race.results.sprint.length}
+        <div class="seg tabs" role="tablist">
+          <button role="tab" aria-pressed={session === "race"} aria-selected={session === "race"} onclick={() => setQuery({ s: undefined })}>Grand Prix</button>
+          <button role="tab" aria-pressed={session === "sprint"} aria-selected={session === "sprint"} onclick={() => setQuery({ s: "sprint" })}>Sprint</button>
+        </div>
+      {/if}
+
+      <div class="layout">
+        <section class="card results">
+          <div class="section-head">
+            <h2>{session === "sprint" ? "Sprint" : "Race"} classification</h2>
+            <span class="note">▲▼ places gained or lost</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">Pos</th><th>Driver</th><th>Team</th>
+                  {#if hasQuali}<th class="num">{session === "sprint" ? "SQ" : "Quali"}</th>{/if}
+                  <th class="num">Grid</th><th class="num" title="Places gained from the grid">vs grid</th>
+                  {#if hasQuali}<th class="num" title="Places gained from qualifying">vs quali</th>{/if}
+                  <th class="num">Time / status</th><th class="num">Laps</th><th class="num">Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each started as x (x.driver_id + x.display_order)}
+                  {@const d = driver(x.driver_id)}
+                  {@const t = team(x.team_id)}
+                  {@const g = gained(x.grid, x.finish)}
+                  {@const q = gained(x.qualifying, x.finish)}
+                  <tr>
+                    <td class="num strong">{x.finish ?? (x.status_class === "DNF" ? "Ret" : x.status_class)}</td>
+                    <td>
+                      {#if d.nat}<span class={`fi fi-${d.nat}`}></span>{/if}{d.name}
+                      {#if x.pole}<span class="tag" title="Pole position">Pole</span>{/if}
+                      {#if x.fastest_lap}<span class="tag" title="Fastest lap">FL</span>{/if}
+                      {#if x.shared_car}<span class="tag" title="Shared drive">Shared</span>{/if}
+                    </td>
+                    <td><span class="swatch" style:background={t.color}></span>{t.label}</td>
+                    {#if hasQuali}<td class="num">{x.qualifying ?? ""}</td>{/if}
+                    <td class="num">{x.pit_lane_start ? "PL" : x.grid ?? ""}</td>
+                    <td class="num delta" class:up={g > 0} class:down={g < 0}>{x.finish != null ? delta(g) : ""}</td>
+                    {#if hasQuali}<td class="num delta" class:up={q > 0} class:down={q < 0}>{x.finish != null ? delta(q) : ""}</td>{/if}
+                    <td class="num dim">{x.status_class === "Finished" ? fmtGap(x) : x.reason_retired ?? STATUS_LABEL[x.status_class]}</td>
+                    <td class="num">{x.laps ?? ""}</td>
+                    <td class="num strong">{x.points ? fmtPts(x.points) : ""}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+          {#if nonStarters.length}
+            <p class="note">Did not qualify: {nonStarters.map((x) => driver(x.driver_id).name).join(", ")}.</p>
+          {/if}
+        </section>
+
+        <aside class="side">
+          {#if retired.length}
+            <section class="card">
+              <h3>Retirements and other results</h3>
+              <ul class="ret">
+                {#each retired as x}
+                  <li>
+                    <span><span class="swatch" style:background={team(x.team_id).color}></span>{driver(x.driver_id).name}</span>
+                    <span class="why">{STATUS_LABEL[x.status_class]}{x.reason_retired ? `: ${x.reason_retired}` : ""}{x.laps != null && x.status_class !== "DNS" ? `, lap ${x.laps}` : ""}</span>
+                  </li>
+                {/each}
+              </ul>
+            </section>
+          {/if}
+          {#if race.impact.length}
+            <section class="card">
+              <h3>Drivers' championship after this round</h3>
+              <table class="impact">
+                <thead><tr><th class="num">Pos</th><th>Driver</th><th class="num">Pts</th><th class="num">+</th></tr></thead>
+                <tbody>
+                  {#each race.impact as m}
+                    {@const mv = m.pos_before ? m.pos_before - m.pos : null}
+                    <tr>
+                      <td class="num">{m.pos} <span class="delta" class:up={mv > 0} class:down={mv < 0}>{mv ? delta(mv) : ""}</span></td>
+                      <td>{driver(m.id).name}</td>
+                      <td class="num strong">{fmtPts(m.points)}</td>
+                      <td class="num dim">{m.points - m.points_before ? `+${fmtPts(m.points - m.points_before)}` : ""}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+              <p class="note"><a href={href(["season", year], { r: race.round })}>Full standings after round {race.round}</a></p>
+            </section>
+          {/if}
+          <section class="card">
+            <h3>Track map</h3>
+            <p class="note">{year >= 2018 ? "Track layouts for 2018 on are coming in a later update." : "No track maps before 2018."}</p>
+          </section>
+        </aside>
+      </div>
+
+      {#if started.length}
+        <section class="section card">
+          <div class="section-head">
+            <h2>{hasQuali ? "Qualifying → grid → finish" : "Grid → finish"}</h2>
+            <span class="note key">
+              {#if hasQuali}<span class="k q"></span> qualifying{/if}
+              <span class="k g"></span> grid <span class="k pl"></span> pit lane
+              <span class="k f"></span> finish (team colour)
+              {#if hasQuali}<span class="k pen"></span> grid penalty{/if}
+            </span>
+          </div>
+          <Chart label="Qualifying, grid and finishing positions" make={positionsChart} />
+        </section>
+      {/if}
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .head-gap { margin-top: 32px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding: 32px 0 16px; }
+  .title { min-width: 0; }
+  .kicker { font-family: var(--font-mono); color: var(--accent); font-size: 0.85rem; margin: 0 0 6px; }
+  .kicker a { color: inherit; }
+  h1 .fi { font-size: 0.8em; margin-right: 12px; }
+  .sub { color: var(--text-2); margin: 6px 0 0; }
+  .meta { color: var(--text-3); font-size: 0.88rem; margin: 4px 0 0; }
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs { margin-bottom: 14px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  @media (max-width: 1180px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .side h3 { margin-bottom: 10px; }
+  .strong { font-weight: 600; }
+  .dim { color: var(--text-3); }
+  .delta { font-size: 0.8rem; color: var(--text-3); }
+  .delta.up { color: var(--good); }
+  .delta.down { color: var(--bad); }
+  .ret { list-style: none; padding: 0; margin: 0; font-size: 0.88rem; }
+  .ret li { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .ret .why { color: var(--text-3); font-size: 0.82rem; padding-left: 12px; }
+  .impact { font-size: 0.85rem; }
+  .impact td, .impact th { padding: 5px 6px; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .k.q { border: 1.5px solid var(--text-3); }
+  .k.g { background: var(--text-3); }
+  .k.pl { background: var(--text-3); border-radius: 1px; }
+  .k.f { background: var(--text); }
+  .k.pen { width: 16px; height: 0; border-top: 1.5px dashed var(--text-3); border-radius: 0; }
+</style>

@@ -1,0 +1,79 @@
+constructor_id,season_from,season_to,hex,note
+ferrari,1950,2099,#DC0000,Rosso corsa
+alfa-romeo,1950,1985,#9B1B30,
+alfa-romeo,2019,2023,#981E32,Sauber-run
+maserati,1950,1960,#B5121B,
+mercedes,1954,1955,#9AA4AE,Silver Arrows
+mercedes,2010,2099,#00A19C,Petronas teal
+cooper,1950,1969,#1E4D2B,British racing green
+brm,1951,1977,#4B5320,
+vanwall,1954,1960,#0B5D3B,
+connaught,1952,1959,#2E6B3F,
+gordini,1952,1956,#2B59C3,French racing blue
+simca-gordini,1950,1953,#2B59C3,
+kurtis-kraft,1950,1960,#7A5C3E,Indy 500 roadster
+porsche,1957,1964,#C0C0C0,
+lotus,1958,1967,#1F6B3A,
+lotus,1968,1971,#C8102E,Gold Leaf
+lotus,1972,1986,#1A1A1A,JPS black and gold
+lotus,1987,1988,#F2C500,Camel yellow
+lotus,1989,1994,#2E7D4F,
+brabham,1962,1992,#1F4E9C,
+honda,1964,2008,#F2F2F2,
+mclaren,1966,1967,#2B5E2B,
+mclaren,1968,1973,#F28C28,Papaya
+mclaren,1974,1980,#E8E8E8,Marlboro white
+mclaren,1981,1996,#E0242B,Marlboro red and white
+mclaren,1997,2005,#9AA4AE,West silver
+mclaren,2006,2014,#B6BABD,
+mclaren,2015,2016,#4A4A4A,
+mclaren,2017,2099,#FF8000,Papaya
+matra,1966,1972,#1E5AA8,
+march,1970,1992,#E2231A,
+surtees,1970,1978,#C33B2E,
+tyrrell,1970,1998,#1D3E8A,
+shadow,1973,1980,#222222,
+ligier,1976,1996,#0055A4,
+renault,1977,1985,#FFD100,
+renault,2002,2010,#FFD100,
+renault,2016,2020,#FFE600,
+williams,1978,1993,#F4F4F4,
+williams,1994,1999,#1E3A8A,
+williams,2000,2005,#0A3D91,BMW era
+williams,2006,2013,#002D72,
+williams,2014,2017,#E6E6E6,Martini
+williams,2018,2099,#005AFF,
+arrows,1978,2002,#E36C0A,
+minardi,1985,2005,#2D2D2D,
+benetton,1986,2001,#1BA34A,
+jordan,1991,2005,#F2D000,
+footwork,1991,1996,#B0B0B0,
+sauber,1993,2005,#0063A8,
+sauber,2010,2018,#9B0000,
+bmw-sauber,2006,2009,#2E6FB5,
+prost,1997,2001,#1F4FA0,
+bar,1999,2005,#D8D8D8,
+jaguar,2000,2004,#00543D,
+toyota,2002,2009,#C8102E,
+red-bull,2005,2099,#1E2E6B,
+toro-rosso,2006,2019,#2B4FA0,
+force-india,2008,2016,#F78E1E,
+force-india,2017,2018,#F596C8,BWT pink
+racing-point,2019,2020,#F596C8,BWT pink
+aston-martin,1959,1960,#1F6B3A,
+aston-martin,2021,2099,#00665E,
+lotus-f1,2012,2015,#1A1A1A,
+lotus-racing,2010,2011,#0B6E3F,
+caterham,2012,2014,#0B6E3F,
+marussia,2012,2015,#6E0000,
+manor,2016,2016,#C8102E,
+virgin,2010,2011,#C8102E,
+hrt,2010,2012,#A6A6A6,
+haas,2016,2099,#B6BABD,
+alphatauri,2020,2023,#2B4562,
+alpine,2021,2099,#0090FF,
+rb,2024,2024,#6692FF,
+racing-bulls,2025,2099,#6692FF,
+kick-sauber,2024,2025,#52E252,
+audi,2026,2099,#BB0A30,
+cadillac,2026,2099,#A8A9AD,
