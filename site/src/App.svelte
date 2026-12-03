@@ -10,6 +10,7 @@
   import Eras from "./pages/Eras.svelte";
   import AllTime from "./pages/AllTime.svelte";
   import HeadToHead from "./pages/HeadToHead.svelte";
+  import Scenarios from "./pages/Scenarios.svelte";
   import Later from "./pages/Later.svelte";
   import { PAGES } from "./lib/pages.js";
 
@@ -59,6 +60,8 @@
     <AllTime {index} />
   {:else if page === "head-to-head"}
     <HeadToHead {index} />
+  {:else if page === "scenarios"}
+    <Scenarios {index} />
   {:else}
     <Later page={PAGES.find((p) => p.id === page)} />
   {/if}

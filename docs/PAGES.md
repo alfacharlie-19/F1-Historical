@@ -61,6 +61,7 @@ Global: shared top nav on every page. Points are always shown as scored in that 
 - **Data:** results, standings, team history
 
 ## Scenario planner
+- **Status:** v1 built 3 December 2026 (`#/scenarios`).
 - **Purpose:** What if a driver wins, or finishes 2nd or 3rd, in the next race or two or three? Try out results for the races still to come and see how the championship could end.
 - **Starting point:** After any round of any season, defaulting to the latest completed round. This matters because a planner limited to the current season has nothing to show once a title is decided (2026 was decided before Abu Dhabi: 427 vs 316 with 25 points left), and it lets people replay past title fights (e.g. 2021 before Abu Dhabi).
 - **Inputs:**

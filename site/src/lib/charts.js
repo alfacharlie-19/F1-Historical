@@ -195,3 +195,56 @@ export function hoverFocus(svg, cls, color) {
     if (tip) svg.appendChild(tip); // the tooltip stays on top
   });
 }
+
+/**
+ * Scenario planner: cumulative points, solid up to the starting round and dashed for the
+ * picked rounds. lines: [{ id, name, short, color, real: [{round, points}], plan: [...] }]
+ */
+export function scenarioChart({ lines, races, rounds, fromRound, width }) {
+  const t = theme();
+  const real = lines.flatMap((l) => l.real.map((d) => ({ ...d, id: l.id, name: l.name })));
+  // Each plan line starts at its last real point so the dash continues the solid line.
+  const plan = lines.flatMap((l) => {
+    const start = l.real.at(-1) ?? { round: fromRound, points: 0 };
+    return [start, ...l.plan].map((d) => ({ ...d, id: l.id, name: l.name }));
+  });
+  const ends = lines.map((l) => {
+    const d = l.plan.at(-1) ?? l.real.at(-1);
+    return d && { id: l.id, short: l.short, color: l.color, round: d.round, value: d.points };
+  }).filter(Boolean);
+
+  const height = Math.max(260, Math.min(380, width * 0.45));
+  const plotH = height - 50;
+  const yMax = Math.max(1, ...real.map((d) => d.points), ...plan.map((d) => d.points));
+  const color = new Map(lines.map((l) => [l.id, l.color]));
+  const labels = spreadLabels(ends, yMax, plotH, 15);
+
+  const marks = [
+    Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
+    Plot.ruleY([0], { stroke: t.text3 }),
+  ];
+  if (fromRound > rounds[0]) marks.push(Plot.ruleX([fromRound], { stroke: t.text3, strokeDasharray: "2,3" }));
+  for (const l of lines) {
+    marks.push(
+      Plot.lineY(real.filter((d) => d.id === l.id), { x: "round", y: "points", stroke: l.color, strokeWidth: 2, strokeLinejoin: "round" }),
+      Plot.lineY(plan.filter((d) => d.id === l.id), { x: "round", y: "points", stroke: l.color, strokeWidth: 2, strokeDasharray: "5,4", strokeLinejoin: "round" }),
+    );
+  }
+  marks.push(
+    Plot.dot(ends, { x: "round", y: "value", fill: (d) => color.get(d.id), r: 4, stroke: t.surface, strokeWidth: 2 }),
+    Plot.text(labels, { x: "round", y: "labelY", text: (d) => `${d.short} ${fmtPts(d.value)}`, textAnchor: "start", dx: 11, fill: t.text, fontSize: 12, fontWeight: 600 }),
+    Plot.tip([...real, ...plan.filter((d) => d.round > fromRound)], Plot.pointer({
+      x: "round", y: "points",
+      title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\n${fmtPts(d.points)} pts${d.round > fromRound ? " in this scenario" : ""}`,
+    })),
+  );
+
+  return Plot.plot({
+    width, height,
+    marginLeft: 44, marginRight: 90, marginBottom: 30, marginTop: 20,
+    style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
+    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 134), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
+    y: { label: "Points", domain: [0, yMax], tickSize: 0 },
+    marks,
+  });
+}

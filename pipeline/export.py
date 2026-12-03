@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import shutil
@@ -168,6 +169,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                 "sprint": r["has_sprint"], "indy": r["is_indy500"], "completed": r["is_completed"],
                 "winner": winner["driver_id"] if winner else None,
                 "winner_team": winner["team_id"] if winner else None,
+                **race_adjustment(season, r["round"]),
             })
             if winner:
                 drv_ids.add(winner["driver_id"])
@@ -248,6 +250,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
             "drivers": {d: driver_info(d) for d in sorted(drv_ids)},
             "teams": {t: team_info(t, season) for t in sorted(team_ids)},
             "standings": champ_out,
+            "rules": scoring_rules(season),
         })
 
         def leader(champ):
@@ -351,6 +354,51 @@ def points_system(season: int) -> str:
     if blocks:
         parts.append(" + ".join(f"best {b.best_n}" for b in blocks) + " results count")
     return ", ".join(parts)
+
+
+@functools.cache
+def _cfg() -> config.Config:
+    return config.load()
+
+
+def scoring_rules(season: int) -> dict:
+    """How points are scored in a season, for the scenario planner: points tables by
+    position, fastest-lap and countback rules per championship. `supported` is false where
+    the planner can't model the season (best-results-count seasons, best-car-only scoring)."""
+    cfg = _cfg()
+    out: dict = {"supported": True}
+    for champ in ("driver", "constructor"):
+        rule = cfg.rule(season, champ)
+        if not rule:
+            continue
+
+        def table(scale_id):
+            scale = cfg.scales[scale_id]
+            return [scale.get(p, 0) for p in range(1, max(scale) + 1)]
+
+        out[champ] = {
+            "race": table(rule.race_scale),
+            "sprint": table(rule.sprint_scale) if rule.sprint_scale else None,
+            "fastest_lap": rule.fastest_lap_points,
+            "fastest_lap_rule": rule.fastest_lap_rule,
+            "countback": rule.countback,
+        }
+        if cfg.drop_rules.get((season, champ)) or rule.cars_scoring != "all":
+            out["supported"] = False
+    if "driver" not in out:
+        out["supported"] = False
+    return out
+
+
+def race_adjustment(season: int, rnd: int) -> dict:
+    """Points multiplier and fastest-lap override for a race, when config sets one
+    (e.g. 2014 Abu Dhabi double points, half points for stopped races)."""
+    hit = _cfg().adjustments.get((season, rnd, "race"))
+    if not hit:
+        return {}
+    adj = hit[1]
+    return {"adjust": {"multiplier": adj.multiplier, "fastest_lap": adj.fastest_lap,
+                       "reason": adj.reason}}
 
 
 def _fmt(x: float) -> str:

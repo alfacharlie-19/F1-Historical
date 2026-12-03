@@ -21,6 +21,18 @@ def test_team_colors_config_loads_and_resolves():
     assert colors.get("no-such-team", 1990) == colors.get("no-such-team", 2000)
 
 
+def test_scoring_rules_for_the_scenario_planner():
+    r = export.scoring_rules(2021)
+    assert r["supported"]
+    assert r["driver"]["race"][:3] == [25, 18, 15] and r["driver"]["sprint"] == [3, 2, 1]
+    assert r["driver"]["fastest_lap"] == 1 and r["driver"]["fastest_lap_rule"] == "top10"
+    assert export.scoring_rules(2026)["driver"]["fastest_lap"] == 0
+    assert not export.scoring_rules(1988)["supported"]  # best 11 results counted
+    assert not export.scoring_rules(1952)["supported"]  # no constructors' title, drops
+    assert export.race_adjustment(2014, 19)["adjust"]["multiplier"] == 2
+    assert export.race_adjustment(2014, 18) == {}
+
+
 @pytest.fixture(scope="module")
 def con():
     c = duckdb.connect()
