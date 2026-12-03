@@ -5,6 +5,8 @@
     race/<year>-<rr>.json one round: circuit, race and sprint classification, title impact
     drivers.json          every driver, for the Drivers page picker
     driver/<id>.json      one driver's career: seasons, races, teammates
+    constructors.json     every constructor, for the Constructors page picker
+    constructor/<id>.json one constructor's history: seasons, drivers, races, names over time
 """
 
 from __future__ import annotations
@@ -306,6 +308,8 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
 
     export_drivers(con, site, races, results, st_by_season, stats_by, drivers, team_info,
                    driver_info)
+    export_constructors(con, site, races, results, st_by_season, stats_by, team_info,
+                        driver_info)
 
     current = max(races_by_season)
     upcoming = next((r for r in races_by_season[current] if not r["is_completed"]), None)
@@ -465,3 +469,179 @@ def export_drivers(con, site: Path, races, results, st_by_season, stats_by, driv
                                    key=lambda x: (-x["round"], x["position"] or 999))), None)
     _write(site / "drivers.json", {"default": lead["competitor_id"] if lead else index[0]["id"],
                                    "drivers": index})
+
+
+def export_constructors(con, site: Path, races, results, st_by_season, stats_by, team_info,
+                        driver_info) -> None:
+    """One file per constructor (all its engines together), plus constructors.json.
+
+    Constructors' championship entries are per constructor and engine, so a season can hold
+    several (Cooper-Climax and Cooper-Maserati); the season's position is the best of them.
+    Points per driver are drivers' championship points scored in this constructor's cars,
+    sprints included, which exist for every season (the constructors' title started in 1958).
+    """
+    race_by_id = {r["race_id"]: r for r in races}
+    complete = {s for s in {r["season"] for r in races}
+                if all(r["is_completed"] for r in races if r["season"] == s)}
+    info = {c["constructor_id"]: c for c in _rows(
+        con,
+        """
+        SELECT c.constructor_id, c.name, c.full_name, co.name AS country,
+               lower(co.alpha2_code) AS cc
+        FROM core.constructor c LEFT JOIN core.country co ON co.country_id = c.country_id
+        """,
+    )}
+    chron: dict[str, list[dict]] = defaultdict(list)
+    for x in _rows(con, "SELECT * FROM core.constructor_chronology ORDER BY constructor_id, seq"):
+        chron[x["constructor_id"]].append(x)
+
+    # Sprint points go to the constructor the driver raced for that weekend.
+    con_of = {(x["race_id"], x["driver_id"]): x["constructor_id"]
+              for x in results if x["session"] == "race"}
+    sprint_by = {(x["race_id"], x["driver_id"]): x for x in results if x["session"] == "sprint"}
+    rows_by: dict[str, list[dict]] = defaultdict(list)
+    for x in results:
+        if x["session"] == "race":
+            rows_by[x["constructor_id"]].append(x)
+
+    # Drivers' champions, credited to the constructor they raced most for that season.
+    champ_team: dict[int, tuple[str, str]] = {}
+    for (season, champ, cid), st in stats_by.items():
+        if champ == "driver" and st.get("champion"):
+            n: dict[str, int] = defaultdict(int)
+            for x in results:
+                if x["season"] == season and x["driver_id"] == cid and x["session"] == "race":
+                    n[x["constructor_id"]] += 1
+            if n:
+                champ_team[season] = (cid, max(n, key=lambda k: (n[k], k)))
+
+    # Constructors' championship entries per season and constructor.
+    entries: dict[tuple[int, str], list[dict]] = defaultdict(list)
+    for (season, champ, tid), st in stats_by.items():
+        if champ == "constructor":
+            entries[(season, tid.partition(":")[0])].append({"team_id": tid, **st})
+
+    index = []
+    for cid, rows in rows_by.items():
+        rows.sort(key=lambda x: (x["season"], x["round"], x["display_order"] or 0))
+        seasons_out = []
+        drv_all: dict[str, dict] = {}
+        for season in sorted({x["season"] for x in rows}):
+            srows = [x for x in rows if x["season"] == season]
+            teams = list(dict.fromkeys(x["team_id"] for x in srows))
+            by_drv: dict[str, dict] = {}
+            for x in srows:
+                d = by_drv.setdefault(x["driver_id"], {"id": x["driver_id"], "races": 0, "points": 0,
+                                                       "wins": 0, "podiums": 0, "best": None})
+                if x["status_class"] not in ("DNQ", "DNP", "DNS"):
+                    d["races"] += 1
+                spr = sprint_by.get((x["race_id"], x["driver_id"]))
+                d["points"] += (x["points"] or 0) + ((spr or {}).get("points") or 0)
+                if x["finish"]:
+                    d["wins"] += x["finish"] == 1
+                    d["podiums"] += x["finish"] <= 3
+                    d["best"] = min(d["best"] or 99, x["finish"])
+            drivers_out = sorted(by_drv.values(), key=lambda d: (-d["points"], -d["races"], d["id"]))
+            for d in drivers_out:
+                a = drv_all.setdefault(d["id"], {"id": d["id"], "seasons": [], "races": 0,
+                                                 "points": 0, "wins": 0, "podiums": 0, "titles": 0})
+                a["seasons"].append(season)
+                for k in ("races", "points", "wins", "podiums"):
+                    a[k] += d[k]
+            started_races = {x["race_id"] for x in srows if x["status_class"] not in ("DNQ", "DNP", "DNS")}
+            wins = {x["race_id"] for x in srows if x["finish"] == 1}
+            ents = sorted(entries.get((season, cid), []),
+                          key=lambda e: (e.get("position") is None, e.get("position") or 0))
+            best = ents[0] if ents else None
+            ct = champ_team.get(season)
+            dchamp = ct[0] if ct and ct[1] == cid and season in complete else None
+            if dchamp:
+                drv_all[dchamp]["titles"] += 1
+            one_two = sum(
+                1 for rid in wins
+                if any(y["finish"] == 2 for y in srows if y["race_id"] == rid))
+            seasons_out.append({
+                "season": season,
+                "teams": [{"id": t, **team_info(t, season)} for t in teams],
+                "entries": [{"id": e["team_id"], "label": team_info(e["team_id"], season)["label"],
+                             "pos": e.get("position"), "points": e.get("points") or 0}
+                            for e in ents],
+                "pos": best.get("position") if best else None,
+                "cpoints": best.get("points") or 0 if best else None,
+                "champion": bool(best and best.get("champion")),
+                "excluded": bool(best and best.get("excluded")),
+                "driver_champion": dchamp,
+                "complete": season in complete,
+                "rounds": sum(1 for r in races if r["season"] == season),
+                "races": len(started_races),
+                "wins": len(wins),
+                "one_twos": one_two,
+                "poles": len({x["race_id"] for x in srows if x["pole"]}),
+                "podiums": sum(1 for x in srows if x["finish"] and x["finish"] <= 3),
+                "fastest_laps": len({x["race_id"] for x in srows if x["fastest_lap"]}),
+                "points": sum(d["points"] for d in drivers_out),
+                "drivers": drivers_out,
+            })
+
+        by_race: dict[int, list[dict]] = defaultdict(list)
+        for x in rows:
+            by_race[x["race_id"]].append(x)
+        race_out = []
+        for rid, xs in by_race.items():
+            rc = race_by_id[rid]
+            race_out.append({
+                "y": rc["season"], "r": rc["round"], "name": rc["grand_prix_name"],
+                "cc": rc["country_code"],
+                "c": [{"d": x["driver_id"], "t": x["team_id"], "q": x["qualifying"],
+                       "g": x["grid"], "pl": x["pit_lane_start"] or None, "f": x["finish"],
+                       "s": x["status_class"], "why": x["reason_retired"],
+                       "p": (x["points"] or 0) + ((sprint_by.get((rid, x["driver_id"])) or {})
+                                                  .get("points") or 0),
+                       "sp": (sprint_by.get((rid, x["driver_id"])) or {}).get("finish_text"),
+                       "pole": x["pole"] or None, "fl": x["fastest_lap"] or None,
+                       "sh": x["shared_car"] or None}
+                      for x in xs],
+            })
+        race_out.sort(key=lambda r: (r["y"], r["r"]))
+
+        career = {k: sum(s[k] for s in seasons_out)
+                  for k in ("races", "wins", "one_twos", "poles", "podiums", "fastest_laps", "points")}
+        career["titles"] = sum(s["champion"] for s in seasons_out)
+        career["driver_titles"] = sum(bool(s["driver_champion"]) for s in seasons_out)
+        career["seasons"] = len(seasons_out)
+
+        # Names over time: F1DB's chronology lists every constructor in the lineage with
+        # its years. Consecutive spells under the same name stay separate (Sauber, BMW
+        # Sauber, Sauber).
+        lineage = [{"id": x["other_constructor_id"],
+                    "name": info.get(x["other_constructor_id"], {}).get("name", x["other_constructor_id"]),
+                    "from": x["year_from"], "to": x["year_to"],
+                    "color": team_info(x["other_constructor_id"],
+                                       x["year_to"] or x["year_from"])["color"]}
+                   for x in chron.get(cid, [])]
+
+        c = info.get(cid, {})
+        out = {
+            "id": cid, "name": c.get("name", cid), "full_name": c.get("full_name"),
+            "country": c.get("country"), "cc": c.get("cc"),
+            "career": career, "seasons": seasons_out, "races": race_out,
+            "lineage": lineage,
+            "driver_totals": sorted(drv_all.values(),
+                                    key=lambda d: (-d["titles"], -d["wins"], -d["points"], -d["races"])),
+            "drivers": {d: driver_info(d) for d in sorted(drv_all)},
+        }
+        _write(site / "constructor" / f"{cid}.json", out)
+        index.append({
+            "id": cid, "name": out["name"], "cc": out["cc"],
+            "from": seasons_out[0]["season"], "to": seasons_out[-1]["season"],
+            "races": career["races"], "wins": career["wins"], "titles": career["titles"],
+        })
+
+    index.sort(key=lambda d: d["name"].lower())
+    cur = max(r["season"] for r in races)
+    lead = next((x for x in sorted(st_by_season.get((cur, "constructor"), []),
+                                   key=lambda x: (-x["round"], x["position"] or 999))), None)
+    _write(site / "constructors.json", {
+        "default": lead["competitor_id"].partition(":")[0] if lead else index[0]["id"],
+        "constructors": index,
+    })

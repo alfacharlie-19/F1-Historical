@@ -6,6 +6,7 @@
   import Season from "./pages/Season.svelte";
   import Race from "./pages/Race.svelte";
   import Driver from "./pages/Driver.svelte";
+  import Constructor from "./pages/Constructor.svelte";
   import Later from "./pages/Later.svelte";
   import { PAGES } from "./lib/pages.js";
 
@@ -47,6 +48,8 @@
     <Race {index} />
   {:else if page === "driver"}
     <Driver {index} />
+  {:else if page === "constructor"}
+    <Constructor {index} />
   {:else}
     <Later page={PAGES.find((p) => p.id === page)} />
   {/if}

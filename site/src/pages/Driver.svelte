@@ -4,6 +4,7 @@
   import { fmtPts, fmtDate, STATUS_LABEL } from "../lib/format.js";
   import { seasonsChart, shareChart, compareChart, finishChart, started } from "../lib/driver.js";
   import Chart from "../lib/Chart.svelte";
+  import Picker from "../lib/Picker.svelte";
   import Flow from "../lib/Flow.svelte";
 
   let { index } = $props();
@@ -23,13 +24,8 @@
       .catch(() => (error = `There's no driver called "${want}".`));
   });
 
-  // ---- driver picker (search by name) ----
-  let query = $state("");
-  $effect(() => { query = d?.name ?? ""; });
-  const byName = $derived(new Map((list?.drivers ?? []).map((x) => [x.name.toLowerCase(), x.id])));
-  function pick(name) {
-    const found = byName.get(name.trim().toLowerCase());
-    if (found && found !== d?.id) location.hash = href(["driver", found]);
+  function pick(id) {
+    if (id && id !== d?.id) location.hash = href(["driver", id]);
   }
 
   // ---- season rows with main team and share of team points ----
@@ -141,13 +137,9 @@
 
 <div class="wrap">
   <div class="controls card bar" role="group" aria-label="Driver filters">
-    <label class="field grow"><span>Driver</span>
-      <input type="search" list="driver-list" bind:value={query} placeholder="Type a name"
-        onchange={(e) => pick(e.currentTarget.value)} onkeydown={(e) => e.key === "Enter" && pick(e.currentTarget.value)} />
-      <datalist id="driver-list">
-        {#each list?.drivers ?? [] as x (x.id)}<option value={x.name}>{x.from === x.to ? x.from : `${x.from}–${x.to}`}{x.titles ? `, ${x.titles}× champion` : ""}</option>{/each}
-      </datalist>
-    </label>
+    <div class="field grow"><span>Driver</span>
+      <Picker items={list?.drivers ?? []} value={d?.id} label="Driver" onpick={pick} />
+    </div>
     <label class="field"><span>Season</span>
       <select value={sel ?? ""} onchange={(e) => pickSeason(Number(e.currentTarget.value) || null)} disabled={!d}>
         <option value="">Whole career</option>
@@ -367,11 +359,6 @@
 <style>
   .bar { padding: 14px 16px; margin-top: 24px; }
   .grow { flex: 1 1 260px; max-width: 420px; }
-  input[type="search"] {
-    font: inherit; font-size: 0.92rem; color: var(--text); background: var(--surface);
-    border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0 10px; height: 36px; width: 100%;
-  }
-  input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .head { padding: 24px 0 16px; }
   .head h1 .fi { font-size: 0.6em; vertical-align: 0.25em; margin-right: 12px; }
   .sub { color: var(--text-2); margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 0; }

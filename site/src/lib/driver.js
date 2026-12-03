@@ -16,14 +16,14 @@ function theme() {
 const style = (t) => ({ color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" });
 
 /** Mix two #rrggbb colours; t = share of b. */
-function mix(a, b, t) {
+export function mix(a, b, t) {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const [x, y] = [p(a), p(b)];
   return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
 
 /** Year ticks thinned so labels never collide. */
-function yearTicks(years, plotWidth) {
+export function yearTicks(years, plotWidth) {
   const per = plotWidth / Math.max(1, years.length);
   const step = per >= 34 ? 1 : per >= 16 ? 2 : per >= 7 ? 5 : 10;
   return years.filter((y) => y % step === 0 || years.length === 1);
