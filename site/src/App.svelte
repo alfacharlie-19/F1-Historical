@@ -52,28 +52,27 @@
 <footer class="wrap foot">
   {#if index}
     <p>
-      Data as of the {index.last_race.season} round {index.last_race.round} race
-      ({fmtDate(index.last_race.date)}), F1DB {index.f1db_version}.
+      Data up to round {index.last_race.round} of {index.last_race.season} ({fmtDate(index.last_race.date)}),
+      F1DB {index.f1db_version}.
     </p>
   {/if}
   <p>
-    Data from <a href="https://github.com/f1db/f1db">F1DB</a> (CC BY 4.0). Points are recomputed
-    from each season's own rules and shown as scored at the time. Unofficial project, not
-    associated with Formula 1 or the FIA.
+    Data from <a href="https://github.com/f1db/f1db">F1DB</a> (CC BY 4.0). Points are recalculated
+    with each season's scoring rules. This is an unofficial site, not affiliated with Formula 1
+    or the FIA.
   </p>
 </footer>
 
 <style>
   .top {
     position: sticky; top: 0; z-index: 10;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px);
+    background: var(--surface);
     border-bottom: 1px solid var(--line);
   }
   .bar { display: flex; align-items: center; gap: 24px; height: 56px; }
   .brand {
-    font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; text-transform: uppercase;
-    letter-spacing: 0.04em; text-decoration: none; display: flex; align-items: center; gap: 10px; white-space: nowrap;
+    font-weight: 800; font-stretch: 125%; font-size: 1.15rem; letter-spacing: -0.01em;
+    text-decoration: none; display: flex; align-items: center; gap: 10px; white-space: nowrap;
   }
   .mark { width: 22px; height: 14px; background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); transform: skewX(-20deg); }
   nav { display: flex; gap: 4px; overflow-x: auto; }
@@ -82,7 +81,7 @@
     padding: 6px 10px; border-radius: var(--radius); white-space: nowrap;
   }
   nav a:hover { color: var(--text); background: var(--surface-2); }
-  nav a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+  nav a[aria-current="page"] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
   nav a.later { color: var(--text-3); }
   .menu { display: none; margin-left: auto; }
   @media (max-width: 820px) {

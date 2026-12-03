@@ -39,17 +39,18 @@
   const teamsInSeason = $derived(
     data ? [...new Map(Object.values(data.teams).map((t) => [t.constructor_id, t.name])).entries()].sort((a, b) => a[1].localeCompare(b[1])) : [],
   );
+  const MAX_HL = 8;
   const highlight = $derived.by(() => {
     const ids = (route.query.hl ?? "").split(",").filter((id) => rows.some((r) => r.id === id));
-    if (ids.length) return ids.slice(0, 4);
-    if (teamFilter) return rows.filter((r) => r.teams.some((t) => data.teams[t]?.constructor_id === teamFilter)).map((r) => r.id).slice(0, 4);
+    if (ids.length) return ids.slice(0, MAX_HL);
+    if (teamFilter) return rows.filter((r) => r.teams.some((t) => data.teams[t]?.constructor_id === teamFilter)).map((r) => r.id).slice(0, MAX_HL);
     return rows.filter((r) => r.pos != null).slice(0, 4).map((r) => r.id);
   });
   const hiStyle = $derived(styleHighlights(rows, highlight));
 
   function toggleHighlight(id) {
     let next = highlight.includes(id) ? highlight.filter((x) => x !== id) : [...highlight, id];
-    if (next.length > 4) next = next.slice(-4);
+    if (next.length > MAX_HL) next = next.slice(-MAX_HL);
     setQuery({ hl: next.join(",") || undefined });
   }
 
@@ -113,21 +114,64 @@
   const cellText = (x) => (!x || !x.f ? "" : x.s === "Finished" ? x.f : x.s === "DNF" ? "Ret" : x.s);
 
   let matrixLimit = $state(true);
+
+  // Podium per completed race, from the drivers' per-race results (index = completed race index).
+  const podiums = $derived.by(() => {
+    const m = new Map();
+    if (!data) return m;
+    const drv = data.standings.driver.competitors;
+    doneRaces.forEach((race, i) => {
+      const top = [null, null, null];
+      for (const d of drv) {
+        const x = d.results?.[i];
+        const f = Number(x?.f);
+        if (f >= 1 && f <= 3 && !top[f - 1])
+          top[f - 1] = { name: data.drivers[d.id]?.name ?? d.id, color: data.teams[x.t]?.color ?? "#888" };
+      }
+      m.set(race.round, top);
+    });
+    return m;
+  });
+
 </script>
 
 <div class="wrap">
   <div class="head">
     <div>
-      <p class="kicker">{data?.era_name ?? ""}</p>
       <h1>{year} season</h1>
       {#if data}
         <p class="sub">
+          {#if data.era_name}<span class="era">{data.era_name}.</span>{/if}
           {data.completed} of {data.rounds_total} rounds run{#if !isFinal && asOfRace}, standings after round {asOf}, {asOfRace.name}{/if}.
           {#if data.has_drops}<span class="tag">Dropped scores</span>{/if}
         </p>
       {/if}
     </div>
   </div>
+
+  {#if data && rounds.length}
+    <!-- Leader tiles -->
+    <section class="card tiles" aria-label="Season leaders">
+      {#each tiles as t}
+        <div class="tile">
+          <h3>Most {t.key}</h3>
+          {#each [["Driver", t.driver], ["Team", t.team]] as [label, l]}
+            {#if l}
+              <div class="leader">
+                <span class="who">
+                  <span class="lab">{label}</span>
+                  {#if l.rows.length === 0}–{:else if l.rows.length > 2}{l.rows.length} tied{:else}
+                    {#each l.rows as r, i}{i ? " & " : ""}<span class="swatch" style:background={r.color}></span>{r.name}{/each}
+                  {/if}
+                </span>
+                <span class="val num">{l.value}</span>
+              </div>
+            {/if}
+          {/each}
+        </div>
+      {/each}
+    </section>
+  {/if}
 
   <div class="controls card bar" role="group" aria-label="Season filters">
     <label class="field"><span>Era</span>
@@ -170,33 +214,12 @@
   {:else if !data}
     <p class="note">Loading…</p>
   {:else if !rounds.length}
-    <p class="card">No rounds have been run yet this season.</p>
+    <p class="card">No rounds have run yet this season.</p>
   {:else}
-    <!-- Leader tiles -->
-    <section class="tiles">
-      {#each tiles as t}
-        <div class="card tile">
-          <h3>Most {t.key}</h3>
-          {#each [["Driver", t.driver], ["Team", t.team]] as [label, l]}
-            {#if l}
-              <div class="leader">
-                <span class="who">
-                  <span class="lab">{label}</span>
-                  {#if l.rows.length === 0}–{:else if l.rows.length > 2}{l.rows.length} tied{:else}
-                    {#each l.rows as r, i}{i ? " & " : ""}<span class="swatch" style:background={r.color}></span>{r.name}{/each}
-                  {/if}
-                </span>
-                <span class="val num">{l.value}</span>
-              </div>
-            {/if}
-          {/each}
-        </div>
-      {/each}
-    </section>
 
     <!-- Highlight chips -->
     <div class="chips" aria-label="Highlighted in charts">
-      <span class="note">Highlighted:</span>
+      <span class="note">In the charts:</span>
       {#each highlight as id}
         {@const r = rows.find((x) => x.id === id)}
         {@const s = hiStyle.get(id)}
@@ -205,13 +228,22 @@
           {r?.name} <span aria-hidden="true">×</span>
         </button>
       {/each}
-      <span class="note">Click a table row to add or remove (up to 4).</span>
+      {#if highlight.length < MAX_HL}
+        <select class="add" value="" aria-label={`Add a ${champ === "driver" ? "driver" : "team"} to the charts`}
+          onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ""; if (v) toggleHighlight(v); }}>
+          <option value="">+ Add {champ === "driver" ? "driver" : "team"}</option>
+          {#each rows.filter((r) => !highlight.includes(r.id)) as r (r.id)}
+            <option value={r.id}>{r.pos ? `P${r.pos} ` : ""}{r.name}</option>
+          {/each}
+        </select>
+      {/if}
+      <span class="note">Up to {MAX_HL}. You can also click rows in the standings table.</span>
     </div>
 
     <section class="section card">
       <div class="section-head">
         <h2>Points by round</h2>
-        {#if showGross}<span class="note">Solid: counted points. Faint: all points scored, before drops.</span>{/if}
+        {#if showGross}<span class="note">Solid lines: points that count. Faint lines: all points scored, including dropped results.</span>{/if}
       </div>
       <Chart label="Cumulative points by round" make={(w) => pointsChart({ rows, races, rounds, asOf, highlight, showGross, width: w })}>
         {#snippet children(el)}<FlagAxis plotEl={el} {races} {rounds} onpick={(r) => setQuery({ r })} />{/snippet}
@@ -221,7 +253,7 @@
     <section class="section card">
       <div class="section-head">
         <h2>Championship position</h2>
-        <span class="note">Top 10 plus highlighted. Hover for details.</span>
+        <span class="note">Hover a line to follow one {champ === "driver" ? "driver" : "team"}.</span>
       </div>
       <Chart label="Championship position by round" make={(w) => bumpChart({ rows, races, rounds, asOf, highlight, width: w })}>
         {#snippet children(el)}<FlagAxis plotEl={el} {races} {rounds} onpick={(r) => setQuery({ r })} />{/snippet}
@@ -231,7 +263,7 @@
     <section class="section card">
       <div class="section-head">
         <h2>{champ === "driver" ? "Drivers" : "Constructors"} after round {asOf}</h2>
-        <span class="note">Grand Prix stats; sprints count toward points only.</span>
+        <span class="note">Wins, poles and podiums are Grands Prix only. Sprints add points.</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -277,11 +309,49 @@
 
     <section class="section card">
       <div class="section-head">
+        <h2>Calendar</h2>
+        <span class="note">Click a race for the full result.</span>
+      </div>
+      <div class="table-wrap">
+        <table class="calendar">
+          <thead>
+            <tr><th class="num">Rnd</th><th>Grand Prix</th><th>Date</th><th>P1</th><th class="lo">P2</th><th class="lo">P3</th></tr>
+          </thead>
+          <tbody>
+            {#each races as r (r.round)}
+              {@const pod = podiums.get(r.round) ?? []}
+              <tr class:upcoming={!r.completed} class:sel={r.round === asOf} onclick={() => (location.hash = href(["race", year, r.round]))}>
+                <td class="num rnd">{r.round}</td>
+                <td>
+                  <a class="gp" href={href(["race", year, r.round])}><span class={`fi fi-${r.cc}`}></span>{r.name}</a>
+                  {#if r.sprint}<span class="tag">Sprint</span>{/if}
+                  {#if r.indy}<span class="tag">Indy 500</span>{/if}
+                  <span class="circ">{r.circuit}</span>
+                </td>
+                <td class="date">{fmtDate(r.date)}</td>
+                {#if r.completed}
+                  {#each [0, 1, 2] as i}
+                    <td class:lo={i > 0} class:p1={i === 0}>
+                      {#if pod[i]}<span class="swatch" style:background={pod[i].color}></span>{pod[i].name}{:else}–{/if}
+                    </td>
+                  {/each}
+                {:else}
+                  <td colspan="3"><span class="tag">Upcoming</span></td>
+                {/if}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section card">
+      <div class="section-head">
         <h2>Driver results</h2>
         <span class="legend note">
           <span class="cell win">1</span> win <span class="cell podium">2</span> podium
           <span class="cell points">6</span> points <span class="cell finish">14</span> finished
-          <span class="cell out">Ret</span> out <sup>S</sup> sprint finish
+          <span class="cell out">Ret</span> retired <sup>S</sup> sprint position
         </span>
       </div>
       <div class="table-wrap">
@@ -320,43 +390,23 @@
         </button>
       {/if}
     </section>
-
-    <section class="section card">
-      <h2>Calendar</h2>
-      <ol class="calendar">
-        {#each races as r (r.round)}
-          {@const w = r.winner ? data.drivers[r.winner] : null}
-          {@const wt = r.winner_team ? data.teams[r.winner_team] : null}
-          <li class:upcoming={!r.completed}>
-            <a href={href(["race", year, r.round])}>
-              <span class="rnd num">R{r.round}</span>
-              <span class="gp"><span class={`fi fi-${r.cc}`}></span>{r.name}
-                {#if r.sprint}<span class="tag">Sprint</span>{/if}
-                {#if r.indy}<span class="tag">Indy 500</span>{/if}
-                <span class="circ">{r.circuit}, {fmtDate(r.date)}</span>
-              </span>
-              <span class="win">
-                {#if w}<span class="swatch" style:background={wt?.color}></span>{w.name}{:else if !r.completed}<span class="tag">Upcoming</span>{/if}
-              </span>
-            </a>
-          </li>
-        {/each}
-      </ol>
-    </section>
   {/if}
 </div>
 
 <style>
   .head { padding: 32px 0 16px; }
-  .kicker { font-family: var(--font-mono); color: var(--accent); font-size: 0.85rem; margin: 0 0 6px; }
   .sub { color: var(--text-2); margin: 8px 0 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .bar { padding: 14px 16px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 20px; }
-  .tile { padding: 16px; }
-  .leader { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; }
+  .era { color: var(--text); font-weight: 500; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 20px; padding: 0; }
+  .tile { padding: 16px 22px 18px; }
+  .tile + .tile { border-left: 1px solid var(--line); }
+  @media (max-width: 760px) { .tile + .tile { border-left: 0; border-top: 1px solid var(--line); } }
+  .leader { display: flex; justify-content: space-between; align-items: flex-end; align-items: last baseline; gap: 8px; margin-top: 10px; }
   .who { font-weight: 500; min-width: 0; }
-  .lab { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); }
-  .val { font-size: 1.8rem; font-weight: 500; line-height: 1; }
+  .lab { display: block; font-size: 0.8rem; color: var(--text-3); }
+  .val { font-size: 2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .chips .add { font-size: 0.85rem; border-radius: 999px; padding: 3px 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
   .chip {
     font: inherit; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;
@@ -366,25 +416,25 @@
   .dim { color: var(--text-3); }
   .teamname { color: var(--text-3); font-size: 0.82rem; margin-left: 6px; }
   tr.pick { cursor: pointer; }
-  tr.hl td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  tr.hl td { background: color-mix(in srgb, var(--accent) 4%, transparent); }
   tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
   .matrix { font-size: 0.78rem; }
-  .matrix th.rc { text-align: center; padding: 6px 2px; font-family: var(--font-mono); }
+  .matrix th.rc { text-align: center; padding: 6px 2px; font-variant-numeric: tabular-nums; }
   .matrix th.rc a { text-decoration: none; color: var(--text-2); }
   .matrix th.rc.sel { box-shadow: inset 0 -2px 0 var(--accent); }
   .matrix th.rc :global(.fi) { margin: 0 0 2px; }
   .matrix td { padding: 3px; }
   .matrix td.who { padding-right: 10px; font-weight: 500; position: sticky; left: 0; background: var(--surface); }
   .cell {
-    text-align: center; font-family: var(--font-mono); min-width: 30px; border-bottom: 2px solid var(--surface);
+    text-align: center; font-variant-numeric: tabular-nums; min-width: 30px; border-bottom: 2px solid var(--surface);
     border-right: 2px solid var(--surface); border-radius: 3px;
   }
   td.cell.after { opacity: 0.35; }
   .cell sup { font-size: 0.62rem; margin-left: 1px; opacity: 0.8; }
   /* One hue, ordinal: win darkest to finished lightest. Retirements are text-only. */
-  .cell.win { background: var(--text); color: var(--bg); font-weight: 600; }
-  .cell.podium { background: color-mix(in srgb, var(--text) 62%, var(--surface)); color: var(--bg); }
+  .cell.win { background: var(--text); color: var(--surface); font-weight: 600; }
+  .cell.podium { background: color-mix(in srgb, var(--text) 62%, var(--surface)); color: var(--surface); }
   .cell.points { background: color-mix(in srgb, var(--text) 28%, var(--surface)); }
   .cell.finish { background: color-mix(in srgb, var(--text) 9%, var(--surface)); }
   .cell.out { color: var(--text-3); }
@@ -392,13 +442,19 @@
   .legend .cell { display: inline-block; min-width: 26px; padding: 0 3px; font-size: 0.72rem; }
   .more { margin-top: 10px; }
 
-  .calendar { list-style: none; margin: 12px 0 0; padding: 0; columns: 2 420px; column-gap: 24px; }
-  .calendar li { break-inside: avoid; border-bottom: 1px solid var(--line); }
-  .calendar a { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 8px 4px; text-decoration: none; }
-  .calendar a:hover { background: var(--surface-2); }
-  .calendar .rnd { color: var(--text-3); font-size: 0.8rem; }
-  .calendar .gp { font-weight: 500; }
-  .calendar .circ { display: block; font-weight: 400; color: var(--text-3); font-size: 0.8rem; }
-  .calendar .win { font-size: 0.88rem; text-align: right; }
-  .calendar li.upcoming .gp { color: var(--text-2); }
+  .calendar tbody tr { cursor: pointer; }
+  .calendar tbody tr:hover td { background: var(--surface-2); }
+  .calendar tr.sel td { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+  .calendar tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  .calendar .rnd { color: var(--text-3); width: 40px; }
+  .calendar .gp { font-weight: 600; text-decoration: none; color: var(--text); }
+  .calendar .circ { display: block; color: var(--text-3); font-size: 0.8rem; }
+  .calendar .date { white-space: nowrap; color: var(--text-2); }
+  .calendar td.p1 { font-weight: 600; }
+  .calendar td { white-space: nowrap; }
+  .calendar td:nth-child(2) { white-space: normal; }
+  .calendar tr.upcoming td { color: var(--text-3); }
+  .calendar tr.upcoming .gp { color: var(--text-2); }
+  @media (max-width: 760px) { .calendar .lo { display: none; } }
+  .tiles + .controls, .tiles ~ .controls { margin-top: 16px; }
 </style>
