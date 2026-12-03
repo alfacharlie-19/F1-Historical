@@ -21,7 +21,7 @@ This downloads the newest [F1DB](https://github.com/f1db/f1db) release into `raw
 | `data/parquet/mart.standings_by_round.parquet` | Standings after every round: counted and gross points, position, wins |
 | `data/parquet/mart.race_results.parquet` | One row per race, session and driver: qualifying, grid, finish, status, points |
 | `data/parquet/mart.season_stats.parquet` | Per season and competitor: starts, wins, poles, podiums, fastest laps, DNFs, final position |
-| `data/site/` | JSON the site reads: `index.json`, `season/<year>.json`, `race/<year>-<round>.json`, `drivers.json` and `driver/<id>.json`, `constructors.json` and `constructor/<id>.json` |
+| `data/site/` | JSON the site reads: `index.json`, `season/<year>.json`, `race/<year>-<round>.json`, `drivers.json` and `driver/<id>.json`, `constructors.json` and `constructor/<id>.json`, `eras.json`, `alltime.json` |
 | `data/VALIDATION.md`, `data/validation.json` | The comparison with official standings |
 | `data/manifest.json` | F1DB version, checksum, last race, build time |
 

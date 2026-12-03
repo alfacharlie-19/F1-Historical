@@ -40,7 +40,7 @@ export function styleHighlights(rows, highlightIds) {
  * Vertical offsets (dy, in px) so end labels don't overlap: sort by value and push each
  * label at least `gap` px from the one above. yMax/plotH convert values to pixels.
  */
-function spreadLabels(ends, yMax, plotH, gap) {
+export function spreadLabels(ends, yMax, plotH, gap) {
   const px = (v) => plotH - (v / yMax) * plotH;
   const sorted = [...ends].sort((a, b) => b.value - a.value).map((d) => ({ ...d, y0: px(d.value) }));
   let prev = -Infinity;

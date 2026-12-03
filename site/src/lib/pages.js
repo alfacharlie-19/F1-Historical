@@ -4,6 +4,6 @@ export const PAGES = [
   { id: "driver", label: "Drivers", blurb: "A driver's career: teams, points per season and results against teammates." },
   { id: "constructor", label: "Constructors", blurb: "A team's titles, wins and drivers by season, and the names it raced under." },
   { id: "eras", label: "Eras", blurb: "Champions, leaders and the share of wins by team in each regulation era." },
-  { id: "all-time", label: "All-time", blurb: "Leaderboards for wins, poles, podiums and titles, raw or per start.", later: true },
+  { id: "all-time", label: "All-time", blurb: "Leaderboards for wins, poles, podiums and titles, raw or per start." },
   { id: "head-to-head", label: "Head-to-head", blurb: "Two drivers' records compared.", later: true },
 ];

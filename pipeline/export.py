@@ -8,6 +8,7 @@
     constructors.json     every constructor, for the Constructors page picker
     constructor/<id>.json one constructor's history: seasons, drivers, races, names over time
     eras.json             per-season stats for every driver and constructor, for the Eras page
+    alltime.json          per driver-season-constructor stats, for the All-time team filter
 """
 
 from __future__ import annotations
@@ -313,6 +314,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
     export_constructors(con, site, races, results, st_by_season, stats_by, team_info,
                         driver_info)
     export_eras(con, site, races, results, stats_by, colors, driver_info)
+    export_alltime(site, results, stats_by, colors)
 
     current = max(races_by_season)
     upcoming = next((r for r in races_by_season[current] if not r["is_completed"]), None)
@@ -729,3 +731,48 @@ def export_eras(con, site: Path, races, results, stats_by, colors, driver_info) 
         "driver_seasons": d_rows,
         "constructor_seasons": c_rows,
     })
+
+
+def export_alltime(site: Path, results, stats_by, colors) -> None:
+    """alltime.json: one row per driver per constructor per season, so the All-time page can
+    filter a driver's record to one team. Same counting rules as eras.json (Grands Prix only,
+    a start excludes DNQ, DNP and DNS). A title goes to the constructor the champion raced
+    most that season, matching eras.json's `team`.
+
+    Rows: y season, id driver, t constructor, st starts, w wins, p poles, pd podiums,
+          fl fastest laps, ch champion with this team, c team colour. Counts are distinct
+          races, so a driver who shared cars of two teams in one race has a start with each.
+    """
+    # Sets of race ids, because a 1950s driver could share several cars in one race.
+    races_by: dict[tuple[int, str, str], dict[str, set]] = defaultdict(lambda: defaultdict(set))
+    entries: dict[tuple[int, str, str], int] = defaultdict(int)
+    for x in results:
+        if x["session"] != "race":
+            continue
+        key = (x["season"], x["driver_id"], x["constructor_id"])
+        entries[key] += 1
+        rid = x["race_id"]
+        if x["status_class"] not in ("DNQ", "DNP", "DNS"):
+            races_by[key]["st"].add(rid)
+        if x["finish"] == 1:
+            races_by[key]["w"].add(rid)
+        if x["finish"] and x["finish"] <= 3:
+            races_by[key]["pd"].add(rid)
+        if x["pole"]:
+            races_by[key]["p"].add(rid)
+        if x["fastest_lap"]:
+            races_by[key]["fl"].add(rid)
+    rows = {key: {"y": key[0], "id": key[1], "t": key[2],
+                  **{k: len(races_by[key][k]) for k in ("st", "w", "p", "pd", "fl")},
+                  "ch": 0, "c": colors.get(key[2], key[0])} for key in entries}
+    by_driver_season: dict[tuple[int, str], list[dict]] = defaultdict(list)
+    for r in rows.values():
+        by_driver_season[(r["y"], r["id"])].append(r)
+    for (season, champ, did), st in stats_by.items():
+        if champ == "driver" and st.get("champion") and (season, did) in by_driver_season:
+            main = max(by_driver_season[(season, did)],
+                       key=lambda r: (entries[(r["y"], r["id"], r["t"])], r["t"]))
+            main["ch"] = 1
+    out = sorted((r for r in rows.values() if r["st"] or r["w"] or r["p"]),
+                 key=lambda r: (r["y"], r["id"], r["t"]))
+    _write(site / "alltime.json", {"driver_team_seasons": out})
