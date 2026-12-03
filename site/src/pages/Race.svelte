@@ -148,7 +148,7 @@
 
     {#if !race.completed}
       <div class="card">
-        <h2>Not run yet</h2>
+        <h2>Not Run Yet</h2>
         <p>This race is scheduled for {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}{race.time ? ` at ${race.time} UTC` : ""}.{race.sprint ? " It's a sprint weekend." : ""} Results appear after the next data update.</p>
       </div>
     {:else}
@@ -162,7 +162,7 @@
       <div class="layout">
         <section class="card results">
           <div class="section-head">
-            <h2>{session === "sprint" ? "Sprint" : "Race"} classification</h2>
+            <h2>{session === "sprint" ? "Sprint" : "Race"} Classification</h2>
             <span class="note">▲▼ places gained or lost</span>
           </div>
           <div class="table-wrap">
@@ -211,7 +211,7 @@
         <aside class="side">
           {#if retired.length}
             <section class="card">
-              <h3>Retirements and other non-finishers</h3>
+              <h3>Retirements and Other Non-Finishers</h3>
               <ul class="ret">
                 {#each retired as x}
                   <li>
@@ -224,7 +224,7 @@
           {/if}
           {#if race.impact.length}
             <section class="card">
-              <h3>Drivers' championship after this round</h3>
+              <h3>Drivers' Championship After This Round</h3>
               <table class="impact">
                 <thead><tr><th class="num">Pos</th><th>Driver</th><th class="num">Pts</th><th class="num">+</th></tr></thead>
                 <tbody>
@@ -243,7 +243,7 @@
             </section>
           {/if}
           <section class="card">
-            <h3>Track map</h3>
+            <h3>Track Map</h3>
             <p class="note">{year >= 2018 ? "Track maps for 2018 onwards aren't added yet." : "Track maps start from 2018."}</p>
           </section>
         </aside>
@@ -252,7 +252,7 @@
       {#if started.length}
         <section class="section card">
           <div class="section-head">
-            <h2>Start to finish</h2>
+            <h2>Start to Finish</h2>
             <span class="note key">
               <span class="k start"></span> start <span class="k fin"></span> finish
               {#if hasQuali}<span class="k pen"></span> qualifying, where it differs from the grid{/if}

@@ -154,7 +154,7 @@
     <section class="card tiles" aria-label="Season leaders">
       {#each tiles as t}
         <div class="tile">
-          <h3>Most {t.key}</h3>
+          <h3>Most {t.key[0].toUpperCase() + t.key.slice(1)}</h3>
           {#each [["Driver", t.driver], ["Team", t.team]] as [label, l]}
             {#if l}
               <div class="leader">
@@ -242,7 +242,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Points by round</h2>
+        <h2>Points by Round</h2>
         {#if showGross}<span class="note">Solid lines: points that count. Faint lines: all points scored, including dropped results.</span>{/if}
       </div>
       <Chart label="Cumulative points by round" make={(w) => pointsChart({ rows, races, rounds, asOf, highlight, showGross, width: w })}>
@@ -252,7 +252,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Championship position</h2>
+        <h2>Championship Position</h2>
         <span class="note">Hover a line to follow one {champ === "driver" ? "driver" : "team"}.</span>
       </div>
       <Chart label="Championship position by round" make={(w) => bumpChart({ rows, races, rounds, asOf, highlight, width: w })}>
@@ -262,7 +262,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>{champ === "driver" ? "Drivers" : "Constructors"} after round {asOf}</h2>
+        <h2>{champ === "driver" ? "Drivers" : "Constructors"} After Round {asOf}</h2>
         <span class="note">Wins, poles and podiums are Grands Prix only. Sprints add points.</span>
       </div>
       <div class="table-wrap">
@@ -347,7 +347,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Driver results</h2>
+        <h2>Driver Results</h2>
         <span class="legend note">
           <span class="cell win">1</span> win <span class="cell podium">2</span> podium
           <span class="cell points">6</span> points <span class="cell finish">14</span> finished

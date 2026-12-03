@@ -30,7 +30,7 @@
     {#if index.next_race}
       {@const n = index.next_race}
       <a class="card next" href={href(["race", n.season, n.round])}>
-        <h3>Next race</h3>
+        <h3>Next Race</h3>
         <p class="big"><span class={`fi fi-${n.cc}`}></span>{n.name}</p>
         <p>{n.circuit}, round {n.round}{n.sprint ? ", sprint weekend" : ""}</p>
         <p class="when">
@@ -41,7 +41,7 @@
     {/if}
     {#if lastDone}
       <a class="card next" href={href(["season", lastDone.season])}>
-        <h3>{lastDone.season} champions</h3>
+        <h3>{lastDone.season} Champions</h3>
         <p class="big"><span class={`fi fi-${lastDone.champion_driver.nat}`}></span>{lastDone.champion_driver.name}</p>
         {#if lastDone.champion_team}
           <p><span class="swatch" style:background={lastDone.champion_team.color}></span>{lastDone.champion_team.label}</p>
