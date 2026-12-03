@@ -13,6 +13,8 @@
   --muted-series: #d3d5cf;
   --good: #1b7a44;
   --bad: #b3261e;
+  --pair-a: #16171b;        /* head-to-head: driver A, solid */
+  --pair-b: #2b6cb0;        /* head-to-head: driver B, dashed */
   --font-body: "Archivo", system-ui, -apple-system, sans-serif;
   --radius: 4px;
   color-scheme: light;

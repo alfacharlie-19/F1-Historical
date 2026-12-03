@@ -2,7 +2,7 @@
 
 A historical Formula 1 dashboard: season, era and all-time views, with points calculated under the scoring rules that applied in each season.
 
-**Status:** Phases 1 and 2 are built: the data and points engine, and the site's Home, Season, Race, Drivers and Constructors pages. The other three pages come in later phases. The plan is in [docs/PLAN.md](docs/PLAN.md) and the page list in [docs/PAGES.md](docs/PAGES.md).
+**Status:** The data and points engine and all eight pages are built: Home, Season, Race, Drivers, Constructors, Eras, All-time and Head-to-head. The plan is in [docs/PLAN.md](docs/PLAN.md) and the page list in [docs/PAGES.md](docs/PAGES.md).
 
 ## Running the pipeline
 

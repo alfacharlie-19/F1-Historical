@@ -9,6 +9,7 @@
   import Constructor from "./pages/Constructor.svelte";
   import Eras from "./pages/Eras.svelte";
   import AllTime from "./pages/AllTime.svelte";
+  import HeadToHead from "./pages/HeadToHead.svelte";
   import Later from "./pages/Later.svelte";
   import { PAGES } from "./lib/pages.js";
 
@@ -56,6 +57,8 @@
     <Eras {index} />
   {:else if page === "all-time"}
     <AllTime {index} />
+  {:else if page === "head-to-head"}
+    <HeadToHead {index} />
   {:else}
     <Later page={PAGES.find((p) => p.id === page)} />
   {/if}
