@@ -1,10 +1,10 @@
 # F1 historical dashboard: plan
 
-Written 1 December 2026, revised 2 December 2026. **Status: source, stack and Indy 500 handling approved; era boundaries still open. The build happens separately in Claude Code.** The working copy of this plan is a Claude Doc; this file is a snapshot of it.
+Written 1 December 2026, revised 3 December 2026. **Status: source, stack, Indy 500 handling and the page list approved; era boundaries still open. The page list lives in [PAGES.md](PAGES.md). The build happens separately in Claude Code.** The working copy of this plan is a Claude Doc; this file is a snapshot of it.
 
 Use F1DB as the single source of record, build everything in a small Python + DuckDB pipeline, and publish precomputed JSON to a static site on GitHub Pages. Total cost is $0 a month. The whole dataset is a few megabytes, so BigQuery, DuckDB-WASM and any server are more machinery than this needs.
 
-- **Data:** [F1DB](https://github.com/f1db/f1db) for the 1950 backfill and for updates (it publishes a new release after every race, CC BY 4.0). Jolpica is the cross-check and the fallback when F1DB is slow. OpenF1 and FastF1 aren't needed.
+- **Data:** [F1DB](https://github.com/f1db/f1db) for the 1950 backfill and for updates (it publishes a new release after every race, CC BY 4.0). Jolpica is the cross-check and the fallback when F1DB is slow. FastF1 is used only to pre-generate track layout SVGs (2018 on). OpenF1 or Jolpica is the fallback for the upcoming calendar if F1DB doesn't carry it.
 - **Points:** recompute every season from a points-rules config, then diff against the official standings stored in F1DB. Any mismatch fails the build.
 - **Updates:** a scheduled GitHub Action checks for a new F1DB release, rebuilds the whole dataset (it takes seconds), validates, and redeploys. Late penalties are handled for free because nothing is incremental.
 - **Front end:** Vite + Svelte + Observable Plot reading static JSON. It can be swapped later without touching the pipeline.
@@ -19,8 +19,8 @@ F1DB is the best fit for both jobs: it covers 1950 to now in one downloadable SQ
 | --- | --- | --- | --- | --- | --- |
 | [F1DB](https://github.com/f1db/f1db) | Active. Releases are versioned by round (e.g. v2026.8.2) and published "as soon as possible after every race" | All championship seasons 1950 to present: qualifying, pre-qualifying, starting grid, race, sprint, sprint grid, fastest laps, pit stops, driver and constructor standings, `sharedCar` flag, entrants/chassis/engines | None. It's a file download (SQLite, CSV, JSON, SQL dumps) | CC BY 4.0, commercial use allowed with attribution | **Backfill and ongoing updates** |
 | [Jolpica](https://github.com/jolpica/jolpica-f1) | Active, volunteer-run, Ergast-compatible routes at `api.jolpi.ca/ergast/f1/`. Hosting costs about $45/month on donations | Ergast's historical range (docs don't state a start year). Results, qualifying, sprint, laps, pit stops, standings | 4 req/s burst, 500 req/hour, and the docs say limits "will decrease". Custom User-Agent required. CSV dumps free 14 days after upload | CC BY-NC-SA 4.0, non-commercial only. No uptime guarantee | **Cross-check and fallback** for the latest round |
-| [OpenF1](https://openf1.org) | Active. Free historical tier needs no key; live data is €9.90/month | 2023 onward only. Has session results and starting grid; championship endpoints are labelled beta | 3 req/s, 30 req/min free | CC BY-NC-SA 4.0, unofficial | Not used |
-| [FastF1](https://github.com/theOehrly/Fast-F1) | Active Python library (v3.10.0 latest). Not a data source itself | Results come from Jolpica; timing and telemetry from F1 live timing, roughly 2018 onward | F1 started requiring authentication on its data APIs in Oct 2026, so FastF1 now needs an F1TV Access login for timing data | MIT library; data terms are the upstream ones | Not used |
+| [OpenF1](https://openf1.org) | Active. Free historical tier needs no key; live data is €9.90/month | 2023 onward only. Has session results and starting grid; championship endpoints are labelled beta | 3 req/s, 30 req/min free | CC BY-NC-SA 4.0, unofficial | Fallback for the upcoming calendar only, if F1DB lacks it |
+| [FastF1](https://github.com/theOehrly/Fast-F1) | Active Python library (v3.10.0 latest). Not a data source itself | Results come from Jolpica; timing and telemetry from F1 live timing, roughly 2018 onward | F1 started requiring authentication on its data APIs in Oct 2026, so FastF1 now needs an F1TV Access login for timing data | MIT library; data terms are the upstream ones | **Track layout SVGs, 2018 on**, generated once per circuit-season and committed |
 
 Data caveats handled in the pipeline:
 
@@ -87,6 +87,10 @@ One GitHub Action rebuilds the entire dataset from the newest F1DB release whene
 5. **Diff.** Compare with the last published data and write a changelog line per change, used as the commit message.
 6. **Publish.** Commit `data/`; GitHub Pages redeploys. On failure the Action opens a GitHub issue.
 
+**Track layouts (separate, occasional step):** a script uses FastF1 position data to draw one SVG per circuit-season from 2018 on and commits them to the repo. It runs when a new circuit or layout appears, not on every update, so the F1TV login FastF1 now needs never goes into the scheduled Action. Races before 2018 get no map.
+
+**Current-season calendar:** the same post-race rebuild writes the full current-season schedule (completed and upcoming rounds, circuit, date, sprint flag). It feeds the Season page calendar and the "next race" card on Home, with no separate maintenance.
+
 **When F1DB is slow or wrong:** `overrides.yaml` holds hand-entered corrections (race, driver, field, value, source link), applied on top of F1DB, with a warning once F1DB agrees so stale overrides get removed.
 
 ## 5. Points rules, eras and data model
@@ -110,6 +114,10 @@ Rules to cover:
 - **Half points:** 1975 Spain and Austria, 1984 Monaco, 1991 Australia, 2009 Malaysia, 2021 Belgium.
 - **Double points:** 2014 Abu Dhabi only.
 - **Sprints:** 3-2-1 in 2021, 8 down to 1 from 2022; format changes recorded but don't change scoring.
+
+The config must handle all four of sprints (2021 on), the fastest-lap point (1950-1959 and 2019-2024), dropped results and shared drives; validation fails if any of them is missing for a season that needs it.
+
+**Points are always shown as scored in that season, everywhere on the site.** Era-adjusted points are dropped entirely: no toggle, no rescoring under another system, no "% of maximum". Cross-era comparison uses rate stats instead: win %, podium %, pole % and titles.
 
 Validation covers every season. Hand-checked first: 1950, 1954, 1958, 1964, 1976, 1988, 2009, 2014, 2019, 2021, 2026.
 
@@ -151,7 +159,13 @@ Open question: these 9 boundaries are a working draft, cut from 13. Each boundar
 | `mart.standings_by_round` | season, round, championship, competitor_id | Cumulative points, position, max available, gap, eliminated / clinched |
 | `mart.season_stats` | season, driver_id or constructor_id | Starts, wins, poles, podiums, fastest laps, points, titles |
 
-Team colours live in `team_colors.csv` keyed by constructor and year range. Drivers who switched teams mid-season show one line with markers where the team changed.
+**Branding config:**
+
+- `team_colors.csv`: one colour per constructor-season (constructor_id, season, hex). This is the main way teams are identified across the site.
+- Logos only for recent and current teams, as hand-collected SVGs in the repo (`assets/logos/`). Any team without one falls back to name + colour.
+- Flags come from F1DB country codes through a flag icon library; nothing hand-maintained.
+
+Drivers who switched teams mid-season show one line with markers where the team changed.
 
 ## 6. Build order
 
@@ -170,9 +184,26 @@ Each phase lands as its own pull request and ends with something usable.
 - Indy 500 (1950-1960) counts by default, matching official records. A toggle can turn it off.
 - Eras: still open. The 9 in section 5 are the working draft; one option is splitting 1989-2005 at 1995 (3.5 L vs 3.0 L V10).
 
+## Decisions (3 December 2026)
+
+- Page list is final and lives in [PAGES.md](PAGES.md): Home, Season overview, Race detail, Driver profile, Constructor profile, Era comparison, All-time leaderboards, Head-to-head. All eight get built; no v1 split.
+- No era filter on Season or Race pages (the season implies the era; era only narrows the season picker).
+- Points always shown as scored; era-adjusted points dropped (see section 5).
+- Track layouts 2018 on only, pre-generated from FastF1.
+- Team colour per constructor-season in config; logos for recent teams only; flags from country codes.
+- Current-season calendar on Season, "next race" card on Home, both from the normal post-race rebuild.
+
+### Check early in the build, before the pages that depend on them
+
+- **Constructor lineage:** does F1DB's constructor chronology track renames and lineage (Racing Point → Aston Martin, Toro Rosso → AlphaTauri → RB, etc.)? Needed before the Constructor profile.
+- **Upcoming calendar:** does F1DB include future rounds of the current season? If not, pull the schedule from OpenF1 or Jolpica. Needed before the Season calendar and Home card.
+- **FastF1 auth:** confirm the F1TV login FastF1 needs since October 2026 still gives position data for track outlines, before the Race detail map.
+
 ## 7. Pages and charts
 
-Five pages cover every requirement: Season, Race, Era, All-time and About the data. Every chart reads a precomputed `mart` table, so the front end only filters and draws. This adds two tables to the data model: `mart.race_results` (one row per driver per session, with qualifying, grid, finish, status and points joined) and `mart.champions` (one row per season and championship). Two optional pages (driver and constructor profiles) are listed at the end; I'd leave them out of the first build.
+**Superseded on 3 December 2026 by [PAGES.md](PAGES.md)**, which is now the page list (eight pages, including driver and constructor profiles and head-to-head). The tables below are the earlier five-page draft. Keep them as a reference for chart detail that PAGES.md doesn't spell out yet: the remaining-points title race chart, the results matrix, the sprint tab on Race, and the About the data page. Decide during the build whether each of those folds into one of the eight pages.
+
+Original draft: five pages cover every requirement: Season, Race, Era, All-time and About the data. Every chart reads a precomputed `mart` table, so the front end only filters and draws. This adds two tables to the data model: `mart.race_results` (one row per driver per session, with qualifying, grid, finish, status and points joined) and `mart.champions` (one row per season and championship). Two optional pages (driver and constructor profiles) are listed at the end; I'd leave them out of the first build.
 
 **Site-wide controls:** a "data as of" stamp (last race and F1DB version), an Indy 500 toggle (on by default, only visible where 1950-1960 is in range), and the same colour for each team everywhere.
 
@@ -248,10 +279,10 @@ Controls: era filter (multi-select), year range, Drivers / Constructors toggle, 
 
 ### Gaps and definitions to settle
 
-- **All-time points mislead.** A win has been worth 25 points since 2010, against 8 to 10 before, so the all-time points list will be almost all modern drivers. I'd keep official points as the default and add "points as % of the maximum available that season" beside it. I would not re-score history under today's system.
+- **All-time points mislead.** Settled 3 December 2026: points stay as scored, with no % of maximum or rescoring. Cross-era comparison uses win %, podium %, pole % and titles.
 - **Proposed definitions to confirm before building:** a start is taking the race start (DNQ and DNS don't count); pole is first in qualifying, not first on the grid; a shared drive counts as a start for each driver; a podium in a shared car counts for each driver who shared it.
 - **Shared fastest laps** in the 1950s count as a fastest lap for each driver involved.
-- **Optional driver and constructor pages** (career totals, season-by-season finishes, teammates). Useful, but not in your list. I'd add them after phase 5 if you want them.
+- **Driver and constructor pages:** now in scope; see PAGES.md.
 - **Mobile:** the results matrix needs horizontal scrolling on a phone. Everything else fits a single column.
 
 ## Sources
