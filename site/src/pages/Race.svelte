@@ -3,7 +3,7 @@
   import { route, href, setQuery } from "../lib/router.svelte.js";
   import { getRace, getSeason } from "../lib/data.js";
   import { fmtPts, fmtDate, fmtGap, STATUS_LABEL, ordinal } from "../lib/format.js";
-  import { cssVar } from "../lib/charts.js";
+  import { cssVar, hoverFocus } from "../lib/charts.js";
   import Chart from "../lib/Chart.svelte";
 
   let { index } = $props();
@@ -49,40 +49,69 @@
     location.hash = href(["race", y, r], session === "sprint" ? { s: "sprint" } : {});
   }
 
-  // Dot plot: qualifying -> grid -> finish per driver, ordered by result.
+  // Dumbbell per driver: start (grid) -> finish, rows in finishing order. P1 sits on the right,
+  // so a driver who gained places moves left to right. A hollow ring marks qualifying when a
+  // penalty or pit-lane start moved them back. Non-finishers sit at the bottom with only a start.
   function positionsChart(width) {
-    const text = cssVar("--text"), text3 = cssVar("--text-3"), grid = cssVar("--line"), surface = cssVar("--surface");
-    const rows = started.map((x, i) => ({ ...x, order: i, label: driver(x.driver_id).code || driver(x.driver_id).last || driver(x.driver_id).name, color: team(x.team_id).color }));
-    const n = rows.length;
-    const maxPos = Math.max(n, ...rows.map((r) => Math.max(r.qualifying ?? 0, r.grid ?? 0)));
+    const text = cssVar("--text"), text3 = cssVar("--text-3"), line = cssVar("--line"), surface = cssVar("--surface");
+    const rows = started.map((x, i) => ({
+      ...x, id: x.driver_id, order: i, color: team(x.team_id).color,
+      label: driver(x.driver_id).code || driver(x.driver_id).last || driver(x.driver_id).name,
+    }));
+    const maxGrid = Math.max(0, ...rows.map((r) => r.grid ?? 0));
+    let pl = 0;
+    for (const r of rows) {
+      r.start = r.grid ?? (r.pit_lane_start ? maxGrid + ++pl : r.qualifying);
+      r.out = r.finish == null;
+      r.gain = r.start != null && !r.out ? r.start - r.finish : null;
+    }
+    const maxPos = Math.max(1, ...rows.flatMap((r) => [r.start ?? 0, r.finish ?? 0, r.qualifying ?? 0]));
+    const cls = new Map(rows.map((r, i) => [r.id, `f-${i}`]));
+    const color = new Map(rows.map((r) => [r.id, r.color]));
+    const step = width < 560 ? 5 : maxPos > 26 ? 2 : 1;
+    const ticks = Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => p === 1 || p % step === 0);
+
+    const marks = [Plot.gridX(ticks, { stroke: line, strokeOpacity: 1 })];
+    for (const r of rows) {
+      const className = `focusable ${cls.get(r.id)}`;
+      const q = hasQuali && r.qualifying != null && r.qualifying !== r.start ? r.qualifying : null;
+      if (q != null) marks.push(
+        Plot.link([r], { x1: () => q, x2: "start", y1: "order", y2: "order", stroke: text3, strokeWidth: 1.5, strokeDasharray: "2,3", className }),
+        Plot.dot([r], { x: () => q, y: "order", r: 4, stroke: text3, strokeWidth: 1.5, fill: surface, className }),
+      );
+      if (!r.out && r.start != null)
+        marks.push(Plot.link([r], { x1: "start", x2: "finish", y1: "order", y2: "order", stroke: r.color, strokeWidth: 2.5, strokeLinecap: "round", className }));
+      if (r.start != null)
+        marks.push(Plot.dot([r], { x: "start", y: "order", r: 4.5, fill: surface, stroke: r.out ? text3 : r.color, strokeWidth: 2, symbol: r.pit_lane_start ? "square" : "circle", className }));
+      if (!r.out)
+        marks.push(Plot.dot([r], { x: "finish", y: "order", r: 6, fill: r.color, stroke: surface, strokeWidth: 1.5, className }));
+      // Right-hand column: places gained, or why they didn't finish.
+      marks.push(Plot.text([r], {
+        x: 1, y: "order", dx: 22, textAnchor: "start", className, fontWeight: 600,
+        fill: r.out ? text3 : text,
+        text: (d) => d.out ? (d.status_class === "DNF" ? "Ret" : d.status_class) : d.gain > 0 ? `▲${d.gain}` : d.gain < 0 ? `▼${-d.gain}` : "–",
+      }));
+    }
     const pts = rows.flatMap((r) => [
-      hasQuali && r.qualifying != null ? { ...r, stage: "Qualifying", x: r.qualifying } : null,
-      r.grid != null ? { ...r, stage: r.pit_lane_start ? "Pit lane" : "Grid", x: r.grid } : null,
-      r.finish != null ? { ...r, stage: "Finish", x: r.finish } : null,
+      r.start != null ? { ...r, x: r.start, tag: r.pit_lane_start ? "Started from the pit lane" : `Started P${r.grid}` } : null,
+      !r.out ? { ...r, x: r.finish, tag: `Finished P${r.finish}` } : null,
+      hasQuali && r.qualifying != null && r.qualifying !== r.start ? { ...r, x: r.qualifying, tag: `Qualified P${r.qualifying}` } : null,
     ].filter(Boolean));
-    const segs = rows.flatMap((r) => {
-      const out = [];
-      if (hasQuali && r.qualifying != null && r.grid != null && r.qualifying !== r.grid) out.push({ ...r, x1: r.qualifying, x2: r.grid, kind: "penalty" });
-      if (r.grid != null && r.finish != null) out.push({ ...r, x1: r.grid, x2: r.finish, kind: "race" });
-      return out;
-    });
-    const ends = rows.filter((r) => r.finish == null);
-    return Plot.plot({
-      width, height: 26 * n + 50, marginLeft: 52, marginRight: 56, marginTop: 28,
+    marks.push(Plot.tip(pts, Plot.pointer({
+      x: "x", y: "order",
+      title: (d) => `${driver(d.driver_id).name}\n${d.tag}${d.out ? `\n${d.reason_retired ?? STATUS_LABEL[d.status_class] ?? d.status_class}` : `\nGrid P${d.start} → P${d.finish}`}`,
+    })));
+
+    const svg = Plot.plot({
+      width, height: 24 * rows.length + 40, marginLeft: 64, marginRight: 52, marginTop: 30, marginBottom: 8,
       style: { color: cssVar("--text-2"), fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-      x: { domain: [1, maxPos], label: "Position", axis: "top", ticks: Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => p === 1 || p % 5 === 0), tickSize: 0 },
-      y: { domain: rows.map((r) => r.order), label: null, tickSize: 0, tickFormat: (i) => rows[i].label },
-      marks: [
-        Plot.gridX(Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => p === 1 || p % 5 === 0), { stroke: grid, strokeOpacity: 1 }),
-        Plot.link(segs.filter((s) => s.kind === "penalty"), { x1: "x1", x2: "x2", y1: "order", y2: "order", stroke: text3, strokeWidth: 1.5, strokeDasharray: "2,3" }),
-        Plot.link(segs.filter((s) => s.kind === "race"), { x1: "x1", x2: "x2", y1: "order", y2: "order", stroke: "color", strokeWidth: 2, strokeLinecap: "round" }),
-        Plot.dot(pts.filter((p) => p.stage === "Qualifying"), { x: "x", y: "order", r: 4.5, stroke: text3, strokeWidth: 1.5, fill: surface }),
-        Plot.dot(pts.filter((p) => p.stage === "Grid" || p.stage === "Pit lane"), { x: "x", y: "order", r: 4, fill: text3, symbol: (d) => (d.stage === "Pit lane" ? "square" : "circle") }),
-        Plot.dot(pts.filter((p) => p.stage === "Finish"), { x: "x", y: "order", r: 5.5, fill: "color", stroke: surface, strokeWidth: 2 }),
-        Plot.text(ends, { x: maxPos, y: "order", text: (d) => (d.status_class === "DNF" ? "Ret" : d.status_class), dx: 12, textAnchor: "start", fill: text3 }),
-        Plot.tip(pts, Plot.pointer({ x: "x", y: "order", title: (d) => `${driver(d.driver_id).name}\n${d.stage}: P${d.x}` })),
-      ],
+      x: { domain: [maxPos, 1], axis: "top", label: null, ticks, tickFormat: (d) => `P${d}`, tickSize: 0, inset: 8 },
+      y: { type: "band", domain: rows.map((r) => r.order), axis: "left", label: null, tickSize: 0, tickPadding: 10,
+           tickFormat: (i) => `${rows[i].out ? "" : rows[i].finish} ${rows[i].label}` },
+      marks,
     });
+    hoverFocus(svg, cls, color);
+    return svg;
   }
 </script>
 
@@ -223,12 +252,11 @@
       {#if started.length}
         <section class="section card">
           <div class="section-head">
-            <h2>{hasQuali ? "Qualifying → grid → finish" : "Grid → finish"}</h2>
+            <h2>Start to finish</h2>
             <span class="note key">
-              {#if hasQuali}<span class="k q"></span> qualifying{/if}
-              <span class="k g"></span> grid <span class="k pl"></span> pit lane
-              <span class="k f"></span> finish (team colour)
-              {#if hasQuali}<span class="k pen"></span> grid penalty{/if}
+              <span class="k start"></span> start <span class="k fin"></span> finish
+              {#if hasQuali}<span class="k pen"></span> qualifying, where it differs from the grid{/if}
+              <span>Right moves up the order.</span>
             </span>
           </div>
           <Chart label="Qualifying, grid and finishing positions" make={positionsChart} />
@@ -264,9 +292,7 @@
   .impact td, .impact th { padding: 5px 6px; }
   .key { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
   .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
-  .k.q { border: 1.5px solid var(--text-3); }
-  .k.g { background: var(--text-3); }
-  .k.pl { background: var(--text-3); border-radius: 1px; }
-  .k.f { background: var(--text); }
+  .k.start { border: 2px solid var(--text-2); }
+  .k.fin { background: var(--text-2); width: 12px; height: 12px; }
   .k.pen { width: 16px; height: 0; border-top: 1.5px dashed var(--text-3); border-radius: 0; }
 </style>

@@ -108,3 +108,9 @@ th button.sort:focus-visible { outline: 2px solid var(--accent); }
 /* Plot */
 .plot svg { overflow: visible; }
 .plot [aria-label="tip"] { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+
+/* Hover focus (classes set by hoverFocus in charts.js). */
+.focusing .focusable { opacity: 0.15; transition: opacity 120ms; }
+.focusing .focusable.focus-on { opacity: 1; }
+.focusing g.focusable.focus-on path { stroke: var(--focus-color); stroke-width: 3; }
+.focusing g.focusable.focus-on text { fill: var(--text); font-weight: 600; }

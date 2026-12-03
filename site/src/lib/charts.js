@@ -23,7 +23,7 @@ function theme() {
 export function styleHighlights(rows, highlightIds) {
   // Teammates share a colour, and historic liveries are often near-identical greens, so
   // any highlight close in colour to an earlier one gets a dash pattern as well.
-  const DASHES = [null, "6,4", "2,3", "10,3,2,3"];
+  const DASHES = [null, "6,4", "2,3", "10,3,2,3", "1,4", "14,4"];
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const near = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 70;
   const out = new Map();
@@ -118,42 +118,80 @@ export function pointsChart({ rows, races, rounds, asOf, highlight, showGross, w
   });
 }
 
-/** Championship position by round (bump chart), top `depth` positions. */
-export function bumpChart({ rows, races, rounds, asOf, highlight, width, depth = 10 }) {
+/**
+ * Championship position by round (bump chart) for the whole field. Every line ends in its
+ * code; hovering a line draws it in its team colour and fades the rest.
+ */
+export function bumpChart({ rows, races, rounds, asOf, highlight, width }) {
   const t = theme();
   const hi = styleHighlights(rows, highlight);
-  const all = lineData(rows, asOf, "pos");
-  const shown = all.filter((d) => d.value <= depth || hi.has(d.id));
-  const maxPos = Math.max(depth, ...shown.map((d) => d.value));
-  const base = shown.filter((d) => !hi.has(d.id));
-  const ends = rows.filter((r) => hi.has(r.id)).map((r) => shown.filter((d) => d.id === r.id).at(-1)).filter(Boolean);
+  const shown = lineData(rows, asOf, "pos");
+  const ids = [...new Set(shown.map((d) => d.id))];
+  const maxPos = Math.max(1, ...shown.map((d) => d.value));
+  const cls = new Map(ids.map((id, i) => [id, `f-${i}`]));
+  const color = new Map(rows.map((r) => [r.id, r.color]));
+  const ends = ids.map((id) => shown.filter((d) => d.id === id).at(-1));
 
-  const posTicks = Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => maxPos <= 12 || p === 1 || p % 5 === 0);
-  const marks = [
-    Plot.gridY(posTicks, { stroke: t.grid, strokeOpacity: 1 }),
-    Plot.lineY(base, { x: "round", y: "value", z: "id", stroke: t.muted, strokeWidth: 1, curve: "bump-x" }),
-  ];
-  for (const [id, s] of hi) {
+  const rowH = maxPos > 30 ? 14 : 22;
+  const posTicks = Array.from({ length: maxPos }, (_, i) => i + 1).filter((p) => maxPos <= 25 || p === 1 || p % 5 === 0);
+  const marks = [Plot.gridY(posTicks, { stroke: t.grid, strokeOpacity: 1 })];
+  // Plain lines first, highlighted ones on top.
+  const order = [...ids.filter((id) => !hi.has(id)), ...ids.filter((id) => hi.has(id))];
+  for (const id of order) {
     const ds = shown.filter((d) => d.id === id);
-    marks.push(
-      Plot.lineY(ds, { x: "round", y: "value", stroke: s.color, strokeWidth: 2, strokeLinecap: "round", strokeDasharray: s.dash, curve: "bump-x" }),
-      Plot.dot(ds, { x: "round", y: "value", fill: s.color, r: 4, stroke: t.surface, strokeWidth: 2 }),
-    );
+    const s = hi.get(id);
+    const className = `focusable ${cls.get(id)}`;
+    marks.push(Plot.lineY(ds, {
+      x: "round", y: "value", curve: "bump-x", className, strokeLinecap: "round",
+      stroke: s ? s.color : t.muted, strokeWidth: s ? 2 : 1.25, strokeDasharray: s?.dash,
+    }));
+    if (s) marks.push(Plot.dot(ds, { x: "round", y: "value", fill: s.color, r: 3.5, stroke: t.surface, strokeWidth: 1.5, className }));
   }
-  marks.push(
-    Plot.text(ends, { x: "round", y: "value", text: (d) => d.short, textAnchor: "start", dx: 10, fill: t.text, fontSize: 12, fontWeight: 600 }),
-    Plot.tip(shown, Plot.pointer({
-      x: "round", y: "value",
-      title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\nP${d.value}, ${fmtPts(d.points)} pts`,
-    })),
-  );
+  for (const d of ends) {
+    const on = hi.has(d.id);
+    marks.push(Plot.text([d], {
+      x: "round", y: "value", text: "short", textAnchor: "start", dx: 8, className: `focusable ${cls.get(d.id)}`,
+      fill: on ? t.text : t.text3, fontSize: 11, fontWeight: on ? 600 : 400,
+    }));
+  }
+  marks.push(Plot.tip(shown, Plot.pointer({
+    x: "round", y: "value",
+    title: (d) => `${d.name}\n${roundName(races, d.round)} (R${d.round})\nP${d.value}, ${fmtPts(d.points)} pts`,
+  })));
 
-  return Plot.plot({
-    width, height: Math.max(260, Math.min(30 * maxPos + 50, 520)),
-    marginLeft: 36, marginRight: 70, marginBottom: 30,
+  const svg = Plot.plot({
+    width, height: Math.max(260, rowH * maxPos + 50),
+    marginLeft: 36, marginRight: 60, marginBottom: 30,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 106), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
+    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 96), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
     y: { domain: [1, maxPos], reverse: true, label: "Position", ticks: posTicks, tickFormat: (d) => `P${d}`, tickSize: 0 },
     marks,
+  });
+
+  hoverFocus(svg, cls, color);
+  return svg;
+}
+
+/**
+ * Hover focus for a chart whose marks carry `focusable <cls>` classes and a Plot.pointer tip
+ * whose data have an `id`: the hovered competitor's marks come forward in their colour and
+ * everything else fades.
+ */
+export function hoverFocus(svg, cls, color) {
+  let focused = null;
+  svg.addEventListener("input", () => {
+    const id = svg.value?.id ?? null;
+    if (id === focused) return;
+    focused = id;
+    svg.classList.toggle("focusing", id != null);
+    for (const el of svg.querySelectorAll(".focus-on")) el.classList.remove("focus-on");
+    if (id == null) return;
+    for (const el of svg.querySelectorAll(`.${cls.get(id)}`)) {
+      el.classList.add("focus-on");
+      el.style.setProperty("--focus-color", color.get(id));
+      if (el.parentNode === svg) svg.appendChild(el); // draw above the others
+    }
+    const tip = svg.querySelector(':scope > [aria-label="tip"]');
+    if (tip) svg.appendChild(tip); // the tooltip stays on top
   });
 }
