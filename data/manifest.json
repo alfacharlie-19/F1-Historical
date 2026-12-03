@@ -1,0 +1,12 @@
+{
+  "f1db_version": "v2026.22.0",
+  "f1db_sha256": "63baf8bf3c21743f940b8640e14aecc80fe3f4227e9f47b4343571b249e77bf7",
+  "last_race": {
+    "season": 2026,
+    "round": 22,
+    "grand_prix_id": "qatar",
+    "date": "2026-11-29"
+  },
+  "built_at": "2026-12-03T03:09:31+00:00",
+  "validation_ok": true
+}

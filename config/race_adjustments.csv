@@ -1,0 +1,8 @@
+season,round,grand_prix_id,session,multiplier,fastest_lap,reason
+1975,4,spain,race,0.5,,Spanish GP stopped after 29 of 75 laps
+1975,12,austria,race,0.5,,Austrian GP stopped after 29 of 54 laps
+1984,6,monaco,race,0.5,,Monaco GP stopped after 31 of 77 laps
+1991,16,australia,race,0.5,,Australian GP stopped after 14 of 81 laps
+2009,2,malaysia,race,0.5,,Malaysian GP stopped after 31 of 56 laps
+2014,19,abu-dhabi,race,2,,Abu Dhabi double points
+2021,12,belgium,race,0.5,0,Belgian GP: two laps behind the safety car; no fastest-lap point

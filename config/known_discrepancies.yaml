@@ -1,0 +1,24 @@
+# Known differences between this pipeline and F1DB. Every entry needs a written reason.
+#
+# Season-level: recomputed standings may differ from F1DB's official standings.
+#   - season: 1950
+#     championship: driver
+#     reason: ...
+#
+# Data issues: a schema check that F1DB's own data fails. `race` is season-round.
+#   - check: duplicate qualifying position
+#     race: 1960-5
+#     reason: ...
+
+- check: duplicate qualifying position
+  race: 1960-5
+  reason: F1DB lists Bianchi (4:00.6) and Reventlow (4:09.7) both 15th in qualifying
+- check: duplicate qualifying position
+  race: 1961-3
+  reason: F1DB lists Marsh and Bianchi both 22nd in qualifying
+- check: duplicate qualifying position
+  race: 2017-18
+  reason: F1DB lists Gasly 19th with no time, alongside Grosjean (19th, 1:19.473)
+- check: duplicate grid position
+  race: 2025-9
+  reason: F1DB lists Stroll (qualified 14th) and Bearman (qualified 15th) both 14th on the grid
