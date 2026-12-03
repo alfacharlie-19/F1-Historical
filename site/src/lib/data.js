@@ -10,7 +10,10 @@ function surface() {
 function fixColors(d) {
   const s = surface();
   for (const t of Object.values(d.teams ?? {})) t.color = readable(t.color, s);
-  for (const x of d.seasons ?? []) if (x.champion_team) x.champion_team.color = readable(x.champion_team.color, s);
+  for (const x of d.seasons ?? []) {
+    if (x.champion_team) x.champion_team.color = readable(x.champion_team.color, s);
+    for (const t of x.teams ?? []) t.color = readable(t.color, s);
+  }
   return d;
 }
 
@@ -30,3 +33,5 @@ function load(path) {
 export const getIndex = () => load("index.json");
 export const getSeason = (year) => load(`season/${year}.json`);
 export const getRace = (year, round) => load(`race/${year}-${String(round).padStart(2, "0")}.json`);
+export const getDrivers = () => load("drivers.json");
+export const getDriver = (id) => load(`driver/${id}.json`);

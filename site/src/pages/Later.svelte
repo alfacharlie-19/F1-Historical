@@ -6,7 +6,7 @@
   <div class="card later">
     <h1>{page?.label ?? "Not found"}</h1>
     {#if page}
-      <p>This page isn't built yet. The Season and Race pages are ready.</p>
+      <p>This page isn't built yet. The Season, Races and Drivers pages are ready.</p>
     {:else}
       <p>There's no page at this address.</p>
     {/if}

@@ -3,6 +3,8 @@
     index.json            seasons, eras, champions and the data-as-of stamp
     season/<year>.json    races, standings by round, season stats, results matrix
     race/<year>-<rr>.json one round: circuit, race and sprint classification, title impact
+    drivers.json          every driver, for the Drivers page picker
+    driver/<id>.json      one driver's career: seasons, races, teammates
 """
 
 from __future__ import annotations
@@ -96,7 +98,8 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
         for d in _rows(
             con,
             """
-            SELECT d.driver_id, d.name, d.first_name, d.last_name, d.code,
+            SELECT d.driver_id, d.name, d.first_name, d.last_name, d.code, d.permanent_number,
+                   d.date_of_birth, d.date_of_death, co.name AS nationality,
                    lower(co.alpha2_code) AS nat
             FROM core.driver d LEFT JOIN core.country co ON co.country_id = d.nationality_country_id
             """,
@@ -301,6 +304,9 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                 "teams": {t: team_info(t, season) for t in sorted(race_team)},
             })
 
+    export_drivers(con, site, races, results, st_by_season, stats_by, drivers, team_info,
+                   driver_info)
+
     current = max(races_by_season)
     upcoming = next((r for r in races_by_season[current] if not r["is_completed"]), None)
     _write(site / "index.json", {
@@ -316,3 +322,146 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                   "from": e["season_from"], "to": e["season_to"]} for e in eras],
         "seasons": season_index,
     })
+
+
+def points_system(season: int) -> str:
+    """Short description of the drivers' scoring in a season, e.g. "25-18-15-12-10-8-6-4-2-1,
+    sprints, fastest lap". Two seasons with the same text scored the same way."""
+    cfg = config.load()
+    rule = cfg.rule(season, "driver")
+    if not rule:
+        return ""
+    scale = cfg.scales[rule.race_scale]
+    parts = ["-".join(_fmt(scale[p]) for p in sorted(scale))]
+    if rule.sprint_scale:
+        parts.append("sprints")
+    if rule.fastest_lap_points:
+        parts.append("fastest lap")
+    blocks = cfg.drop_rules.get((season, "driver"))
+    if blocks:
+        parts.append(" + ".join(f"best {b.best_n}" for b in blocks) + " results count")
+    return ", ".join(parts)
+
+
+def _fmt(x: float) -> str:
+    return str(int(x)) if float(x).is_integer() else str(x)
+
+
+def export_drivers(con, site: Path, races, results, st_by_season, stats_by, drivers,
+                   team_info, driver_info) -> None:
+    race_by_id = {r["race_id"]: r for r in races}
+    systems = {s: points_system(s) for s in sorted({r["season"] for r in races})}
+
+    by_driver: dict[str, list[dict]] = defaultdict(list)
+    race_rows: dict[int, list[dict]] = defaultdict(list)  # race_id -> race-session rows
+    sprint_by: dict[tuple[int, str], dict] = {}
+    for x in results:
+        if x["session"] == "race":
+            by_driver[x["driver_id"]].append(x)
+            race_rows[x["race_id"]].append(x)
+        elif x["session"] == "sprint":
+            sprint_by[(x["race_id"], x["driver_id"])] = x
+
+    # Drivers' championship points each team's drivers scored in a season (races + sprints),
+    # for "share of team points". Sprint points go to the team the driver raced for that weekend.
+    team_of: dict[tuple[int, str], str] = {(x["race_id"], x["driver_id"]): x["team_id"]
+                                           for x in results if x["session"] == "race"}
+    team_pts: dict[tuple[int, str], float] = defaultdict(float)
+    drv_team_pts: dict[tuple[int, str, str], float] = defaultdict(float)
+    for x in results:
+        t = team_of.get((x["race_id"], x["driver_id"]), x["team_id"])
+        team_pts[(x["season"], t)] += x["points"] or 0
+        drv_team_pts[(x["season"], x["driver_id"], t)] += x["points"] or 0
+
+    by_round: dict[tuple[int, str], dict] = {}
+    for (season, champ), rows in st_by_season.items():
+        if champ != "driver":
+            continue
+        rounds = sorted({x["round"] for x in rows})
+        per: dict[str, dict[int, dict]] = defaultdict(dict)
+        for x in rows:
+            per[x["competitor_id"]][x["round"]] = x
+        for cid, m in per.items():
+            by_round[(season, cid)] = {
+                "rounds": rounds,
+                "points": [m[r]["points"] if r in m else None for r in rounds],
+                "gross": [m[r]["gross_points"] if r in m else None for r in rounds],
+            }
+
+    complete = {s for s in systems if all(r["is_completed"] for r in races if r["season"] == s)}
+    index = []
+    for did, rows in by_driver.items():
+        rows.sort(key=lambda x: (x["season"], x["round"]))
+        info = drivers.get(did, {})
+        seasons_out = []
+        mates: set[str] = set()
+        race_out = []
+        for x in rows:
+            rc = race_by_id[x["race_id"]]
+            spr = sprint_by.get((x["race_id"], did))
+            m = [y for y in race_rows[x["race_id"]] if y["team_id"] == x["team_id"]
+                 and y["driver_id"] != did]
+            mates.update(y["driver_id"] for y in m)
+            race_out.append({
+                "y": x["season"], "r": x["round"], "name": rc["grand_prix_name"],
+                "cc": rc["country_code"], "t": x["team_id"], "q": x["qualifying"],
+                "g": x["grid"], "pl": x["pit_lane_start"] or None, "f": x["finish"],
+                "ft": x["finish_text"], "s": x["status_class"], "why": x["reason_retired"],
+                "p": (x["points"] or 0) + ((spr or {}).get("points") or 0),
+                "sp": spr["finish_text"] if spr else None,
+                "pole": x["pole"] or None, "fl": x["fastest_lap"] or None,
+                "sh": x["shared_car"] or None,
+                "m": [{"id": y["driver_id"], "q": y["qualifying"], "f": y["finish"],
+                       "s": y["status_class"],
+                       "p": (y["points"] or 0) + ((sprint_by.get((x["race_id"], y["driver_id"]))
+                                                   or {}).get("points") or 0)}
+                      for y in m],
+            })
+        for season in sorted({x["season"] for x in rows}):
+            st = stats_by.get((season, "driver", did), {})
+            srows = [x for x in rows if x["season"] == season]
+            teams = list(dict.fromkeys(x["team_id"] for x in srows))
+            mine = sum(drv_team_pts[(season, did, t)] for t in teams)
+            total = sum(team_pts[(season, t)] for t in teams)
+            seasons_out.append({
+                "season": season,
+                "teams": [{"id": t, **team_info(t, season)} for t in teams],
+                "pos": st.get("position"), "pos_text": st.get("position_text"),
+                "points": st.get("points") or 0, "gross": st.get("gross_points") or 0,
+                "starts": st.get("starts", 0), "wins": st.get("wins", 0),
+                "poles": st.get("poles", 0), "podiums": st.get("podiums", 0),
+                "fastest_laps": st.get("fastest_laps", 0), "dnfs": st.get("dnfs", 0),
+                "champion": bool(st.get("champion")), "excluded": bool(st.get("excluded")),
+                "complete": season in complete,
+                "team_points": total, "own_team_points": mine,
+                "system": systems.get(season, ""),
+                "by_round": by_round.get((season, did)),
+            })
+        career = {k: sum(s[k] for s in seasons_out)
+                  for k in ("starts", "wins", "poles", "podiums", "fastest_laps", "dnfs")}
+        career["points"] = sum(s["points"] for s in seasons_out)
+        career["titles"] = sum(s["champion"] for s in seasons_out)
+        career["entries"] = len(rows)
+        fins = [x["finish"] for x in rows if x["finish"]]
+        career["best_finish"] = min(fins) if fins else None
+        dob, dod = info.get("date_of_birth"), info.get("date_of_death")
+        out = {
+            "id": did, **driver_info(did), "first": info.get("first_name"),
+            "number": info.get("permanent_number"), "nationality": info.get("nationality"),
+            "born": str(dob) if dob else None, "died": str(dod) if dod else None,
+            "career": career, "seasons": seasons_out, "races": race_out,
+            "drivers": {m: driver_info(m) for m in sorted(mates)},
+        }
+        _write(site / "driver" / f"{did}.json", out)
+        index.append({
+            "id": did, "name": out["name"], "nat": out["nat"],
+            "from": seasons_out[0]["season"], "to": seasons_out[-1]["season"],
+            "starts": career["starts"], "wins": career["wins"], "titles": career["titles"],
+        })
+
+    index.sort(key=lambda d: (d["name"] or "").lower())
+    cur = max(systems)
+    lead = next((x for x in sorted(st_by_season.get((cur, "driver"), []),
+                                   key=lambda x: (-x["round"], x["position"] or 999))), None)
+    _write(site / "drivers.json", {"default": lead["competitor_id"] if lead else index[0]["id"],
+                                   "drivers": index})

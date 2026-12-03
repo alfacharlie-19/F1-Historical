@@ -5,6 +5,7 @@
   import Home from "./pages/Home.svelte";
   import Season from "./pages/Season.svelte";
   import Race from "./pages/Race.svelte";
+  import Driver from "./pages/Driver.svelte";
   import Later from "./pages/Later.svelte";
   import { PAGES } from "./lib/pages.js";
 
@@ -44,6 +45,8 @@
     <Season {index} />
   {:else if page === "race"}
     <Race {index} />
+  {:else if page === "driver"}
+    <Driver {index} />
   {:else}
     <Later page={PAGES.find((p) => p.id === page)} />
   {/if}
