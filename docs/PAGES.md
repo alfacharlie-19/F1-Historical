@@ -59,3 +59,9 @@ Global: shared top nav on every page. Points are always shown as scored in that 
 - **Shows:** Side-by-side stats, shared races, career arcs
 - **Filters:** Driver A, Driver B
 - **Data:** results, standings, team history
+
+## Ideas (not planned yet)
+
+### Scenario planner
+- **Status:** Idea only, added 2 December 2026. Scope, design and build approach still to be worked out.
+- **Rough purpose:** Try out "what if" results for races still to come and see how the championship could end.
