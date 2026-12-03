@@ -2,7 +2,7 @@
 
 A historical Formula 1 dashboard: season, era and all-time views, with points calculated under the scoring rules that applied in each season.
 
-**Status:** The data and points engine and all eight pages are built: Home, Season, Race, Drivers, Constructors, Eras, All-time and Head-to-head. The plan is in [docs/PLAN.md](docs/PLAN.md) and the page list in [docs/PAGES.md](docs/PAGES.md).
+**Status:** The data and points engine and nine pages are built: Home, Season, Race, Drivers, Constructors, Eras, All-time, Head-to-head and the Scenario planner (in review: PR #4, then PR #5). The plan is in [docs/PLAN.md](docs/PLAN.md) and the page list in [docs/PAGES.md](docs/PAGES.md).
 
 ## Running the pipeline
 
@@ -21,7 +21,7 @@ This downloads the newest [F1DB](https://github.com/f1db/f1db) release into `raw
 | `data/parquet/mart.standings_by_round.parquet` | Standings after every round: counted and gross points, position, wins |
 | `data/parquet/mart.race_results.parquet` | One row per race, session and driver: qualifying, grid, finish, status, points |
 | `data/parquet/mart.season_stats.parquet` | Per season and competitor: starts, wins, poles, podiums, fastest laps, DNFs, final position |
-| `data/site/` | JSON the site reads: `index.json`, `season/<year>.json`, `race/<year>-<round>.json`, `drivers.json` and `driver/<id>.json`, `constructors.json` and `constructor/<id>.json`, `eras.json`, `alltime.json` |
+| `data/site/` | JSON the site reads: `index.json`, `season/<year>.json` (with each season's scoring `rules`), `race/<year>-<round>.json`, `drivers.json` and `driver/<id>.json`, `constructors.json` and `constructor/<id>.json`, `eras.json`, `alltime.json` |
 | `data/VALIDATION.md`, `data/validation.json` | The comparison with official standings |
 | `data/manifest.json` | F1DB version, checksum, last race, build time |
 
@@ -29,7 +29,7 @@ The build exits non-zero if any season's recomputed standings differ from the of
 
 Options: `--tag v2026.22.0` builds a specific release; `--f1db path/to/f1db.db` uses a local file.
 
-Tests: `uv run pytest`. The last test runs the full build when an F1DB download is in `raw/`.
+Tests: `uv run pytest`. The last test runs the full build when an F1DB download is in `raw/`. The scenario planner's tests run with `npm test` in `site/` and read `data/site/`, so build the data first.
 
 ## Running the site
 
