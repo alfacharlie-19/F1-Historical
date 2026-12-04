@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Layout Explorations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* Flags (flag-icons, MIT), inlined */
+.fi{display:inline-block;background-size:contain;background-position:50%;background-repeat:no-repeat}
+.fi-it{background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJmbGFnLWljb25zLWl0IiB2aWV3Qm94PSIwIDAgNjQwIDQ4MCI+CiAgPGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2Utd2lkdGg9IjFwdCI+CiAgICA8cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDY0MHY0ODBIMHoiLz4KICAgIDxwYXRoIGZpbGw9IiMwMDkyNDYiIGQ9Ik0wIDBoMjEzLjN2NDgwSDB6Ii8+CiAgICA8cGF0aCBmaWxsPSIjY2UyYjM3IiBkPSJNNDI2LjcgMEg2NDB2NDgwSDQyNi43eiIvPgogIDwvZz4KPC9zdmc+Cg==)}
+.fi-gb{background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJmbGFnLWljb25zLWdiIiB2aWV3Qm94PSIwIDAgNjQwIDQ4MCI+CiAgPHBhdGggZmlsbD0iIzAxMjE2OSIgZD0iTTAgMGg2NDB2NDgwSDB6Ii8+CiAgPHBhdGggZmlsbD0iI0ZGRiIgZD0ibTc1IDAgMjQ0IDE4MUw1NjIgMGg3OHY2Mkw0MDAgMjQxbDI0MCAxNzh2NjFoLTgwTDMyMCAzMDEgODEgNDgwSDB2LTYwbDIzOS0xNzhMMCA2NFYweiIvPgogIDxwYXRoIGZpbGw9IiNDODEwMkUiIGQ9Im00MjQgMjgxIDIxNiAxNTl2NDBMMzY5IDI4MXptLTE4NCAyMCA2IDM1TDU0IDQ4MEgwek02NDAgMHYzTDM5MSAxOTFsMi00NEw1OTAgMHpNMCAwbDIzOSAxNzZoLTYwTDAgNDJ6Ii8+CiAgPHBhdGggZmlsbD0iI0ZGRiIgZD0iTTI0MSAwdjQ4MGgxNjBWMHpNMCAxNjB2MTYwaDY0MFYxNjB6Ii8+CiAgPHBhdGggZmlsbD0iI0M4MTAyRSIgZD0iTTAgMTkzdjk2aDY0MHYtOTZ6TTI3MyAwdjQ4MGg5NlYweiIvPgo8L3N2Zz4K)}
+.fi-au{background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJmbGFnLWljb25zLWF1IiB2aWV3Qm94PSIwIDAgNjQwIDQ4MCI+CiAgPHBhdGggZmlsbD0iIzAwMDA4QiIgZD0iTTAgMGg2NDB2NDgwSDB6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0ibTM3LjUgMCAxMjIgOTAuNUwyODEgMGgzOXYzMWwtMTIwIDg5LjUgMTIwIDg5VjI0MGgtNDBsLTEyMC04OS41TDQwLjUgMjQwSDB2LTMwbDExOS41LTg5TDAgMzJWMHoiLz4KICA8cGF0aCBmaWxsPSJyZWQiIGQ9Ik0yMTIgMTQwLjUgMzIwIDIyMHYyMGwtMTM1LjUtOTkuNXptLTkyIDEwIDMgMTcuNS05NiA3Mkgwek0zMjAgMHYxLjVsLTEyNC41IDk0IDEtMjJMMjk1IDB6TTAgMGwxMTkuNSA4OGgtMzBMMCAyMXoiLz4KICA8cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTIwLjUgMHYyNDBoODBWMHpNMCA4MHY4MGgzMjBWODB6Ii8+CiAgPHBhdGggZmlsbD0icmVkIiBkPSJNMCA5Ni41djQ4aDMyMHYtNDh6TTEzNi41IDB2MjQwaDQ4VjB6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0ibTUyNyAzOTYuNy0yMC41IDIuNiAyLjIgMjAuNS0xNC44LTE0LjQtMTQuNyAxNC41IDItMjAuNS0yMC41LTIuNCAxNy4zLTExLjItMTAuOS0xNy41IDE5LjYgNi41IDYuOS0xOS41IDcuMSAxOS40IDE5LjUtNi43LTEwLjcgMTcuNnptLTMuNy0xMTcuMiAyLjctMTMtOS44LTkgMTMuMi0xLjUgNS41LTEyLjEgNS41IDEyLjEgMTMuMiAxLjUtOS44IDkgMi43IDEzLTExLjYtNi42em0tMTA0LjEtNjAtMjAuMyAyLjIgMS44IDIwLjMtMTQuNC0xNC41LTE0LjggMTQuMSAyLjQtMjAuMy0yMC4yLTIuNyAxNy4zLTEwLjgtMTAuNS0xNy41IDE5LjMgNi44TDM4NyAxNzhsNi43IDE5LjMgMTkuNC02LjMtMTAuOSAxNy4zIDE3LjEgMTEuMlpNNjIzIDE4Ni43bC0yMC45IDIuNyAyLjMgMjAuOS0xNS4xLTE0LjctMTUgMTQuOCAyLjEtMjEtMjAuOS0yLjQgMTcuNy0xMS41LTExLjEtMTcuOSAyMCA2LjcgNy0xOS44IDcuMiAxOS44IDE5LjktNi45LTExIDE4em0tOTYuMS04My41LTIwLjcgMi4zIDEuOSAyMC44LTE0LjctMTQuOC0xNS4xIDE0LjQgMi40LTIwLjctMjAuNy0yLjggMTcuNy0xMUw0NjcgNzMuNWwxOS43IDYuOSA3LjMtMTkuNSA2LjggMTkuNyAxOS44LTYuNS0xMS4xIDE3LjZ6TTIzNCAzODUuN2wtNDUuOCA1LjQgNC42IDQ1LjktMzIuOC0zMi40LTMzIDMyLjIgNC45LTQ1LjktNDUuOC01LjggMzguOS0yNC44LTI0LTM5LjQgNDMuNiAxNSAxNS44LTQzLjQgMTUuNSA0My41IDQzLjctMTQuNy0yNC4zIDM5LjIgMzguOCAyNS4xWiIvPgo8L3N2Zz4K)}
+.fi-qa{background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJmbGFnLWljb25zLXFhIiB2aWV3Qm94PSIwIDAgNjQwIDQ4MCI+CiAgPHBhdGggZmlsbD0iIzhkMWIzZCIgZD0iTTAgMGg2NDB2NDgwSDB6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMHY0ODBoMTU4LjRsOTcuOC0yNi43LTk3LjgtMjYuNiA5Ny43LTI2LjctOTcuNy0yNi43IDk3LjctMjYuNi05Ny43LTI2LjcgOTcuOC0yNi43LTk3LjgtMjYuNiA5Ny43LTI2LjctOTcuNy0yNi43IDk3LjctMjYuNi05Ny43LTI2LjcgOTcuOC0yNi43LTk3LjgtMjYuNkwyNTYuMSA4MGwtOTcuNy0yNi43IDk3LjgtMjYuNkwxNTguMyAweiIvPgo8L3N2Zz4K)}
+.fi-ae{background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJmbGFnLWljb25zLWFlIiB2aWV3Qm94PSIwIDAgNjQwIDQ4MCI+CiAgPHBhdGggZmlsbD0iIzAwNzMyZiIgZD0iTTAgMGg2NDB2MTYwSDB6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMTYwaDY0MHYxNjBIMHoiLz4KICA8cGF0aCBmaWxsPSIjMDAwMDAxIiBkPSJNMCAzMjBoNjQwdjE2MEgweiIvPgogIDxwYXRoIGZpbGw9InJlZCIgZD0iTTAgMGgyMjB2NDgwSDB6Ii8+Cjwvc3ZnPgo=)}
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0f1ed;
+  --line: #e3e4e0; --line-strong: #c8cac4;
+  --text: #16171b; --text-2: #4b4e57; --text-3: #686c77;
+  --accent: #d20a1e; --radius: 4px;
+  /* Livery, already run through readable() against Sheet */
+  --merc: #00a19c; --mcl: #d26a00; --rbr: #1e2e6b; --fer: #dc0000;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9eae6; color: var(--text); font-family: "Archivo", system-ui, sans-serif; font-size: 15px; line-height: 1.45; }
+::selection { background: color-mix(in srgb, var(--text) 16%, transparent); }
+a { color: inherit; text-decoration: none; }
+.num, td.n, .pts { font-variant-numeric: tabular-nums; }
+.page { max-width: 1340px; margin: 0 auto; padding: 40px 24px 80px; }
+.page > h1 { font-size: 2rem; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; margin: 0; }
+.page > p { color: var(--text-2); max-width: 72ch; margin: 8px 0 0; }
+
+.opt { margin-top: 56px; }
+.opt-head { display: flex; gap: 12px; align-items: baseline; }
+.opt-head b { font-size: 1.15rem; font-weight: 700; font-stretch: 112%; }
+.opt-head span { color: var(--text-3); font-size: 0.9rem; }
+.opt-why { color: var(--text-2); margin: 6px 0 14px; max-width: 82ch; }
+.pair { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.frame { background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; width: 100%; }
+.frame.phone { width: 390px; }
+
+/* Site chrome */
+.bar { display: flex; align-items: center; gap: 22px; padding: 0 28px; height: 52px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.brand { font-weight: 800; font-stretch: 125%; font-size: 1.05rem; white-space: nowrap; }
+.brand i { color: var(--accent); font-style: normal; letter-spacing: -2px; margin-right: 6px; }
+.bar nav { display: flex; gap: 18px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.bar .menu { display: none; margin-left: auto; border: 1px solid var(--line-strong); border-radius: 4px; padding: 4px 10px; font-weight: 600; }
+.phone .bar nav { display: none; }
+.phone .bar .menu { display: block; }
+.wrap { padding: 0 28px 40px; container-type: inline-size; }
+.phone .wrap { padding: 0 16px 28px; }
+
+/* Hero, as shipped (option A) */
+.hero { padding: 52px 0 30px; }
+.hero h1 { font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; margin: 0; line-height: 1.02; font-size: clamp(2.3rem, 6.4cqi, 5rem); }
+.acts { display: flex; gap: 10px 24px; align-items: center; flex-wrap: wrap; margin-top: 22px; }
+.acts a { font-weight: 650; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.acts a.primary { text-decoration: none; background: var(--text); color: #fff; padding: 9px 16px; border-radius: 2px; }
+
+/* Shared atoms */
+h3.t { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--text-2); }
+h2.t { margin: 0; font-size: 1.15rem; font-weight: 700; font-stretch: 112%; }
+.big { font-size: 1.65rem; font-weight: 800; font-stretch: 118%; letter-spacing: -0.015em; line-height: 1.1; margin: 6px 0 0; display: flex; align-items: center; gap: 10px; }
+.mid { margin: 0; font-size: 1.2rem; font-weight: 800; font-stretch: 115%; letter-spacing: -0.01em; line-height: 1.15; display: flex; align-items: center; gap: 8px; }
+.mid .liv, .big .liv { margin-right: 0; }
+.fi { width: 1.3em; height: 0.98em; border-radius: 1px; flex: none; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08); }
+.sub { color: var(--text-2); margin: 4px 0 0; }
+.note { color: var(--text-3); font-size: 0.85rem; margin: 6px 0 0; }
+.tag { display: inline-block; background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 600; padding: 1px 6px; border-radius: 3px; }
+.tag.q { background: var(--surface-2); color: var(--text-2); }
+.liv { display: inline-block; width: 4px; height: 1em; border-radius: 2px; flex: none; vertical-align: -0.12em; margin-right: 8px; }
+.more { font-weight: 650; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; font-size: 0.92rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px 20px; }
+.ruled { border-top: 1.5px solid var(--text); padding-top: 12px; }
+
+/* Podium table */
+table.pod { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.pod td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.pod tr:last-child td { border-bottom: 0; }
+.pod td.p { width: 30px; font-weight: 800; font-stretch: 115%; font-variant-numeric: tabular-nums; }
+.pod td.d { font-weight: 650; white-space: nowrap; }
+.pod td.d .fi { margin-right: 8px; vertical-align: -0.12em; }
+.pod td.tm { color: var(--text-3); font-size: 0.88rem; white-space: nowrap; }
+.pod td.n { text-align: right; color: var(--text-2); white-space: nowrap; }
+.pod tr.win td.d { font-weight: 800; }
+
+/* Standings mini table */
+table.st { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.st td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.st tr:last-child td { border-bottom: 0; }
+.st td.p { width: 26px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.st td.d { font-weight: 650; white-space: nowrap; }
+.st td.n { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.st td.g { text-align: right; width: 64px; color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+.st tr.lead td.d, .st tr.lead td.n { font-weight: 800; }
+
+.pages { margin-top: 40px; }
+.pages h2 { font-size: 1.15rem; font-weight: 700; font-stretch: 112%; margin: 0; padding-bottom: 10px; border-bottom: 1.5px solid var(--text); }
+.pages p { color: var(--text-3); margin: 10px 0 0; font-size: 0.9rem; }
+
+/* ---------- A. Board and rail ---------- */
+.A .board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.A .races { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+.A .rail { display: grid; gap: 22px; }
+.A .rail section + section { }
+.A .champ { display: grid; gap: 12px; margin-top: 10px; }
+.A .champ .lab { color: var(--text-3); font-size: 0.8rem; font-weight: 500; }
+.A .last .when, .A .next .when { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.A .prev { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.A .prev .mid { font-size: 1rem; }
+@container (max-width: 860px) {
+  .A .board, .A .races { grid-template-columns: 1fr; }
+}
+
+/* ---------- B. Timing strip ---------- */
+.B .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--text); border-radius: 0 0 var(--radius) var(--radius); }
+.B .cell { padding: 16px 22px 20px; }
+.B .cell + .cell { border-left: 1px solid var(--line); }
+.B .cell .big { font-size: 1.45rem; }
+.B .when { display: flex; gap: 8px; align-items: center; margin-top: 4px; color: var(--text-2); }
+.B .duo { display: grid; gap: 10px; margin-top: 10px; }
+.B .duo .lab { color: var(--text-3); font-size: 0.8rem; }
+.B .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; margin-top: 14px; color: var(--text-2); font-size: 0.92rem; }
+.B .foot b { color: var(--text); }
+@container (max-width: 860px) {
+  .B .strip { grid-template-columns: 1fr; }
+  .B .cell + .cell { border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* ---------- C. Weekend sheet and standings ---------- */
+.C .board { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.C .weekend { padding: 0; }
+.C .weekend .top { padding: 18px 22px 8px; }
+.C .weekend .top .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.C .weekend .pod { margin-top: 6px; }
+.C .weekend .pod td:first-child { padding-left: 0; }
+.C .nextrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid var(--line); background: var(--surface-2); }
+.C .nextrow .mid { font-size: 1.1rem; }
+.C .nextrow .lab { color: var(--text-3); font-size: 0.8rem; font-weight: 500; display: block; }
+.C .stands { display: grid; gap: 24px; }
+.C .decided { display: flex; gap: 8px; align-items: center; margin-top: 4px; color: var(--text-2); font-size: 0.88rem; }
+.C .lastyr { color: var(--text-2); font-size: 0.92rem; border-top: 1px solid var(--line); padding-top: 12px; }
+.C .lastyr b { color: var(--text); }
+@container (max-width: 860px) { .C .board { grid-template-columns: 1fr; } }
+
+/* ---------- D. Season ledger ---------- */
+.D .ledger { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px 20px; }
+.D .lhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.D .lhead .sub { margin: 0; }
+.D .rounds { display: grid; grid-template-columns: repeat(23, minmax(0, 1fr)); gap: 3px; margin-top: 14px; }
+.D .rd { height: 34px; border-radius: 2px; background: var(--text); position: relative; }
+.D .rd.mb { background: color-mix(in srgb, var(--merc) 100%, transparent); }
+.D .rd.o { background: color-mix(in srgb, var(--text) 28%, transparent); }
+.D .rd.nx { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
+.D .rd.ls { outline: 2px solid var(--text); outline-offset: 2px; }
+.D .rkey { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; color: var(--text-3); font-size: 0.82rem; }
+.D .rkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.D .ends { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.D .ends .mid { margin-top: 4px; }
+.D .ends .when { display: flex; gap: 8px; align-items: center; margin-top: 4px; color: var(--text-2); flex-wrap: wrap; }
+.D .board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.D .rail { display: grid; gap: 20px; }
+.D .tl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.D .tl .lab { color: var(--text-3); font-size: 0.8rem; }
+.D .tl .mid { font-size: 1.05rem; margin-top: 2px; }
+@container (max-width: 860px) {
+  .D .board { grid-template-columns: 1fr; }
+  .D .rd { height: 26px; }
+}
+@container (max-width: 420px) {
+  .D .ends, .D .tl { grid-template-columns: 1fr; }
+  .D .rounds { gap: 2px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Home Layout</h1>
+  <p>Four ways to fill the home page under "Every Formula 1 Season" with the last race, the next race, this year's championship and last year's champions. All use real data from after round 22 of 2026. Antonelli leads by 111 points with one round left, so the drivers' title is already decided, and so is the constructors'. Each layout is shown at laptop width and on a phone.</p>
+
+  <section class="opt">
+    <div class="opt-head"><b>A. Board and Rail</b><span>closest to what you described</span></div>
+    <p class="opt-why">Races on the left, championship on the right. Last Race shows the Qatar podium with gaps, next to the Next Race card. The right rail has the 2026 champions on top and the 2025 champions underneath, smaller. On a phone it stacks: races first, then champions.</p>
+    <div class="pair" data-opt="A"></div>
+  </section>
+
+  <section class="opt">
+    <div class="opt-head"><b>B. Timing Strip</b><span>most compact</span></div>
+    <p class="opt-why">One strip under the heading, like the header of a timing screen: a heavy Ink rule on top, three cells split by hairlines (Last Race, Next Race, 2026 Champions). Last year's champions drop to a single line under the strip. Everything sits above the fold on a laptop.</p>
+    <div class="pair" data-opt="B"></div>
+  </section>
+
+  <section class="opt">
+    <div class="opt-head"><b>C. Weekend Sheet and Standings</b><span>most data</span></div>
+    <p class="opt-why">The left side is one sheet for the race weekend: the Qatar podium on top, with Abu Dhabi as a footer row underneath ("what happened, what's next"). The right side shows the top three of both championships with points and gaps, so you see who's behind the leader as well. Last year's champions close the rail in one line.</p>
+    <div class="pair" data-opt="C"></div>
+  </section>
+
+  <section class="opt">
+    <div class="opt-head"><b>D. Season Ledger</b><span>most distinctive</span></div>
+    <p class="opt-why">The 2026 season as a row of 23 rounds: Mercedes wins in team colour, other winners in grey, and the next round outlined in Timing Red. The last and next race sit at either end of the ledger. The rail has this year's and last year's champions side by side, so the two seasons compare at a glance.</p>
+    <div class="pair" data-opt="D"></div>
+  </section>
+</div>
+
+<script>
+const bar = `<div class="bar"><span class="brand"><i>///</i>F1 Historical</span><nav><span>Season</span><span>Races</span><span>Drivers</span><span>Constructors</span><span>Eras</span><span>All-time</span><span>Head-to-head</span><span>Scenarios</span></nav><span class="menu">Menu</span></div>`;
+const hero = `<section class="hero"><h1>Every Formula&nbsp;1 Season</h1><div class="acts"><a class="primary" href="#">Open the 2026 season</a><a href="#">Latest race</a></div></section>`;
+const pages = `<div class="pages"><h2>Pages</h2><p>Season · Races · Drivers · Constructors · Eras · All-time · Head-to-head · Scenarios</p></div>`;
+
+const podium = `<table class="pod">
+  <tr class="win"><td class="p">1</td><td class="d"><span class="fi fi-it"></span>Kimi Antonelli</td><td class="tm"><span class="liv" style="background:var(--merc)"></span>Mercedes</td><td class="n">1:23:58.209</td></tr>
+  <tr><td class="p">2</td><td class="d"><span class="fi fi-gb"></span>George Russell</td><td class="tm"><span class="liv" style="background:var(--merc)"></span>Mercedes</td><td class="n">+31.476s</td></tr>
+  <tr><td class="p">3</td><td class="d"><span class="fi fi-au"></span>Oscar Piastri</td><td class="tm"><span class="liv" style="background:var(--mcl)"></span>McLaren</td><td class="n">+33.017s</td></tr>
+</table>`;
+const podiumShort = podium.replace(/<td class="tm">.*?<\/td>/g, "");
+
+const next = (cls = "") => `<a class="card next ${cls}" href="#"><h3 class="t">Next Race</h3><p class="big"><span class="fi fi-ae"></span>Abu Dhabi</p><p class="sub">Yas Marina, round 23 of 23</p><p class="sub when">Sun 6 December <span class="tag">In 2 days</span></p></a>`;
+
+const build = {
+  A: () => `${hero}
+    <div class="board">
+      <div class="races">
+        <a class="card last" href="#"><h3 class="t">Last Race</h3><p class="big"><span class="fi fi-qa"></span>Qatar</p><p class="sub">Lusail, round 22 · Sun 29 November</p>${podiumShort}</a>
+        ${next()}
+      </div>
+      <aside class="rail">
+        <section class="ruled">
+          <h2 class="t">2026 Champions</h2>
+          <p class="note">Decided with a round still to run.</p>
+          <div class="champ">
+            <div><span class="lab">Drivers</span><p class="mid"><span class="fi fi-it"></span>Kimi Antonelli</p><p class="sub"><span class="pts">427</span> pts, 10 wins · <span class="liv" style="background:var(--merc)"></span>Mercedes</p></div>
+            <div><span class="lab">Constructors</span><p class="mid"><span class="liv" style="background:var(--merc);height:1.1em"></span>Mercedes</p><p class="sub"><span class="pts">709</span> pts, 13 wins</p></div>
+          </div>
+        </section>
+        <section class="ruled" style="border-top-width:1px;border-color:var(--line-strong)">
+          <h2 class="t" style="font-size:1rem">2025 Champions</h2>
+          <div class="prev">
+            <div><span class="note" style="margin:0">Drivers</span><p class="mid"><span class="fi fi-gb"></span>Lando Norris</p></div>
+            <div><span class="note" style="margin:0">Constructors</span><p class="mid"><span class="liv" style="background:var(--mcl);height:1.1em"></span>McLaren</p></div>
+          </div>
+        </section>
+      </aside>
+    </div>${pages}`,
+
+  B: () => `${hero}
+    <div class="strip">
+      <a class="cell" href="#"><h3 class="t">Last Race</h3><p class="big"><span class="fi fi-qa"></span>Qatar</p><p class="when">Antonelli won, from Russell and Piastri</p><p class="note">Round 22 · Sun 29 November</p></a>
+      <a class="cell" href="#"><h3 class="t">Next Race</h3><p class="big"><span class="fi fi-ae"></span>Abu Dhabi</p><p class="when">Sun 6 December <span class="tag">In 2 days</span></p><p class="note">Yas Marina · round 23 of 23</p></a>
+      <a class="cell" href="#"><h3 class="t">2026 Champions</h3>
+        <div class="duo">
+          <div><p class="mid"><span class="fi fi-it"></span>Kimi Antonelli</p><p class="note" style="margin:2px 0 0">Drivers · <span class="pts">427</span> pts, leads by <span class="pts">111</span></p></div>
+          <div><p class="mid"><span class="liv" style="background:var(--merc);height:1.1em"></span>Mercedes</p><p class="note" style="margin:2px 0 0">Constructors · <span class="pts">709</span> pts, leads by <span class="pts">178</span></p></div>
+        </div></a>
+    </div>
+    <div class="foot"><span>2025 champions: <b>Lando Norris</b> and <b>McLaren</b></span><a class="more" href="#">All champions</a></div>
+    ${pages}`,
+
+  C: () => `${hero}
+    <div class="board">
+      <div class="card weekend">
+        <div class="top">
+          <div class="row"><h3 class="t">Last Race</h3><a class="more" href="#">Full result</a></div>
+          <p class="big"><span class="fi fi-qa"></span>Qatar Grand Prix</p>
+          <p class="sub">Lusail, round 22 · Sun 29 November · 57 laps</p>
+          ${podium}
+        </div>
+        <a class="nextrow" href="#"><span><span class="lab">Next Race</span><span class="mid"><span class="fi fi-ae"></span>Abu Dhabi, round 23</span></span><span class="sub" style="margin:0;display:flex;gap:8px;align-items:center">Sun 6 December <span class="tag">In 2 days</span></span></a>
+      </div>
+      <aside class="stands">
+        <section class="ruled">
+          <h2 class="t">Drivers' Championship</h2>
+          <p class="decided"><span class="tag q">Decided</span>Antonelli is champion with a round to go</p>
+          <table class="st">
+            <tr class="lead"><td class="p">1</td><td class="d"><span class="liv" style="background:var(--merc)"></span>Kimi Antonelli</td><td class="n">427</td><td class="g"></td></tr>
+            <tr><td class="p">2</td><td class="d"><span class="liv" style="background:var(--rbr)"></span>Max Verstappen</td><td class="n">316</td><td class="g">−111</td></tr>
+            <tr><td class="p">3</td><td class="d"><span class="liv" style="background:var(--merc)"></span>George Russell</td><td class="n">282</td><td class="g">−145</td></tr>
+          </table>
+        </section>
+        <section class="ruled">
+          <h2 class="t">Constructors' Championship</h2>
+          <table class="st">
+            <tr class="lead"><td class="p">1</td><td class="d"><span class="liv" style="background:var(--merc)"></span>Mercedes</td><td class="n">709</td><td class="g"></td></tr>
+            <tr><td class="p">2</td><td class="d"><span class="liv" style="background:var(--fer)"></span>Ferrari</td><td class="n">531</td><td class="g">−178</td></tr>
+            <tr><td class="p">3</td><td class="d"><span class="liv" style="background:var(--rbr)"></span>Red Bull</td><td class="n">456</td><td class="g">−253</td></tr>
+          </table>
+        </section>
+        <p class="lastyr">2025 champions: <b>Lando Norris</b> and <b>McLaren</b></p>
+      </aside>
+    </div>${pages}`,
+
+  D: () => {
+    // 2026 winners by round: m = Mercedes, o = other team
+    const winners = "m m m m m m o m o m o o m m m o o m o o o m".split(" ");
+    let cells = winners.map((c, i) => `<span class="rd ${c === "m" ? "mb" : "o"}${i === 21 ? " ls" : ""}" title="Round ${i + 1}"></span>`).join("");
+    cells += `<span class="rd nx" title="Round 23, Abu Dhabi"></span>`;
+    return `${hero}
+    <div class="board">
+      <div class="ledger">
+        <div class="lhead"><h2 class="t">2026 Season</h2><p class="sub num">Round 22 of 23</p></div>
+        <div class="rounds">${cells}</div>
+        <div class="rkey"><span><i style="background:var(--merc)"></i>Mercedes win (13)</span><span><i style="background:color-mix(in srgb, var(--text) 28%, transparent)"></i>Other winner (9)</span><span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Next</span></div>
+        <div class="ends">
+          <a href="#"><h3 class="t">Last Race</h3><p class="mid"><span class="fi fi-qa"></span>Qatar</p><p class="sub">Antonelli won, from Russell and Piastri</p></a>
+          <a href="#"><h3 class="t">Next Race</h3><p class="mid"><span class="fi fi-ae"></span>Abu Dhabi</p><p class="when">Sun 6 December <span class="tag">In 2 days</span></p></a>
+        </div>
+      </div>
+      <aside class="rail">
+        <section class="ruled">
+          <h2 class="t">Champions</h2>
+          <div class="tl">
+            <div><span class="lab">2026 drivers</span><p class="mid"><span class="fi fi-it"></span>Antonelli</p></div>
+            <div><span class="lab">2025 drivers</span><p class="mid"><span class="fi fi-gb"></span>Norris</p></div>
+            <div><span class="lab">2026 constructors</span><p class="mid"><span class="liv" style="background:var(--merc);height:1.1em"></span>Mercedes</p></div>
+            <div><span class="lab">2025 constructors</span><p class="mid"><span class="liv" style="background:var(--mcl);height:1.1em"></span>McLaren</p></div>
+          </div>
+          <p class="note">2026 titles decided with a round still to run.</p>
+        </section>
+      </aside>
+    </div>${pages}`;
+  },
+};
+
+document.querySelectorAll(".pair").forEach((el) => {
+  const k = el.dataset.opt;
+  el.innerHTML = `<div class="frame ${k}">${bar}<div class="wrap">${build[k]()}</div></div>
+                  <div class="frame phone ${k}">${bar}<div class="wrap">${build[k]()}</div></div>`;
+});
+</script>
+</body>
+</html>
