@@ -162,9 +162,15 @@
   .cta a.primary:hover { background: #2c2e35; }
 
   /* Board and rail: races on the left, championships on the right; stacks below 900px. */
-  .board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  /* Board and rail share one height: the race cards stretch to the rail, and the rail closes on a
+     hairline level with the cards' bottom edge, so both columns start and end on the same lines. */
+  .board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; align-items: stretch; }
   .races { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } .rail { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); column-gap: 32px; } }
+  .rail { align-content: start; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+  @media (max-width: 900px) {
+    .board { grid-template-columns: 1fr; }
+    .rail { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); column-gap: 32px; border-bottom: 0; padding-bottom: 0; }
+  }
   @media (max-width: 640px) { .races { grid-template-columns: 1fr; } }
 
   .race { text-decoration: none; display: block; }
