@@ -31,6 +31,8 @@ Options: `--tag v2026.22.0` builds a specific release; `--f1db path/to/f1db.db` 
 
 Tests: `uv run pytest`. The last test runs the full build when an F1DB download is in `raw/`.
 
+CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`. It rebuilds the data from the F1DB release named in `data/manifest.json`, runs `pytest` with that download, fails if the committed `data/site/` or `data/VALIDATION.md` differ from the rebuild (other than `built_at`), and runs `npm test` and `npm run build` in `site/`.
+
 ## Running the site
 
 Needs Node 24. The site is Vite + Svelte + Observable Plot in `site/`, and reads `data/site/` through the `site/public/data` symlink.
