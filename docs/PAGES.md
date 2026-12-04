@@ -4,8 +4,9 @@ Global: shared top nav on every page. Points are always shown as scored in that 
 
 ## Home
 - **Purpose:** Welcome page and entry point
-- **Shows:** Short intro, card per page with one-line description, "next race" card (current season)
-- **Data:** races (next scheduled)
+- **Shows:** The heading "Every Formula 1 Season" (no intro paragraph) with "Open the {year} season" and "Latest race". Under it, board and rail: on the left, a Last Race card with the podium (winner's race time, gaps for 2nd and 3rd) beside the Next Race card; on the right, "{year} Leaders" (drivers' and constructors' leaders with points and wins), then "{last year} Champions". Then a list of every page with a one-line description.
+- **Rolls over by itself:** the years come from the data, so the labels move on each season. Leaders stay hidden until a round of the new season has run. The label is "Leaders", not "Champions", even once a title is decided.
+- **Data:** `index.json` (next race, last race, last year's champions), the current season file (leaders), the last race file (podium)
 
 ## Season overview
 - **Purpose:** How did a season play out, for drivers and constructors?
