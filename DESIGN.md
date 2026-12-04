@@ -188,7 +188,7 @@ Team colours come from `config/team_colors.csv` per constructor and season range
 **Character:** one family doing two jobs. Stretched to 112–125% and set at 700–800 it reads like a car number or a timing board header. At normal width it's an even, slightly technical sans for tables and prose.
 
 ### Hierarchy
-- **Hero** (800, `clamp(2.3rem, 5.6vw, 4rem)`, line-height 1.02, width 125%): the Home page headline only.
+- **Hero** (800, `clamp(2.3rem, 6.4cqi, 5rem)`, line-height 1.02, width 125%): the Home page headline only. Sized to the hero's own width (a container query), so "Every Formula 1 Season" stays on one line from tablet width up; on phones it breaks as Every / Formula 1 / Season, with a no-break space keeping "Formula 1" together.
 - **Display** (800, 2.75rem, 1.1, width 125%, -0.02em): page titles ("2021 season", "Scenario planner"). Drops to 2rem under 640px.
 - **Headline** (700, 1.15rem, 1.1, width 112%): card, chart and table titles.
 - **Title** (600, 0.95rem, Ink Secondary): card kicker titles ("Next Race", "Most Wins") and sidebar section titles.
@@ -212,6 +212,8 @@ A single centred column, 1240px max, with 24px side padding (16px under 640px). 
 Stat tiles sit in one card divided by hairlines: six across, three under 900px, two under 480px. Season's three leader tiles stack under 760px.
 
 Spacing steps observed: 4, 8, 10, 14, 16, 20, 24, 32px. Controls wrap with a 12px × 26px gap, toggle groups sitting side by side are 32px apart, and section heads sit 14px above their content.
+
+Home is the exception to the stack: a board and rail under the hero. The board (1.7fr) holds the Last Race and Next Race cards side by side; the rail (1fr) holds ruled sections for the current season's leaders and last year's champions. Under 900px the rail drops below the board with its two sections side by side; under 640px everything stacks. Options that were compared are in `design-explorations/home-opener.html` and `home-layout.html`.
 
 Desktop comes first. On phones, the nav collapses into a "Menu" button below 820px, wide tables and the results matrix scroll sideways inside `.table-wrap`, and the results matrix keeps the driver column sticky.
 

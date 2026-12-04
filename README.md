@@ -2,7 +2,7 @@
 
 A historical Formula 1 dashboard: season, era and all-time views, with points calculated under the scoring rules that applied in each season.
 
-**Status:** The data and points engine and nine pages are built: Home, Season, Race, Drivers, Constructors, Eras, All-time, Head-to-head and the Scenario planner (in review: PR #4, then PR #5). The plan is in [docs/PLAN.md](docs/PLAN.md) and the page list in [docs/PAGES.md](docs/PAGES.md).
+**Status:** The data and points engine and nine pages are built: Home, Season, Race, Drivers, Constructors, Eras, All-time, Head-to-head and the Scenario planner, and the site is live at <https://alfacharlie-19.github.io/F1-Historical/> (GitHub Pages, redeployed whenever `main` changes). The plan is in [docs/PLAN.md](docs/PLAN.md) and the page list in [docs/PAGES.md](docs/PAGES.md).
 
 ## Running the pipeline
 

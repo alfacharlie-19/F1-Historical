@@ -222,6 +222,12 @@ Built against F1DB v2026.22.0. Recomputed points match F1DB's official standings
 - Team colours are per constructor and season range (`team_colors.csv`), not per constructor-season row, to keep the file short.
 - Not yet: track maps (waiting on the FastF1 login check), the Indy 500 on/off toggle (needs points recomputed without it), and the remaining-points tracker (Phase 3).
 
+## Home page notes (4 December 2026)
+
+- The intro paragraph is gone; the heading is just "Every Formula 1 Season", held on one line from tablet width up.
+- The "{last year} Champions" card on its own read as stale mid-season (Antonelli and Mercedes had already clinched 2026), so Home now pairs it with "{year} Leaders" in a rail beside the Last Race and Next Race cards. "Leaders" was chosen over "Champions" so the same layout works all year, every year.
+- Leaders and the podium load from the season and race files in the browser; no pipeline change.
+
 ## 7. Pages and charts
 
 **Superseded on 3 December 2026 by [PAGES.md](PAGES.md)**, which is now the page list (eight pages, including driver and constructor profiles and head-to-head). The tables below are the earlier five-page draft. Keep them as a reference for chart detail that PAGES.md doesn't spell out yet: the remaining-points title race chart, the results matrix, the sprint tab on Race, and the About the data page. Decide during the build whether each of those folds into one of the eight pages.
