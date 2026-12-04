@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { runScenario, actualPicks, maxForRace, isSupported } from "../src/lib/scenario.js";
+import { runScenario, actualPicks, maxForRace, isSupported, seasonAverages } from "../src/lib/scenario.js";
 
 const DATA = new URL("../../data/site/season/", import.meta.url);
 const load = (y) => JSON.parse(readFileSync(new URL(`${y}.json`, DATA)));
@@ -33,14 +33,15 @@ test("replaying real results reproduces the official final standings", { skip: !
     if (!isSupported(season)) continue;
     for (const champ of ["driver", "constructor"]) {
       if (!season.standings[champ]) continue;
-      for (const from of starts(season)) {
+      for (const from of starts(season)) for (const rest of ["zero", "average"]) {
         const key = `${y}:${champ}`;
         if (KNOWN[key] && from < PENALTY_ROUND[key]) continue;
-        const out = runScenario(season, champ, from, actualPicks(season, from), { adjustments: "all" });
+        // Real results pick every driver, so season averages must never fill in.
+        const out = runScenario(season, champ, from, actualPicks(season, from), { adjustments: "all", rest });
         const got = new Map(out.rows.map((r) => [r.id, r]));
         for (const c of season.standings[champ].competitors) {
           const r = got.get(c.id);
-          const where = `${y} ${champ} from round ${from}: ${c.id}`;
+          const where = `${y} ${champ} from round ${from} (${rest}): ${c.id}`;
           assert.ok(Math.abs(r.points - c.points) < 1e-6, `${where} points ${r.points} vs ${c.points}`);
           if (!c.excluded && c.pos != null) assert.equal(r.pos, c.pos, `${where} position`);
         }
@@ -48,7 +49,7 @@ test("replaying real results reproduces the official final standings", { skip: !
       }
     }
   }
-  assert.ok(checked > 200, `only ${checked} replays ran`);
+  assert.ok(checked > 400, `only ${checked} replays ran`);
 });
 
 test("best-results seasons are not supported", { skip: !have }, () => {
@@ -119,4 +120,57 @@ test("planning past the last pick counts the unpicked races as run", { skip: !ha
   // Verstappen keeps a 14-point lead minus Hamilton's 25: Hamilton champion with no races left.
   assert.equal(long.rows[0].id, "lewis-hamilton");
   assert.equal(long.decided?.round, 22);
+});
+
+test("season averages: Grand Prix and sprint points per race entered", { skip: !have }, () => {
+  const s = load(2024);
+  const from = 21;
+  const avg = seasonAverages(s, from).get("max-verstappen");
+  const d = s.standings.driver.competitors.find((c) => c.id === "max-verstappen");
+  const res = d.results.slice(0, from);
+  const sprints = s.races.filter((r) => r.round <= from && r.sprint).length;
+  const start = d.by_round.points[s.standings.driver.rounds.indexOf(from)];
+  // The two averages rebuild the points so far, give or take rounding to 0.1.
+  const rebuilt = avg.race * res.filter(Boolean).length + avg.sprint * sprints;
+  assert.ok(Math.abs(rebuilt - start) <= 0.05 * (res.length + sprints), `${rebuilt} vs ${start}`);
+  assert.ok(avg.sprint > 0 && avg.race > avg.sprint);
+  assert.equal(seasonAverages(s, 0).size, 0);
+});
+
+test("unset drivers score their average; 'No points' (0) and real picks replace it", { skip: !have }, () => {
+  const s = load(2021);
+  const avg = seasonAverages(s, 21);
+  const pts = (o, id) => o.rows.find((r) => r.id === id).points;
+  const base = runScenario(s, "driver", 21, {});
+  const out = runScenario(s, "driver", 21, { 22: { race: { "lewis-hamilton": 0, "max-verstappen": 1 } } }, { rest: "average", through: 22 });
+  assert.equal(pts(out, "lewis-hamilton"), pts(base, "lewis-hamilton"));
+  assert.equal(pts(out, "max-verstappen"), pts(base, "max-verstappen") + 25);
+  const nor = avg.get("lando-norris").race;
+  assert.ok(nor > 0);
+  assert.ok(Math.abs(pts(out, "lando-norris") - (pts(base, "lando-norris") + nor)) < 1e-9);
+  // Constructors collect their drivers' averages.
+  const team = runScenario(s, "constructor", 21, {}, { rest: "average", through: 22 });
+  const team0 = runScenario(s, "constructor", 21, {});
+  const mcl = (o) => o.rows.find((r) => r.id.startsWith("mclaren")).points;
+  const ric = avg.get("daniel-ricciardo").race;
+  assert.ok(Math.abs(mcl(team) - mcl(team0) - nor - ric) < 1e-9);
+});
+
+test("2014 Abu Dhabi doubles season averages too", { skip: !have }, () => {
+  const s = load(2014);
+  const last = s.races.at(-1).round;
+  const ham = seasonAverages(s, last - 1).get("lewis-hamilton").race;
+  const base = runScenario(s, "driver", last - 1, {}).rows.find((r) => r.id === "lewis-hamilton").points;
+  const out = runScenario(s, "driver", last - 1, {}, { rest: "average", through: last });
+  assert.ok(Math.abs(out.rows.find((r) => r.id === "lewis-hamilton").points - base - 2 * ham) < 1e-9);
+});
+
+test("'No points' picks round-trip through the URL and hold no position", async () => {
+  const { encodePicks, decodePicks, setPick, takenBy } = await import("../src/lib/scenario.js");
+  let p = setPick({}, 5, "race", "max-verstappen", 1);
+  p = setPick(p, 5, "race", "lando-norris", 0);
+  assert.deepEqual(p[5].race, { "max-verstappen": 1, "lando-norris": 0 });
+  assert.deepEqual(decodePicks(encodePicks(p)), p);
+  assert.deepEqual([...takenBy(p[5].race)], [[1, "max-verstappen"]]);
+  assert.deepEqual(setPick(p, 5, "race", "lando-norris", null)[5].race, { "max-verstappen": 1 });
 });

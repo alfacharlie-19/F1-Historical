@@ -3,14 +3,14 @@
   import { getSeason } from "../lib/data.js";
   import { fmtPts } from "../lib/format.js";
   import {
-    runScenario, roundsAfter, isSupported, maxForRace, actualPicks, encodePicks, decodePicks, setPick, takenBy,
+    runScenario, roundsAfter, isSupported, maxForRace, actualPicks, seasonAverages, encodePicks, decodePicks, setPick, takenBy,
   } from "../lib/scenario.js";
   import { scenarioChart } from "../lib/charts.js";
   import Chart from "../lib/Chart.svelte";
 
   let { index } = $props();
 
-  // ---- URL state: #/scenarios/2026?c=constructor&from=18&n=3&d=ids&p=picks ----
+  // ---- URL state: #/scenarios/2026?c=constructor&from=18&n=3&d=ids&p=picks&rest=zero ----
   const year = $derived(Number(route.parts[1]) || index.current_season);
   let data = $state(null);
   let loadError = $state(null);
@@ -57,6 +57,10 @@
   const picks = $derived(Object.fromEntries(planned.filter((r) => allPicks[r.round]).map((r) => [r.round, allPicks[r.round]])));
 
   const supported = $derived(ready && isSupported(data));
+  // Drivers without a pick score their season average (default) or nothing (rest=zero).
+  const rest = $derived(route.query.rest === "zero" ? "zero" : "average");
+  const averages = $derived(ready ? seasonAverages(data, fromRound) : new Map());
+  const avgOn = $derived(rest === "average" && averages.size > 0);
   const rules = $derived(data?.rules?.[champ]);
   const hasFl = $derived(Boolean(data?.rules?.driver?.fastest_lap));
 
@@ -98,7 +102,7 @@
   // Picks for drivers not in the grid still count (e.g. after "Fill with what happened").
   const hiddenPicks = $derived.by(() => {
     const ids = new Set();
-    for (const p of Object.values(picks)) for (const id of [...Object.keys(p.race), ...Object.keys(p.sprint)]) if (!contenders.includes(id)) ids.add(id);
+    for (const p of Object.values(picks)) for (const [id, pos] of [...Object.entries(p.race), ...Object.entries(p.sprint)]) if (pos > 0 && !contenders.includes(id)) ids.add(id);
     return ids.size;
   });
   function setContenders(ids) {
@@ -120,7 +124,7 @@
     setQuery({ p: encodePicks(merged) || undefined });
   }
   function pick(round, session, id, value) {
-    writePicks(setPick(picks, round, session, id, Number(value) || null));
+    writePicks(setPick(picks, round, session, id, value === "" ? null : Number(value)));
   }
   function toggleFl(round, id) {
     const next = structuredClone(picks);
@@ -138,6 +142,7 @@
   // ---- presets ----
   let presetDriver = $state("");
   $effect(() => { if (!contenders.includes(presetDriver)) presetDriver = contenders[0] ?? ""; });
+  // pos 0: scores nothing.
   function preset(pos) {
     let next = structuredClone(picks);
     for (const r of planned) {
@@ -150,14 +155,17 @@
   function replay() {
     const real = actualPicks(data, fromRound);
     const next = {};
-    for (const r of planned) if (real[r.round]) next[r.round] = { race: real[r.round].race, sprint: real[r.round].sprint, fl: real[r.round].fl };
+    // Real results give everyone a pick, 0 for no finish. Keep only the 0s that stop a
+    // season average from filling in, so the URL stays short.
+    const keep = (session, kind) => Object.fromEntries(Object.entries(session).filter(([id, pos]) => pos > 0 || averages.get(id)?.[kind] > 0));
+    for (const r of planned) if (real[r.round]) next[r.round] = { race: keep(real[r.round].race, "race"), sprint: keep(real[r.round].sprint, "sprint"), fl: real[r.round].fl };
     const ids = [...contenders];
-    for (const p of Object.values(next)) for (const [id, pos] of Object.entries(p.race)) if (pos <= 3 && !ids.includes(id)) ids.push(id);
+    for (const p of Object.values(next)) for (const [id, pos] of Object.entries(p.race)) if (pos >= 1 && pos <= 3 && !ids.includes(id)) ids.push(id);
     setQuery({ p: encodePicks({ ...allPicks, ...next }) || undefined, d: ids.join(",") });
   }
 
   // ---- results ----
-  const result = $derived(supported ? runScenario(data, champ, fromRound, picks, { through: planned.at(-1)?.round }) : null);
+  const result = $derived(supported ? runScenario(data, champ, fromRound, picks, { through: planned.at(-1)?.round, rest }) : null);
   const leaderPts = $derived(result?.rows.find((r) => !r.excluded)?.points ?? 0);
   let showAll = $state(false);
   const pickedTeams = $derived(new Set(contenders.map((id) => driverTeam.get(id))));
@@ -263,7 +271,10 @@
       <div class="section-head">
         <h2>Results to Try</h2>
         <span class="note">
-          Drivers you don't set score nothing.{#if champ === "constructor"} Teams score from their drivers' results.{/if}
+          {#if avgOn}Drivers you don't set score their average so far: Grand Prix points per race, and sprint points per sprint.
+          {:else if rest === "average"}No races have been run yet, so drivers you don't set score nothing.
+          {:else}Drivers you don't set score nothing.{/if}
+          {#if champ === "constructor"} Teams score from their drivers' results.{/if}
           {#if hasFl && rules.fastest_lap_rule === "top10"} The fastest-lap point needs a top-ten finish.{/if}
         </span>
       </div>
@@ -277,7 +288,13 @@
         <button class="btn" onclick={() => preset(1)}>Wins every race</button>
         <button class="btn" onclick={() => preset(2)}>P2 every race</button>
         <button class="btn" onclick={() => preset(3)}>P3 every race</button>
-        <button class="btn" onclick={() => preset(null)}>Scores nothing</button>
+        <button class="btn" onclick={() => preset(0)}>Scores nothing</button>
+        <div class="field"><span>Drivers you don't set</span>
+          <div class="seg">
+            <button aria-pressed={rest === "average"} onclick={() => setQuery({ rest: undefined })}>Season average</button>
+            <button aria-pressed={rest === "zero"} onclick={() => setQuery({ rest: "zero" })}>Score nothing</button>
+          </div>
+        </div>
         <span class="spacer"></span>
         {#if canReplay}<button class="btn" onclick={replay}>Fill with what happened</button>{/if}
         <button class="btn" disabled={!Object.keys(picks).length} onclick={() => writePicks({})}>Clear all</button>
@@ -307,17 +324,20 @@
                   {@const p = picks[r.round]}
                   {@const raceTaken = takenBy(p?.race)}
                   {@const sprintTaken = takenBy(p?.sprint)}
+                  {@const avg = avgOn ? averages.get(id) : null}
                   <td>
                     <div class="cellpicks">
-                      <select class="pos" class:set={p?.race?.[id]} aria-label={`${d.name}, ${r.name} Grand Prix finish`}
+                      <select class="pos" class:set={p?.race?.[id] != null} aria-label={`${d.name}, ${r.name} Grand Prix finish`}
                         value={p?.race?.[id] ?? ""} onchange={(e) => pick(r.round, "race", id, e.currentTarget.value)}>
-                        <option value="">–</option>
+                        <option value="">{avg ? `Avg ${fmtPts(avg.race)} pts` : "–"}</option>
+                        <option value={0}>No points</option>
                         {#each positions as x}<option value={x}>P{x}{owner(raceTaken, x, id)}</option>{/each}
                       </select>
                       {#if r.sprint}
-                        <select class="pos small" class:set={p?.sprint?.[id]} aria-label={`${d.name}, ${r.name} sprint finish`}
+                        <select class="pos small" class:set={p?.sprint?.[id] != null} aria-label={`${d.name}, ${r.name} sprint finish`}
                           value={p?.sprint?.[id] ?? ""} onchange={(e) => pick(r.round, "sprint", id, e.currentTarget.value)}>
-                          <option value="">Sprint –</option>
+                          <option value="">{avg ? `Sprint avg ${fmtPts(avg.sprint)} pts` : "Sprint –"}</option>
+                          <option value={0}>Sprint no points</option>
                           {#each positions as x}<option value={x}>Sprint P{x}{owner(sprintTaken, x, id)}</option>{/each}
                         </select>
                       {/if}

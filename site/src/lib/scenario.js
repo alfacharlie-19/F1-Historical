@@ -3,7 +3,9 @@
 //
 // picks: { [round]: { race: { driverId: pos }, sprint: { driverId: pos }, fl: driverId | null,
 //                     teams?: { driverId: teamId } } }
-// Drivers with no pick score nothing in that race. Constructors score from their drivers' picks.
+// A pick of 0 means "scores nothing". A driver with no pick for a session scores nothing too,
+// or with { rest: "average" } their season average for it (see seasonAverages). Constructors
+// score from their drivers.
 
 const MAX_POS = 40;
 
@@ -43,6 +45,35 @@ export function maxForRace(season, champ, race, opts = {}) {
 /** Most points still available after `round` (all later rounds in the season). */
 export function maxLeftAfter(season, champ, round, opts = {}) {
   return roundsAfter(season, round).reduce((s, r) => s + maxForRace(season, champ, r, opts), 0);
+}
+
+/**
+ * Each driver's average points so far, for drivers entered at the starting round:
+ * Map driverId -> { race, sprint }. race is Grand Prix points (fastest lap included) per
+ * Grand Prix entered; sprint is sprint points per sprint weekend entered. Rounded to 0.1.
+ * Empty at the start of the season.
+ */
+export function seasonAverages(season, fromRound) {
+  const done = season.races.filter((r) => r.completed);
+  const k = done.filter((r) => r.round <= fromRound).length - 1;
+  const out = new Map();
+  if (k < 0) return out;
+  const sprintPts = season.rules?.driver?.sprint ?? [];
+  const r1 = (x) => Math.round(x * 10) / 10;
+  for (const d of season.standings.driver.competitors) {
+    const res = d.results ?? [];
+    if (!res[k]) continue;
+    let race = 0, races = 0, sprint = 0, sprints = 0;
+    res.slice(0, k + 1).forEach((x, i) => {
+      if (!x) return;
+      const sp = Number(x.sp) >= 1 ? sprintPts[Number(x.sp) - 1] ?? 0 : 0;
+      race += (x.p ?? 0) - sp;
+      races++;
+      if (done[i].sprint) { sprint += sp; sprints++; }
+    });
+    out.set(d.id, { race: races ? r1(race / races) : 0, sprint: sprints ? r1(sprint / sprints) : 0 });
+  }
+  return out;
 }
 
 function teamAt(results, k) {
@@ -123,6 +154,7 @@ export function runScenario(season, champ, fromRound, picks = {}, opts = {}) {
   }
 
   const planned = roundsAfter(season, fromRound);
+  const averages = opts.rest === "average" ? seasonAverages(season, fromRound) : new Map();
   // Run through opts.through (the end of the plan; races without picks score nothing),
   // or else through the last round with picks.
   const lastPicked = Math.max(
@@ -149,6 +181,12 @@ export function runScenario(season, champ, fromRound, picks = {}, opts = {}) {
         const r = target(d);
         if (r && pos) r.points += rule.sprint[pos - 1] ?? 0;
       }
+    }
+    for (const [d, avg] of averages) {
+      const r = target(d);
+      if (!r) continue;
+      if (p.race?.[d] == null) r.points += avg.race * mult;
+      if (race.sprint && rule.sprint && p.sprint?.[d] == null) r.points += avg.sprint;
     }
     if (fl && p.fl) {
       const pos = p.race?.[p.fl];
@@ -225,7 +263,9 @@ function decidedAt(season, champ, fromRound, rows, opts) {
 
 /**
  * Real results for rounds after `fromRound`, as picks. Used by tests to replay a season and
- * by the page's "fill with what happened" preset for past seasons.
+ * by the page's "fill with what happened" preset for past seasons. Every driver gets a pick
+ * for every round (0 when they didn't finish or didn't take part), so no season average
+ * fills a gap.
  */
 export function actualPicks(season, fromRound) {
   const done = season.races.filter((r) => r.completed).map((r) => r.round);
@@ -241,17 +281,24 @@ export function actualPicks(season, fromRound) {
       if (x.fl) p.fl = d.id;
     });
   }
+  const sprintRound = new Set(season.races.filter((r) => r.sprint).map((r) => r.round));
+  for (const [round, p] of Object.entries(out)) {
+    for (const d of season.standings.driver.competitors) {
+      p.race[d.id] ??= 0;
+      if (sprintRound.has(Number(round))) p.sprint[d.id] ??= 0;
+    }
+  }
   return out;
 }
 
 /** Who holds each position in one session's picks: Map pos -> driverId. */
 export function takenBy(session) {
-  return new Map(Object.entries(session ?? {}).map(([d, pos]) => [pos, d]));
+  return new Map(Object.entries(session ?? {}).filter(([, pos]) => pos >= 1).map(([d, pos]) => [pos, d]));
 }
 
 // ---- URL state ----
 // Picks as "19r:max-verstappen:1,19s:lando-norris:2,19f:max-verstappen" (r race, s sprint,
-// f fastest lap). Driver ids never contain ":" or ",".
+// f fastest lap). Position 0 means "scores nothing". Driver ids never contain ":" or ",".
 
 export function encodePicks(picks) {
   const out = [];
@@ -271,21 +318,21 @@ export function decodePicks(s) {
     const [, round, kind, d, pos] = m;
     const p = (picks[round] ??= { race: {}, sprint: {}, fl: null });
     if (kind === "f") p.fl = d;
-    else if (Number(pos) >= 1) p[kind === "r" ? "race" : "sprint"][d] = Number(pos);
+    else if (pos != null) p[kind === "r" ? "race" : "sprint"][d] = Number(pos);
   }
   return picks;
 }
 
 /**
  * Set one driver's position in one session, freeing it from whoever had it.
- * pos null clears the pick. Returns new picks (input untouched).
+ * pos 0 means "scores nothing"; null clears the pick. Returns new picks (input untouched).
  */
 export function setPick(picks, round, session, driverId, pos) {
   const next = structuredClone(picks);
   const p = (next[round] ??= { race: {}, sprint: {}, fl: null });
   const s = (p[session] ??= {});
   if (pos) for (const [d, x] of Object.entries(s)) if (x === pos) delete s[d];
-  if (pos) s[driverId] = pos;
-  else delete s[driverId];
+  if (pos == null) delete s[driverId];
+  else s[driverId] = pos;
   return next;
 }
