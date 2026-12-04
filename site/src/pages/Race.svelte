@@ -267,7 +267,7 @@
 
 <style>
   .head-gap { margin-top: 32px; }
-  .nav { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 24px; }
+  .nav { display: flex; gap: 8px 22px; flex-wrap: wrap; align-items: end; padding-top: 24px; }
   @media (max-width: 640px) {
     .nav { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; }
     .nav select { min-width: 0; width: 100%; }

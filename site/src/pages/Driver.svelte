@@ -386,7 +386,7 @@
   button.link { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; color: var(--text); }
   button.link:focus-visible { outline: 2px solid var(--accent); }
 
-  .inline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .inline { display: flex; align-items: center; gap: 10px 32px; flex-wrap: wrap; }
   .field.row { flex-direction: row; align-items: center; gap: 8px; }
   .foot { margin: 8px 0 0; }
   .two { display: grid; grid-template-columns: 3fr 2fr; gap: 0 20px; }

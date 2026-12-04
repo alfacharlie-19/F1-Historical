@@ -442,7 +442,7 @@
 <style>
   .head { margin-top: 32px; }
   .sub { color: var(--text-2); margin: 8px 0 20px; max-width: 70ch; }
-  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 14px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: end; margin-bottom: 14px; }
   .spacer { flex: 1; }
   .grid th.race { font-weight: 600; color: var(--text-2); }
   .grid th.race .tag { margin-left: 6px; }
@@ -450,13 +450,17 @@
   .who { font-weight: 500; }
   .teamname { display: block; color: var(--text-3); font-size: 0.78rem; font-weight: 400; margin-left: 12px; }
   .cellpicks { display: flex; gap: 6px; align-items: center; }
-  select.pos { height: 32px; font-size: 0.88rem; min-width: 76px; }
+  /* Unset cells sit on a quiet rule; a picked result gets the Ink rule and full weight. */
+  select.pos {
+    height: 32px; font-size: 0.88rem; font-weight: 500; font-stretch: 100%; color: var(--text-3); min-width: 76px;
+    background-image: var(--chev), linear-gradient(var(--line-strong), var(--line-strong));
+  }
   select.pos.small { min-width: 112px; }
-  select.pos.set { border-color: var(--text); font-weight: 600; }
+  select.pos.set { color: var(--text); font-weight: 700; background-image: var(--chev-ink), var(--rule); }
   .fl { font-size: 0.78rem; color: var(--text-3); display: inline-flex; align-items: center; gap: 3px; }
   .x { all: unset; cursor: pointer; color: var(--text-3); padding: 0 6px; font-size: 1.1rem; }
   .x:hover { color: var(--text); }
-  .add { margin-top: 12px; font-size: 0.85rem; border-radius: 999px; height: 32px; }
+  .add { field-sizing: content; margin-top: 12px; font-size: 0.92rem; font-weight: 650; font-stretch: 100%; height: 32px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   .two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 0 20px; }

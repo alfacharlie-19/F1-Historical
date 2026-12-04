@@ -362,7 +362,7 @@
   .scope { margin: 10px 0 0; }
   button.link { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; color: var(--text); }
   button.link:focus-visible { outline: 2px solid var(--accent); }
-  .inline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .inline { display: flex; align-items: center; gap: 10px 32px; flex-wrap: wrap; }
   .foot { margin: 8px 0 0; }
 
   .lineage { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 2px; }

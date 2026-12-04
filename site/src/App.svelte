@@ -101,7 +101,7 @@
   nav a:hover { color: var(--text); background: var(--surface-2); }
   nav a[aria-current="page"] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
   nav a.later { color: var(--text-3); }
-  .menu { display: none; margin-left: auto; }
+  .menu { display: none; margin-left: auto; text-decoration: none; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0 12px; }
   @media (max-width: 820px) {
     .menu { display: block; }
     nav {

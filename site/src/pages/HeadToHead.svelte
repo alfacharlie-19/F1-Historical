@@ -298,14 +298,15 @@
 <style>
   .bar { padding: 14px 16px; margin-top: 24px; align-items: flex-end; }
   .grow { flex: 1 1 240px; max-width: 420px; }
-  .swap { font-size: 1.1rem; width: 40px; padding: 0; height: 36px; }
-  .quick { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .swap { font-size: 1.15rem; width: 32px; justify-content: center; text-decoration: none; color: var(--text-2); }
+  .swap:hover:not(:disabled) { color: var(--text); }
+  .quick { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .chip {
-    font: inherit; font-size: 0.82rem; cursor: pointer; color: var(--text-2);
-    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 10px;
+    font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--text-3);
+    background: none; border: 0; padding: 3px 0 5px;
   }
-  .chip:hover { color: var(--text); border-color: var(--text-3); }
-  .chip[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .chip:hover { color: var(--text); }
+  .chip[aria-pressed="true"] { color: var(--text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--accent); }
 
   .head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px 0 16px; }
   .who { position: relative; padding-left: 16px; min-width: 0; }
@@ -344,7 +345,7 @@
     .lab { font-size: 0.8rem; }
   }
 
-  .inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .inline { display: flex; align-items: center; gap: 10px 32px; flex-wrap: wrap; }
   .legend { display: flex; gap: 18px; margin: 0 0 6px; }
   .lk { display: inline-block; width: 22px; height: 0; border-top: 2.5px solid var(--pair-a); vertical-align: middle; margin-right: 6px; }
   .lk.b { border-top: 2.5px dashed var(--pair-b); }

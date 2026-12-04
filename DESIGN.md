@@ -80,39 +80,30 @@ components:
     rounded: "{rounded.base}"
     padding: "20px 22px"
   button:
-    backgroundColor: "{colors.sheet}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.base}"
-    padding: "0 10px"
-    height: "36px"
+    padding: "0 1px"
+    height: "38px"
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.sheet}"
-    rounded: "{rounded.base}"
-    padding: "10px 16px"
+    rounded: "{rounded.hairline}"
+    padding: "0 16px"
+    height: "38px"
   select:
-    backgroundColor: "{colors.sheet}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.base}"
-    padding: "0 30px 0 10px"
-    height: "36px"
+    padding: "0 24px 0 1px"
+    height: "38px"
   segmented-option:
-    backgroundColor: "{colors.sheet}"
-    textColor: "{colors.ink-secondary}"
-    padding: "0 14px"
-    height: "36px"
+    textColor: "{colors.ink-tertiary}"
+    padding: "0 1px"
+    height: "38px"
   segmented-option-selected:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.sheet}"
-  chip:
-    backgroundColor: "{colors.sheet}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "3px 10px"
+  chip:
+    textColor: "{colors.ink}"
+    padding: "4px 0"
   chip-selected:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.sheet}"
-    rounded: "{rounded.pill}"
+    textColor: "{colors.ink}"
   tag:
     textColor: "{colors.ink-secondary}"
     rounded: "{rounded.tag}"
@@ -220,7 +211,7 @@ A single centred column, 1240px max, with 24px side padding (16px under 640px). 
 
 Stat tiles sit in one card divided by hairlines: six across, three under 900px, two under 480px. Season's three leader tiles stack under 760px.
 
-Spacing steps observed: 4, 8, 10, 14, 16, 20, 24, 32px. Controls wrap with a 10px × 14px gap, and section heads sit 14px above their content.
+Spacing steps observed: 4, 8, 10, 14, 16, 20, 24, 32px. Controls wrap with a 12px × 26px gap, toggle groups sitting side by side are 32px apart, and section heads sit 14px above their content.
 
 Desktop comes first. On phones, the nav collapses into a "Menu" button below 820px, wide tables and the results matrix scroll sideways inside `.table-wrap`, and the results matrix keeps the driver column sticky.
 
@@ -236,29 +227,31 @@ Flat. Depth comes from tone (Paper behind Sheet) and hairline borders, not shado
 
 ## Shapes
 
-Barely rounded. Cards, controls and buttons use a 4px radius; tags 3px; colour bars, swatches and chart keys 2px. Pills (999px) are only for chips: the "In the charts" driver chips, Head-to-head quick picks, and "Add driver" buttons.
+Barely rounded. Cards and pop-overs use a 4px radius; tags 3px; colour bars, swatches, chart keys and the solid primary button 2px. Controls have no box at all (see Ruled Line below), so no pills remain in the system.
 
-Rules do structural work. A 1.5px Ink rule sits under table headers and under the Home "Pages" heading; 1px Hairlines separate rows and tiles. Selection is drawn with inset edges rather than fills: a 2px Timing Red underline on the current nav tab and selected grid column, a 3px left edge on the selected row, a 3px bottom edge on a pressed tile.
+Rules do structural work. A 1.5px Ink rule sits under table headers and under the Home "Pages" heading; 1px Hairlines separate rows and tiles. Selection is drawn with inset edges rather than fills: a 2px Timing Red underline on the current nav tab, selected grid column and pressed quick pick, a 3px one under the pressed toggle option, a 3px left edge on the selected row, a 3px bottom edge on a pressed tile.
 
 The brand mark is three red bars skewed -20°, the only slanted shape in the system.
 
 ## Components
 
+### Ruled Line
+Controls are drawn as values sitting on rules, the same rule that sits under table headers, rather than as boxes. No control has a border, fill or radius.
+
 ### Buttons
-Plain and squared-off.
-- **Shape:** 4px radius, 36px tall, 1px Control Rule border.
-- **Default:** Sheet fill, Ink text, 0.92rem.
-- **Primary:** Ink fill, Sheet text, 600 weight. Used for the main call to action on Home.
-- **Hover / Focus:** hover darkens the border to Ink. Focus is a 2px Timing Red outline, offset 2px.
+- **Default:** underlined text. Ink, 650 weight, 0.92rem, a 1.5px underline 5px below the text, 38px tall so it lines up with selects. Hover pushes the underline to 7px.
+- **Primary (`.btn.primary`):** Ink fill, Sheet text, 2px radius, the one main action in a group. Used for the main call to action on Home.
+- **Focus:** 2px Timing Red outline, offset 2px.
 - **Disabled:** 45% opacity, not-allowed cursor.
 - **Link buttons:** in-text actions are unstyled buttons with an underline, matching links.
+- **Exception:** the phone header's "Menu" button keeps a 1px Control Rule box.
 
 ### Segmented controls
-The main toggle (Drivers / Constructors, plan-ahead length, rest-of-field behaviour). A 36px bordered strip with 1px dividers; the pressed option fills with Ink and its text turns Sheet. Under 640px, long segmented controls swap to a select.
+The main toggle (Drivers / Constructors, plan-ahead length, rest-of-field behaviour) is a row of text tabs, 18px apart, on a 1px Control Rule baseline. Unpressed options are Ink Tertiary 600; the pressed one is Ink 700 with a 3px Timing Red bar under it. Under 640px, long segmented controls swap to a select.
 
 ### Chips
-- **Style:** pill, Sheet fill, Control Rule border, 0.82–0.85rem text. Driver chips lead with a short line in the driver's chart style (solid or dashed, team colour) and end with a × to remove.
-- **Selected:** Ink fill, Sheet text.
+- **Highlight chips** ("In the charts") have no outline: the short chart-style line, the name in 600 weight, and a grey × that turns Timing Red on hover.
+- **Quick picks** (Head-to-head teammates) are text options; the pressed one is Ink 700 with a 2px Timing Red underline.
 
 ### Cards
 - **Corner Style:** 4px.
@@ -268,9 +261,11 @@ The main toggle (Drivers / Constructors, plan-ahead length, rest-of-field behavi
 - **Internal Padding:** 20px × 22px; filter bars use 14px × 16px; tile cards have no padding and let each tile pad itself (14–16px × 18–22px).
 
 ### Inputs / Fields
-- **Style:** labelled fields stack a 0.8rem Ink Tertiary label 4px above the control. Selects are 36px, Sheet fill, Control Rule border, with a small grey chevron; the scenario grid uses 32px selects. A select holding a chosen value gets an Ink border and 600 weight.
+- **Style:** labelled fields stack a 0.8rem Ink Tertiary label 2px above the control. Selects are 38px: the value in Archivo 700 at 112% width, on a 1.5px Ink rule, with a small grey chevron at the right. Hover thickens the rule to 3px and darkens the chevron to Ink.
+- **Scenario grid:** 32px selects in 500 weight Ink Tertiary on a Control Rule line; a cell holding a picked result gets Ink text, 700 weight and the Ink rule.
+- **Add selects** ("+ Add driver") size to their label and read as text actions.
 - **Focus:** 2px Timing Red outline, offset 2px.
-- **Picker:** the searchable driver picker is a 36px input with a chevron that opens a pop-over list with sort toggles, flags and secondary metadata.
+- **Picker:** the searchable driver and team picker uses the same ruled field; clicking it turns the line into the search input. Its pop-over has A–Z, Recent and Most titles tabs (Timing Red bar under the active one), a jump rail down the left, and the list grouped to match the sort: surname letter, decade last raced, or title count. Group headings are wide 800 Archivo over an Ink rule.
 
 ### Navigation
 Sticky white header, 56px tall, with the brand (wide 800 Archivo plus the red mark) and a row of text links in 500 weight Ink Secondary. Hover gives a Quiet Fill background. The current page is Ink, 600 weight, with a 2px Timing Red underline and square corners. Below 820px the links fold into a "Menu" button that drops a full-width list.

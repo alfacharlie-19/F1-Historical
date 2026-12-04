@@ -406,12 +406,14 @@
   .who { font-weight: 500; min-width: 0; }
   .lab { display: block; font-size: 0.8rem; color: var(--text-3); }
   .val { font-size: 2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-  .chips .add { font-size: 0.85rem; border-radius: 999px; padding: 3px 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
+  .chips .add { field-sizing: content; font-size: 0.9rem; font-weight: 650; font-stretch: 100%; height: 30px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 20px; }
   .chip {
-    font: inherit; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;
-    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px; color: var(--text);
+    font: inherit; font-size: 0.9rem; font-weight: 600; display: inline-flex; align-items: center; gap: 7px;
+    background: none; border: 0; padding: 4px 0; color: var(--text);
   }
+  .chip > span { color: var(--text-3); }
+  .chip:hover > span { color: var(--accent); }
   .strong { font-weight: 600; }
   .dim { color: var(--text-3); }
   .teamname { color: var(--text-3); font-size: 0.82rem; margin-left: 6px; }

@@ -341,7 +341,7 @@
   }
   .scope { margin: 10px 0 0; }
   .foot { margin: 10px 0 0; }
-  .inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .inline { display: flex; align-items: center; gap: 10px 32px; flex-wrap: wrap; }
   .stat-select { display: none; }
   @media (max-width: 640px) {
     .seg.stats { display: none; }
