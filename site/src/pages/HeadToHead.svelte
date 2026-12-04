@@ -8,6 +8,7 @@
     ARC_STATS, ARC_AXES, arcChart, standingsChart,
   } from "../lib/h2h.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
   import Picker from "../lib/Picker.svelte";
 
   let { index } = $props();
@@ -157,9 +158,9 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Career Comparison</h2>
+        <h2>Career Comparison<Info label="About this table">Grands Prix only; rates are per start. Points are as scored in each season, and scoring changed many times. Lower is better for championship finish, average finish and retirement rate.</Info></h2>
         <span class="note">
-          {A.short} leads {score[0]} of these, {B.short} {score[1]}. Grands Prix only; rates are per start.
+          {A.short} leads {score[0]} of these, {B.short} {score[1]}.
           {#if !overlap}Their careers don't overlap, so points and rates reflect different eras.{/if}
         </span>
       </div>
@@ -181,12 +182,11 @@
           </div>
         {/each}
       </div>
-      <p class="note foot">Points are as scored in each season, and scoring changed many times. Lower is better for championship finish, average finish and retirement rate.</p>
     </section>
 
     <section class="section card">
       <div class="section-head">
-        <h2>Career Arcs</h2>
+        <h2>Career Arcs<Info>Running total over {arcAxis.key === "start" ? "each Grand Prix started" : "each season, at its end"}.{#if arcStat.key === "points"} Points include sprints and are counted before dropped scores.{/if}</Info></h2>
         <div class="inline">
           <div class="seg" role="group" aria-label="Stat">
             {#each ARC_STATS as s}<button aria-pressed={arcStat === s} onclick={() => setQuery({ arc: s === ARC_STATS[0] ? undefined : s.key })}>{s.label}</button>{/each}
@@ -196,32 +196,21 @@
           </div>
         </div>
       </div>
-      <div class="legend note">
-        <span><span class="lk a"></span>{A.d.name}</span>
-        <span><span class="lk b"></span>{B.d.name}</span>
-      </div>
       <Chart label={`Running total of ${arcStat.label.toLowerCase()}`} make={(w) => arcChart({ a: A, b: B, stat: arcStat, axis: arcAxis.key, width: w })} />
-      <p class="note foot">
-        Running total over {arcAxis.key === "start" ? "each Grand Prix started" : "each season, at its end"}.
-        {#if arcStat.key === "points"}Points include sprints and are counted before dropped scores.{/if}
-      </p>
     </section>
 
     <section class="section card">
       <div class="section-head">
-        <h2>Championship Position by Season</h2>
-        <span class="note">Filled dots are titles. Positions below P30 sit on the bottom line.</span>
+        <h2>Championship Position by Season<Info>Positions below P30 sit on the bottom line.</Info></h2>
+        <span class="note legend-key"><span class="dotk on"></span>Title <span class="dotk"></span>Other season</span>
       </div>
       <Chart label="Championship position by season" make={(w) => standingsChart({ a: A, b: B, width: w })} />
     </section>
 
     <section class="section card">
       <div class="section-head">
-        <h2>Shared Races</h2>
-        <span class="note">
-          {#if mates.length}Teammates in {mates.length} of them.{/if}
-          Qualifying: who qualified ahead. Race: who finished ahead when both were classified.
-        </span>
+        <h2>Shared Races<Info label="About these numbers">Qualifying: who qualified ahead. Race: who finished ahead when both were classified.</Info></h2>
+        {#if mates.length}<span class="note">Teammates in {mates.length} of them.</span>{/if}
       </div>
       {#if !both.length}
         <p class="note">{A.d.name} and {B.d.name} never started the same Grand Prix.</p>
@@ -346,9 +335,6 @@
   }
 
   .inline { display: flex; align-items: center; gap: 10px 32px; flex-wrap: wrap; }
-  .legend { display: flex; gap: 18px; margin: 0 0 6px; }
-  .lk { display: inline-block; width: 22px; height: 0; border-top: 2.5px solid var(--pair-a); vertical-align: middle; margin-right: 6px; }
-  .lk.b { border-top: 2.5px dashed var(--pair-b); }
   .foot { margin: 8px 0 0; }
 
   .score-grid { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; }

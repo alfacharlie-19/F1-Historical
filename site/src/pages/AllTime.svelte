@@ -3,6 +3,7 @@
   import { getEras, getAllTime, getConstructors } from "../lib/data.js";
   import { STATS, aggregate, pct, leaderChart, careerChart } from "../lib/alltime.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
   import Picker from "../lib/Picker.svelte";
 
   let { index } = $props();
@@ -214,7 +215,15 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>{chartTitle}</h2>
+        <h2>{chartTitle}<Info>
+          <p>Top {top.length} {kind === "driver" ? "drivers" : "constructors"}{team ? ` at ${teamName(team)}` : ""}, {rangeText}{minStarts > 1 ? `, at least ${minStarts} ${unit}s` : ""}.
+          Bars are in the colour of the team each {kind === "driver" ? "driver raced for most" : "constructor used most"}. Click a bar to open the profile.</p>
+          {#if kind === "constructor" || (stat.key === "ch" && range[0] < 1958 && kind === "constructor") || (rate && stat.rateKey === "pr")}<p>
+          {#if kind === "constructor"}Constructors are counted across all their engine suppliers.{/if}
+          {#if stat.key === "ch" && range[0] < 1958 && kind === "constructor"}The constructors' championship started in 1958.{/if}
+          {#if rate && stat.rateKey === "pr"}Podium rate is the share of races with at least one car on the podium.{/if}
+          </p>{/if}
+        </Info></h2>
         <div class="inline">
           <select class="stat-select" aria-label="Stat" value={stat.key} onchange={(e) => pickStat(e.currentTarget.value)}>
             {#each stats as s}<option value={s.key}>{s.label}</option>{/each}
@@ -233,13 +242,6 @@
       {#if top.length}
         <Chart label={`${chartTitle}, top ${top.length}`}
           make={(w) => leaderChart({ rows: top, value: valueOf, rate, names: name, width: w, onpick: open, describe })} />
-        <p class="note foot">
-          Top {top.length} {kind === "driver" ? "drivers" : "constructors"}{team ? ` at ${teamName(team)}` : ""}, {rangeText}{minStarts > 1 ? `, at least ${minStarts} ${unit}s` : ""}.
-          Bars are in the colour of the team each {kind === "driver" ? "driver raced for most" : "constructor used most"}. Click a bar to open the profile.
-          {#if kind === "constructor"}Constructors are counted across all their engine suppliers.{/if}
-          {#if stat.key === "ch" && range[0] < 1958 && kind === "constructor"}The constructors' championship started in 1958.{/if}
-          {#if rate && stat.rateKey === "pr"}Podium rate is the share of races with at least one car on the podium.{/if}
-        </p>
       {:else}
         <p class="note">Nobody has any {stat.noun} with these filters.</p>
       {/if}
@@ -248,19 +250,16 @@
     {#if arcs.length > 1 && stat.key !== "st"}
       <section class="section card">
         <div class="section-head">
-          <h2>How the Top {arcs.length} Got There</h2>
-          <span class="note">Running total of {stat.noun} by season raced{allYears ? "" : `, counting from ${range[0]}`}. Hover a line for the year.</span>
+          <h2>How the Top {arcs.length} Got There<Info>Running total of {stat.noun} by season raced{allYears ? "" : `, counting from ${range[0]}`}: 1 is each one's first season, so careers from different decades line up. Hover a line for the year.{#if rate} Totals, for the top {arcs.length} by {stat.rateLabel.toLowerCase()}.{/if}</Info></h2>
         </div>
         <Chart label={`Running total of ${stat.noun} by season raced`}
-          make={(w) => careerChart({ rows: arcs, key: stat.key, names: name, shortNames: shortName, width: w })} />
-        {#if rate}<p class="note foot">Totals, for the top {arcs.length} by {stat.rateLabel.toLowerCase()}.</p>{/if}
+          make={(w) => careerChart({ rows: arcs, key: stat.key, unit: stat.noun, names: name, shortNames: shortName, width: w })} />
       </section>
     {/if}
 
     <section class="section card">
       <div class="section-head">
-        <h2>Full Leaderboard</h2>
-        <span class="note">{ranked.length} {kind === "driver" ? "drivers" : "constructors"}. Click a column to rank by it.</span>
+        <h2>Full Leaderboard<Info label="About this table">{ranked.length} {kind === "driver" ? "drivers" : "constructors"}, each with at least one of the ranked stat. Click a column to rank by it.{#if range[0] <= 1960} The Indy 500 counts as a race from 1950 to 1960, as in the official records.{/if}</Info></h2>
       </div>
       <div class="table-wrap">
         <table class="leaders">
@@ -300,10 +299,6 @@
       {#if ranked.length > 50}
         <button class="btn more" onclick={() => (limit = !limit)}>{limit ? `Show all ${ranked.length}` : "Show fewer"}</button>
       {/if}
-      <p class="note foot">
-        Only {kind === "driver" ? "drivers" : "constructors"} with at least one of the ranked stat are listed.
-        {#if range[0] <= 1960}The Indy 500 counts as a race from 1950 to 1960, as in the official records.{/if}
-      </p>
     </section>
   {/if}
 </div>

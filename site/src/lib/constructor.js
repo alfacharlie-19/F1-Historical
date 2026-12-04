@@ -1,6 +1,6 @@
 // Charts for the Constructors page.
 import * as Plot from "@observablehq/plot";
-import { cssVar } from "./charts.js";
+import { cssVar, withTable, yAxis } from "./charts.js";
 import { fmtPts } from "./format.js";
 import { mix, yearTicks } from "./driver.js";
 
@@ -11,6 +11,12 @@ function theme() {
   };
 }
 const style = (t) => ({ color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" });
+
+/** Relative luminance of #rrggbb, for picking ink on a coloured block. */
+function lum(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
 
 // The top scorer gets the full team colour; each next driver a lighter tint of it.
 const TINTS = [0, 0.38, 0.6, 0.74, 0.84];
@@ -43,6 +49,15 @@ export function lineupChart({ rows, names, mode, selected, width, onpick }) {
     });
   }
   const tops = rows.filter((s) => s.pos && s.points > 0);
+  const ya = yAxis(Math.max(1, ...rows.map((s) => s.points)), "pts", { height: 230 });
+  // Name each driver inside their block when the block has room, so blocks don't rely on tint alone.
+  const plotH = 230, top = share ? 100 : ya.top, fits = Math.floor((per - 6) / 6.5);
+  const named = segs
+    .filter((d) => fits >= 4 && ((d.y2 - d.y1) / top) * plotH >= 15)
+    .map((d) => {
+      const n = names[d.id]?.last ?? names[d.id]?.name ?? d.id;
+      return { ...d, label: n.length > fits ? n.slice(0, fits - 1) + "…" : n, ink: lum(d.fill) > 0.18 ? t.text : t.surface };
+    });
 
   const marks = [
     Plot.gridY(share ? [0, 25, 50, 75, 100] : undefined, { stroke: t.grid, strokeOpacity: 1 }),
@@ -52,11 +67,15 @@ export function lineupChart({ rows, names, mode, selected, width, onpick }) {
       insetLeft: per > 12 ? 2 : 0.5, insetRight: per > 12 ? 2 : 0.5,
     }),
     Plot.ruleY([0], { stroke: t.text3 }),
+    Plot.text(named, { x: "season", y: (d) => (d.y1 + d.y2) / 2, text: "label", fill: "ink", fillOpacity: fade, fontSize: 12, pointerEvents: "none" }),
   ];
-  if (share) marks.push(Plot.ruleY([50], { stroke: t.text3, strokeDasharray: "3,3" }));
+  if (share) marks.push(
+    Plot.ruleY([50], { stroke: t.text3, strokeDasharray: "3,3" }),
+    Plot.text([50], { y: (d) => d, text: () => "Half", frameAnchor: "left", textAnchor: "start", dx: 4, dy: -7, fill: t.text2, fontSize: 12, stroke: t.surface, strokeWidth: 3, paintOrder: "stroke" }),
+  );
   if (!share && per >= 20)
     marks.push(Plot.text(tops, {
-      x: "season", y: "points", text: (d) => `P${d.pos}`, dy: -7, fontSize: 10.5,
+      x: "season", y: "points", text: (d) => `P${d.pos}`, dy: -7, fontSize: 12,
       fill: (d) => (d.champion ? t.text : t.text2), fontWeight: (d) => (d.champion ? 700 : 400),
       fillOpacity: fade,
     }));
@@ -68,17 +87,18 @@ export function lineupChart({ rows, names, mode, selected, width, onpick }) {
   })));
 
   const svg = Plot.plot({
-    width, height: 280, marginLeft: 44, marginRight: 10, marginTop: 22, marginBottom: 28,
+    width, height: 280, marginLeft: share ? 44 : ya.marginLeft, marginRight: 10, marginTop: 22, marginBottom: 28,
     style: style(t),
     x: { type: "band", domain: years, label: null, ticks: yearTicks(years, width - 54), tickSize: 0, tickPadding: 8, padding: 0 },
     y: share
       ? { domain: [0, 100], ticks: [0, 50, 100], tickFormat: (d) => `${d}%`, label: null, tickSize: 0 }
-      : { label: "Points", tickSize: 0, nice: true },
+      : ya.y,
     marks,
   });
   svg.style.cursor = "pointer";
   svg.addEventListener("click", () => { if (svg.value) onpick?.(svg.value.season); });
-  return svg;
+  return withTable(svg, ["Season", "Driver", "Points", "Share of team"],
+    segs.map((d) => [String(d.season), names[d.id]?.name ?? d.id, fmtPts(d.points), `${Math.round(d.share)}%`]));
 }
 
 /** Wins per season, with 1-2 finishes as the darker part of each bar. */
@@ -90,17 +110,18 @@ export function winsChart({ rows, selected, width, onpick }) {
   const fade = (d) => (selected && d.season !== selected ? 0.3 : 1);
   const inset = { insetLeft: per > 12 ? 2 : 0.5, insetRight: per > 12 ? 2 : 0.5 };
   const data = rows.filter((s) => s.wins);
+  const ya = yAxis(Math.max(1, ...rows.map((s) => s.wins)), "wins", { height: 144 });
   const svg = Plot.plot({
-    width, height: 190, marginLeft: 44, marginRight: 10, marginTop: 18, marginBottom: 28,
+    width, height: 190, marginLeft: ya.marginLeft, marginRight: 10, marginTop: 18, marginBottom: 28,
     style: style(t),
     x: { type: "band", domain: years, label: null, ticks: yearTicks(years, width - 54), tickSize: 0, tickPadding: 8, padding: 0 },
-    y: { label: "Wins", tickSize: 0, nice: true, domain: [0, Math.max(1, ...rows.map((s) => s.wins))] },
+    y: ya.y,
     marks: [
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
       Plot.barY(data, { x: "season", y: "wins", fill: (d) => mix(d.team.color, t.surface, 0.45), fillOpacity: fade, ...inset }),
       Plot.barY(data, { x: "season", y: "one_twos", fill: (d) => d.team.color, fillOpacity: fade, ...inset }),
       Plot.ruleY([0], { stroke: t.text3 }),
-      per >= 20 ? Plot.text(data, { x: "season", y: "wins", text: "wins", dy: -7, fontSize: 10.5, fill: t.text2, fillOpacity: fade }) : null,
+      per >= 20 ? Plot.text(data, { x: "season", y: "wins", text: "wins", dy: -7, fontSize: 12, fill: t.text2, fillOpacity: fade }) : null,
       Plot.tip(data, Plot.pointerX({
         x: "season", y: "wins",
         title: (d) => `${d.season}: ${d.wins} win${d.wins === 1 ? "" : "s"} from ${d.races} race${d.races === 1 ? "" : "s"}` +

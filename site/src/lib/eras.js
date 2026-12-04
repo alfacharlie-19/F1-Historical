@@ -1,7 +1,7 @@
 // Aggregation and charts for the Eras page. eras.json holds one row per driver-season and
 // per constructor-season; everything here sums those rows over a range of years.
 import * as Plot from "@observablehq/plot";
-import { cssVar } from "./charts.js";
+import { cssVar, withTable } from "./charts.js";
 import { mix, yearTicks } from "./driver.js";
 
 /**
@@ -120,5 +120,6 @@ export function winsShareChart({ conRows, seasons, names, top, width, onpick }) 
   });
   svg.style.cursor = "pointer";
   svg.addEventListener("click", () => { if (svg.value) onpick?.(svg.value.season); });
-  return svg;
+  return withTable(svg, ["Season", "Team", "Wins", "Share of races"],
+    segs.map((d) => [String(d.season), d.id === "_other" ? `Other: ${d.name}` : d.name, String(d.wins), `${Math.round((d.wins / d.races) * 100)}%`]));
 }

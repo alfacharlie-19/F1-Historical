@@ -7,6 +7,7 @@
   } from "../lib/scenario.js";
   import { scenarioChart } from "../lib/charts.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
 
   let { index } = $props();
 
@@ -370,8 +371,7 @@
     <div class="two">
       <section class="section card">
         <div class="section-head">
-          <h2>{champ === "driver" ? "Drivers" : "Constructors"} After Round {result.endRound}</h2>
-          <span class="note">Change is against the standings after {fromRound ? `round ${fromRound}` : "the start of the season"}.</span>
+          <h2>{champ === "driver" ? "Drivers" : "Constructors"} After Round {result.endRound}<Info label="About this table">Change is against the standings after {fromRound ? `round ${fromRound}` : "the start of the season"}.</Info></h2>
         </div>
         <div class="table-wrap">
           <table>
@@ -427,8 +427,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Points by Round</h2>
-        <span class="note">Solid lines: real results. Dashed lines: this scenario.</span>
+        <h2>Points by Round<Info>Cumulative points after each round. Solid lines are real results; dashed lines are this scenario.</Info></h2>
       </div>
       {#if chartLines.length && chartRounds.length > 1}
         <Chart label="Cumulative points, real and in this scenario" make={(w) => scenarioChart({ lines: chartLines, races: data.races, rounds: chartRounds, fromRound, width: w })} />

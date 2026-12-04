@@ -61,6 +61,12 @@ h3 { font-size: 0.95rem; font-weight: 600; color: var(--text-2); }
   margin-bottom: 14px;
 }
 .note { color: var(--text-3); font-size: 0.85rem; }
+/* A compact visible key beside a chart title: swatches and dots that decode the marks. */
+.legend-key { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.legend-key > :not(:first-child) { margin-left: 8px; }
+.legend-key .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.legend-key .dotk { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.75px solid var(--text-2); }
+.legend-key .dotk.on { width: 11px; height: 11px; background: var(--text-2); }
 
 /* Controls: Ruled Line. A value sits on an Ink rule; no boxes. The rule thickens on hover.
    Toggles are tabs with a Timing Red bar under the chosen one. Actions are underlined text. */

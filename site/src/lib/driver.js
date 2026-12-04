@@ -1,6 +1,6 @@
 // Charts and helpers for the Drivers page.
 import * as Plot from "@observablehq/plot";
-import { cssVar } from "./charts.js";
+import { cssVar, yAxis } from "./charts.js";
 import { fmtPts } from "./format.js";
 
 const OUT_NAME = { Ret: "Retired", NC: "Not classified", DSQ: "Disqualified" };
@@ -39,6 +39,7 @@ export function seasonsChart({ rows, selected, width, onpick }) {
   const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
   const per = (width - 54) / years.length;
   const height = 250;
+  const ya = yAxis(Math.max(1, ...rows.map((d) => d.points)), "pts", { height: height - 50 });
   const fade = (d) => (selected && d.season !== selected ? 0.3 : 1);
 
   const marks = [
@@ -51,7 +52,7 @@ export function seasonsChart({ rows, selected, width, onpick }) {
   ];
   if (per >= 20)
     marks.push(Plot.text(rows.filter((d) => d.pos), {
-      x: "season", y: "points", text: (d) => `P${d.pos}`, dy: -7, fontSize: 10.5,
+      x: "season", y: "points", text: (d) => `P${d.pos}`, dy: -7, fontSize: 12,
       fill: (d) => (d.champion ? t.text : t.text2), fontWeight: (d) => (d.champion ? 700 : 400),
       fillOpacity: fade,
     }));
@@ -63,10 +64,10 @@ export function seasonsChart({ rows, selected, width, onpick }) {
   })));
 
   const svg = Plot.plot({
-    width, height, marginLeft: 44, marginRight: 10, marginTop: 22, marginBottom: 28,
+    width, height, marginLeft: ya.marginLeft, marginRight: 10, marginTop: 22, marginBottom: 28,
     style: style(t),
     x: { type: "band", domain: years, label: null, ticks: yearTicks(years, width - 54), tickSize: 0, tickPadding: 8, padding: 0 },
-    y: { label: "Points", tickSize: 0, nice: true },
+    y: ya.y,
     marks,
   });
   svg.style.cursor = "pointer";
@@ -85,6 +86,7 @@ export function shareChart({ rows, selected, width }) {
   const marks = [
     Plot.gridY([0, 25, 50, 75, 100], { stroke: t.grid, strokeOpacity: 1 }),
     Plot.ruleY([50], { stroke: t.text3, strokeDasharray: "3,3" }),
+    Plot.text([50], { y: (d) => d, text: () => "Even split", frameAnchor: "left", textAnchor: "start", dx: 4, dy: -8, fill: t.text2, fontSize: 12, stroke: t.surface, strokeWidth: 3, paintOrder: "stroke" }),
     Plot.dot(data, {
       x: "season", y: "share", r: (d) => (d.season === selected ? 6.5 : 5),
       fill: (d) => d.team.color, stroke: t.surface, strokeWidth: 1.5,
@@ -110,7 +112,8 @@ export function compareChart({ a, b, width }) {
   const series = (s) => s.by_round.rounds.map((r, i) => ({ season: s.season, round: r, points: s.by_round.points[i] })).filter((d) => d.points != null);
   const da = series(a);
   const db = b ? series(b) : [];
-  const yMax = Math.max(1, ...da.map((d) => d.points), ...db.map((d) => d.points));
+  const ya = yAxis(Math.max(1, ...da.map((d) => d.points), ...db.map((d) => d.points)), "pts", { height: 244 });
+  const yMax = ya.top;
   const xMax = Math.max(...da.map((d) => d.round), ...db.map((d) => d.round), 1);
   const ends = [da.at(-1), db.at(-1)].filter(Boolean);
   const color = new Map([[a.season, a.team.color], [b?.season, t.text3]]);
@@ -140,10 +143,10 @@ export function compareChart({ a, b, width }) {
     Plot.tip([...da, ...db], Plot.pointer({ x: "round", y: "points", title: (d) => `${d.season}, round ${d.round}\n${fmtPts(d.points)} pts` })),
   );
   return Plot.plot({
-    width, height: 300, marginLeft: 44, marginRight: 84, marginTop: 26, marginBottom: 30,
+    width, height: 300, marginLeft: ya.marginLeft, marginRight: 84, marginTop: 26, marginBottom: 30,
     style: style(t),
-    x: { domain: [1, xMax], label: "Round", labelAnchor: "right", labelArrow: "none", tickSize: 0, tickPadding: 8, ticks: Math.min(xMax, Math.floor(width / 40)), tickFormat: "d" },
-    y: { domain: [0, yMax], label: "Points", tickSize: 0, nice: true },
+    x: { domain: [1, xMax], label: null, tickSize: 0, tickPadding: 8, ticks: Math.min(xMax, Math.floor(width / 40)), tickFormat: "d" },
+    y: ya.y,
     marks,
   });
 }
@@ -173,17 +176,18 @@ export function finishChart({ races, width }) {
   const fill = (d) =>
     d.pos === 1 ? t.text : d.pos && d.pos <= 3 ? mix(t.surface, t.text, 0.62) : d.pos ? mix(t.surface, t.text, 0.25) : t.muted;
   const per = (width - 50) / Math.max(1, data.length);
+  const ya = yAxis(Math.max(1, ...data.map((d) => d.n)), "races", { height: 174 });
   return Plot.plot({
-    width, height: 220, marginLeft: 40, marginRight: 10, marginTop: 18, marginBottom: 28,
+    width, height: 220, marginLeft: ya.marginLeft, marginRight: 10, marginTop: 18, marginBottom: 28,
     style: style(t),
     x: { type: "band", domain: data.map((d) => d.k), label: null, tickSize: 0, tickPadding: 8, padding: 0.15,
          ticks: data.filter((d, i) => !d.pos || per >= 18 || d.pos === 1 || d.pos % 5 === 0).map((d) => d.k) },
-    y: { label: "Races", tickSize: 0, nice: true },
+    y: ya.y,
     marks: [
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
       Plot.barY(data, { x: "k", y: "n", fill }),
       Plot.ruleY([0], { stroke: t.text3 }),
-      per >= 18 ? Plot.text(data.filter((d) => d.n), { x: "k", y: "n", text: "n", dy: -7, fontSize: 10.5, fill: t.text2 }) : null,
+      per >= 18 ? Plot.text(data.filter((d) => d.n), { x: "k", y: "n", text: "n", dy: -7, fontSize: 12, fill: t.text2 }) : null,
       Plot.tip(data, Plot.pointerX({
         x: "k", y: "n",
         title: (d) => d.parts

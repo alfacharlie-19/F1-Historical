@@ -1,7 +1,7 @@
 // Aggregation and charts for the All-time page. Reuses the per-season rows in eras.json;
 // with a team filter, drivers come from alltime.json's per-driver-per-team rows instead.
 import * as Plot from "@observablehq/plot";
-import { cssVar, spreadLabels, styleHighlights } from "./charts.js";
+import { cssVar, spreadLabels, styleHighlights, withTable, yAxis } from "./charts.js";
 
 function theme() {
   return {
@@ -84,8 +84,8 @@ export function leaderChart({ rows, value: v, rate, names, width, onpick, descri
   const fmt = (x) => (rate ? pct(x) : String(x));
   const band = 26;
   const svg = Plot.plot({
-    width, height: data.length * band + 34,
-    marginLeft, marginRight: 52, marginTop: 4, marginBottom: 30,
+    width, height: data.length * band + 8,
+    marginLeft, marginRight: 52, marginTop: 4, marginBottom: 4,
     style: style(t),
     y: { type: "band", domain: data.map((d) => d.id), tickFormat: (id) => {
       const d = data.find((x) => x.id === id);
@@ -93,9 +93,8 @@ export function leaderChart({ rows, value: v, rate, names, width, onpick, descri
       const room = Math.floor((marginLeft - 26) / 6.6);
       return `${d.rank}  ${n.length > room ? n.slice(0, room - 1) + "…" : n}`;
     }, label: null, tickSize: 0, tickPadding: 8, padding: 0.28 },
-    x: { domain: [0, max], label: null, tickSize: 0, ticks: narrow ? 3 : 6, tickFormat: rate ? (x) => `${Math.round(x * 100)}%` : undefined, nice: true },
+    x: { domain: [0, max], axis: null, nice: true },
     marks: [
-      Plot.gridX({ stroke: t.grid, strokeOpacity: 1, ticks: narrow ? 3 : 6 }),
       Plot.barX(data, { y: "id", x: "value", fill: "color", rx: 2 }),
       Plot.ruleX([0], { stroke: t.text3 }),
       Plot.text(data, { y: "id", x: "value", text: (d) => fmt(d.value), textAnchor: "start", dx: 6, fill: t.text, fontWeight: 600 }),
@@ -111,7 +110,7 @@ export function leaderChart({ rows, value: v, rate, names, width, onpick, descri
  * Running total of one stat by season of career (1 = first season in range), one line per
  * competitor, so careers of different lengths and decades line up from the same start.
  */
-export function careerChart({ rows, key, names, shortNames, width }) {
+export function careerChart({ rows, key, unit, names, shortNames, width }) {
   const t = theme();
   const hi = styleHighlights(rows, rows.map((r) => r.id));
   const pts = [];
@@ -126,7 +125,8 @@ export function careerChart({ rows, key, names, shortNames, width }) {
   }
   const height = Math.max(280, Math.min(400, width * 0.5));
   const plotH = height - 50;
-  const yMax = Math.max(1, ...pts.map((d) => d.value));
+  const ya = yAxis(Math.max(1, ...pts.map((d) => d.value)), unit, { height: plotH });
+  const yMax = ya.top;
   const xMax = Math.max(...pts.map((d) => d.i));
   const ends = rows.map((r) => {
     const e = pts.filter((d) => d.id === r.id).at(-1);
@@ -154,11 +154,13 @@ export function careerChart({ rows, key, names, shortNames, width }) {
       title: (d) => `${d.name}\n${d.year}, season ${d.i}\n${d.value} in total (+${d.add} that season)`,
     })),
   );
-  return Plot.plot({
-    width, height, marginLeft: 44, marginRight: 120, marginTop: 20, marginBottom: 36,
+  const svg = Plot.plot({
+    width, height, marginLeft: ya.marginLeft, marginRight: 120, marginTop: 20, marginBottom: 30,
     style: style(t),
-    x: { domain: [0, xMax], label: "Seasons raced →", labelAnchor: "right", labelOffset: 32, tickSize: 0, tickPadding: 8, ticks: Math.min(xMax, width < 560 ? 5 : 10), tickFormat: (d) => (Number.isInteger(d) ? d : "") },
-    y: { domain: [0, yMax], label: null, tickSize: 0, nice: true },
+    x: { domain: [0, xMax], label: null, tickSize: 0, tickPadding: 8, ticks: Math.min(xMax, width < 560 ? 5 : 10), tickFormat: (d) => (Number.isInteger(d) ? d : "") },
+    y: ya.y,
     marks,
   });
+  return withTable(svg, ["", "Season", "Year", `Added`, "Running total"],
+    pts.filter((d) => d.year).map((d) => [d.name, String(d.i), String(d.year), String(d.add), String(d.value)]));
 }

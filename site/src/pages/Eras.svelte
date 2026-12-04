@@ -3,6 +3,7 @@
   import { getEras } from "../lib/data.js";
   import { aggregate, byDominance, byWins, pct, topTeams, winsShareChart } from "../lib/eras.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
 
   let { index } = $props();
 
@@ -192,8 +193,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Champions of the Era</h2>
-        <span class="note">Each season in the drivers' champion's team colour, with the constructors' champion below. Click a season to open it.</span>
+        <h2>Champions of the Era<Info>Each season in the drivers' champion's team colour, with the constructors' champion below. Click a season to open it.{#if range[0] < 1958} The constructors' championship started in 1958.{/if}</Info></h2>
       </div>
       <div class="strip" style:--n={champions.length}>
         {#each champions as c (c.season)}
@@ -207,12 +207,11 @@
           </a>
         {/each}
       </div>
-      {#if range[0] < 1958}<p class="note foot">The constructors' championship started in 1958.</p>{/if}
     </section>
 
     <section class="section card">
       <div class="section-head">
-        <h2>{kind === "driver" ? "Driver" : "Constructor"} Leaders</h2>
+        <h2>{kind === "driver" ? "Driver" : "Constructor"} Leaders<Info label="About this table">{kind === "driver" ? "Drivers" : "Constructors"} with at least {minStarts} start{minStarts === 1 ? "" : "s"} from {rangeText}, ranked by {kind === "driver" ? "titles, then wins" : "wins, then titles"}. Click a column to sort by it. {#if kind === "constructor"}Podium % is the share of races with at least one car on the podium.{/if} {#if range[0] <= 1960}The Indy 500 counts as a race from 1950 to 1960, as in the official records.{/if}</Info></h2>
         <div class="inline">
           <label class="field row"><span>Min starts</span>
             <select value={minStarts} onchange={(e) => setQuery({ min: Number(e.currentTarget.value) === 10 ? undefined : e.currentTarget.value })}>
@@ -265,18 +264,12 @@
       {#if leaders.length > 20}
         <button class="btn more" onclick={() => (limit = !limit)}>{limit ? `Show all ${leaders.length}` : "Show fewer"}</button>
       {/if}
-      <p class="note foot">
-        {kind === "driver" ? "Drivers" : "Constructors"} with at least {minStarts} start{minStarts === 1 ? "" : "s"} from {rangeText}, ranked by {kind === "driver" ? "titles, then wins" : "wins, then titles"}. Click a column to sort by it.
-        {#if kind === "constructor"}Podium % is the share of races with at least one car on the podium.{/if}
-        {#if range[0] <= 1960}The Indy 500 counts as a race from 1950 to 1960, as in the official records.{/if}
-      </p>
     </section>
 
     {#if seasons.length > 1 || races > 0}
       <section class="section card">
         <div class="section-head">
-          <h2>Share of Wins by Constructor</h2>
-          <span class="note">Each bar is one season's races. Click a bar to open that season.</span>
+          <h2>Share of Wins by Constructor<Info>Each bar is one season's races, stacked in the legend's order from the bottom. Click a bar to open that season.{#if top.some((x) => x.tint)} Teams with similar colours are shown lighter.{/if}</Info></h2>
         </div>
         <ul class="legend">
           {#each top as x}<li><span class="key" style:background={x.color}></span>{cName(x.id)} <span class="dim num">{x.w}</span></li>{/each}
@@ -285,14 +278,12 @@
         <Chart label="Share of each season's races won, by constructor"
           make={(w) => winsShareChart({ conRows: data.constructor_seasons, seasons, names: data.constructors, top, width: w,
             onpick: (y) => (location.hash = href(["season", y])) })} />
-        {#if top.some((x) => x.tint)}<p class="note foot">Teams with similar colours are shown lighter.</p>{/if}
       </section>
     {/if}
 
     <section class="section card">
       <div class="section-head">
-        <h2>Every Era at a Glance</h2>
-        <span class="note">The most successful driver (titles, then wins) and constructor (wins) in each era. Click an era to open it.</span>
+        <h2>Every Era at a Glance<Info label="About this table">The most successful driver (titles, then wins) and constructor (wins) in each era. Click an era to open it. Era boundaries are a working draft.</Info></h2>
       </div>
       <div class="table-wrap">
         <table class="glance">
@@ -319,7 +310,6 @@
           </tbody>
         </table>
       </div>
-      <p class="note foot">Era boundaries are a working draft, set in <code>config/eras.csv</code>.</p>
     </section>
   {/if}
 </div>

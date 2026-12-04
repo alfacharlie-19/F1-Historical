@@ -1,6 +1,6 @@
 // Comparison helpers and charts for the Head-to-head page.
 import * as Plot from "@observablehq/plot";
-import { cssVar, spreadLabels } from "./charts.js";
+import { cssVar, spreadLabels, yAxis } from "./charts.js";
 import { fmtPts } from "./format.js";
 import { started, yearTicks } from "./driver.js";
 
@@ -154,7 +154,8 @@ export function arcChart({ a, b, stat, axis, width }) {
   const all = [...da, ...db];
   const height = Math.max(260, Math.min(360, width * 0.45));
   const plotH = height - 56;
-  const yMax = Math.max(1, ...all.map((d) => d.value));
+  const ya = yAxis(Math.max(1, ...all.map((d) => d.value)), stat.label.toLowerCase(), { height: plotH });
+  const yMax = ya.top;
   const name = { a: a.short, b: b.short };
   const ends = spreadLabels([da.at(-1), db.at(-1)].filter(Boolean), yMax, plotH, 15);
   const xs = all.map((d) => d.x);
@@ -183,12 +184,12 @@ export function arcChart({ a, b, stat, axis, width }) {
     })),
   ];
   return Plot.plot({
-    width, height, marginLeft: 44, marginRight: 110, marginTop: 20, marginBottom: 32,
+    width, height, marginLeft: ya.marginLeft, marginRight: 110, marginTop: 20, marginBottom: 32,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
     x: axis === "season"
       ? { domain: [x0, x1], label: null, ticks: yearTicks(years, width - 154), tickFormat: "d", tickSize: 0, tickPadding: 8 }
-      : { domain: [1, x1], label: "Start", labelAnchor: "right", labelArrow: "none", tickSize: 0, tickPadding: 8, ticks: Math.min(x1, Math.floor(width / 60)), tickFormat: "d" },
-    y: { domain: [0, yMax], label: stat.label, tickSize: 0, nice: true },
+      : { domain: [1, x1], label: null, tickSize: 0, tickPadding: 8, ticks: Math.min(x1, Math.floor(width / 60)), tickFormat: "d" },
+    y: ya.y,
     marks,
   });
 }

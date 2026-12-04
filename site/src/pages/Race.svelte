@@ -5,6 +5,7 @@
   import { fmtPts, fmtDate, fmtGap, STATUS_LABEL, ordinal } from "../lib/format.js";
   import { cssVar, hoverFocus } from "../lib/charts.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
 
   let { index } = $props();
 
@@ -251,11 +252,10 @@
       {#if started.length}
         <section class="section card">
           <div class="section-head">
-            <h2>Start to Finish</h2>
+            <h2>Start to Finish<Info>Each row is one driver, ordered by result. The line runs from the grid slot to the finishing position, so a line pointing right means places gained. A square start is a pit-lane start. The column on the right is places gained, or why the car didn't finish.</Info></h2>
             <span class="note key">
               <span class="k start"></span> start <span class="k fin"></span> finish
               {#if hasQuali}<span class="k pen"></span> qualifying, where it differs from the grid{/if}
-              <span>Right moves up the order.</span>
             </span>
           </div>
           <Chart label="Qualifying, grid and finishing positions" make={positionsChart} />

@@ -4,6 +4,7 @@
   import { fmtPts, fmtDate, STATUS_LABEL } from "../lib/format.js";
   import { seasonsChart, shareChart, compareChart, finishChart, started } from "../lib/driver.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
   import Picker from "../lib/Picker.svelte";
   import Flow from "../lib/Flow.svelte";
 
@@ -183,8 +184,7 @@
     {#if seasons.length > 1}
       <section class="section card">
         <div class="section-head">
-          <h2>Points by Season</h2>
-          <span class="note">Bar colour is the team driven for most that year. Label is the championship position. Points aren't comparable across eras: scoring changed many times.</span>
+          <h2>Points by Season<Info><p>Each bar is in the colour of the team driven for most that year. The label above it is the championship position.</p><p>Points aren't comparable across eras: scoring changed many times. Click a bar to narrow the page to that season.</p></Info></h2>
         </div>
         <Chart label="Points per season" make={(w) => seasonsChart({ rows: seasons, selected: sel, width: w, onpick: pickSeason })} />
       </section>
@@ -192,8 +192,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Share of Team Points</h2>
-        <span class="note">Points scored as a share of all points the team's drivers scored. The dashed line is an even split with one teammate.</span>
+        <h2>Share of Team Points<Info>Points scored as a share of all points the team's drivers scored that season.</Info></h2>
       </div>
       {#if seasons.some((s) => s.share != null)}
         <Chart label="Share of team points per season" make={(w) => shareChart({ rows: seasons, selected: sel, width: w })} />
@@ -205,7 +204,7 @@
     {#if compA}
       <section class="section card">
         <div class="section-head">
-          <h2>{compA.season} Points by Round</h2>
+          <h2>{compA.season} Points by Round<Info>Points that count toward the championship, after each round.{#if systemsDiffer} {compA.season} scored {compA.system}; {compB.season} scored {compB.system}.{/if}</Info></h2>
           <div class="inline">
             {#if systemsDiffer}<span class="tag" title={`${compA.season}: ${compA.system}\n${compB.season}: ${compB.system}`}>Different points systems</span>{/if}
             {#if compOptions.length}
@@ -219,26 +218,20 @@
           </div>
         </div>
         <Chart label="Cumulative points by round, two seasons" make={(w) => compareChart({ a: compA, b: compB, width: w })} />
-        <p class="note foot">
-          Points that count toward the championship, after each round.
-          {#if systemsDiffer}{compA.season} scored {compA.system}; {compB.season} scored {compB.system}.{/if}
-        </p>
       </section>
     {/if}
 
     <div class="two">
       <section class="section card">
         <div class="section-head">
-          <h2>Start to Finish</h2>
-          <span class="note">Starting position against result{sel ? ` in ${sel}` : ""}.</span>
+          <h2>Start to Finish<Info>Starting position against result, for every Grand Prix started{sel ? ` in ${sel}` : ""}. Band height is the number of races.</Info></h2>
         </div>
         <Flow races={scope} color={selRow ? selRow.team.color : "var(--text)"} />
       </section>
 
       <section class="section card">
         <div class="section-head">
-          <h2>Finishing Positions</h2>
-          <span class="note">Every Grand Prix started{sel ? ` in ${sel}` : ""}.</span>
+          <h2>Finishing Positions<Info>Every Grand Prix started{sel ? ` in ${sel}` : ""}. Ret, NC and DSQ are retirements, unclassified finishes and disqualifications.</Info></h2>
         </div>
         <Chart label="Finishing position counts" make={(w) => finishChart({ races: scope, width: w })} />
         {#if scope.some((r) => r.s === "DNQ" || r.s === "DNP")}
@@ -249,8 +242,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Against Teammates</h2>
-        <span class="note">Qualifying: who qualified ahead. Race: who finished ahead, when both were classified. Points include sprints.</span>
+        <h2>Against Teammates<Info label="About this table">Qualifying: who qualified ahead. Race: who finished ahead, when both were classified. Points include sprints.</Info></h2>
       </div>
       {#if mates.length}
         <div class="table-wrap">
@@ -294,8 +286,7 @@
     {#if sel}
       <section class="section card">
         <div class="section-head">
-          <h2>{sel} Race by Race</h2>
-          <span class="note">Click a race for the full result.</span>
+          <h2>{sel} Race by Race<Info label="About this table">Click a race for the full result.</Info></h2>
         </div>
         <div class="table-wrap">
           <table class="races">
@@ -325,8 +316,7 @@
     {:else}
       <section class="section card">
         <div class="section-head">
-          <h2>Season by Season</h2>
-          <span class="note">Click a season to narrow the page to it.</span>
+          <h2>Season by Season<Info label="About this table">Click a season to narrow the page to it.</Info></h2>
         </div>
         <div class="table-wrap">
           <table class="seasons">

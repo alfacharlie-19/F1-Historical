@@ -4,6 +4,7 @@
   import { fmtPts, STATUS_LABEL } from "../lib/format.js";
   import { lineupChart, winsChart } from "../lib/constructor.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
   import Picker from "../lib/Picker.svelte";
 
   let { index } = $props();
@@ -185,8 +186,7 @@
     {#if lineage}
       <section class="section card">
         <div class="section-head">
-          <h2>Names Over Time</h2>
-          <span class="note">The same team under each name it raced as. Click a name to open it.</span>
+          <h2>Names Over Time<Info>The same team under each name it raced as. Click a name to open it.</Info></h2>
         </div>
         <div class="lineage">
           {#each lineage.spans as x, i (i)}
@@ -208,7 +208,7 @@
     {#if inRange.length > 1}
       <section class="section card">
         <div class="section-head">
-          <h2>{mode === "share" ? "Share of Points by Driver" : "Points by Season"}</h2>
+          <h2>{mode === "share" ? "Share of Points by Driver" : "Points by Season"}<Info><p>Each block is one driver: the top scorer is darkest and at the bottom. Hover a block for the driver. Drivers' championship points scored in this team's cars, sprints included{mode === "points" ? "; the label is the constructors' championship position (from 1958)" : ""}.</p><p>Scoring changed many times, so points aren't comparable across eras. Click a bar to narrow the page to that season.</p></Info></h2>
           <div class="inline">
             <div class="seg" role="group" aria-label="Show">
               <button aria-pressed={mode === "points"} onclick={() => setQuery({ m: undefined })}>Points</button>
@@ -218,17 +218,13 @@
         </div>
         <Chart label="Drivers' points per season, stacked by driver"
           make={(w) => lineupChart({ rows: inRange, names: d.drivers, mode, selected: sel, width: w, onpick: pickSeason })} />
-        <p class="note foot">
-          Each block is one driver, the top scorer darkest. Drivers' championship points scored in this team's cars, sprints included{mode === "points" ? "; the label is the constructors' championship position (from 1958)" : ""}.
-          Scoring changed many times, so points aren't comparable across eras.
-        </p>
       </section>
 
       {#if inRange.some((s) => s.wins)}
         <section class="section card">
           <div class="section-head">
-            <h2>Wins by Season</h2>
-            <span class="note">The darker part of each bar is one-two finishes.</span>
+            <h2>Wins by Season<Info>Grand Prix wins each season. Click a bar to narrow the page to that season.</Info></h2>
+            <span class="note legend-key"><span class="sw" style:background="var(--text-2)"></span>One-two finishes <span class="sw" style:background="color-mix(in srgb, var(--text-2) 55%, var(--surface))"></span>Other wins</span>
           </div>
           <Chart label="Wins per season" make={(w) => winsChart({ rows: inRange, selected: sel, width: w, onpick: pickSeason })} />
         </section>
@@ -237,8 +233,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Drivers</h2>
-        <span class="note">Everyone who raced for {d.name}{whole ? "" : ` in ${rangeText}`}. Titles are drivers' championships won mainly in this team's cars.</span>
+        <h2>Drivers<Info label="About this table">Everyone who raced for {d.name}{whole ? "" : ` in ${rangeText}`}. Titles are drivers' championships won mainly in this team's cars.</Info></h2>
       </div>
       <div class="table-wrap">
         <table class="drivers">
@@ -269,8 +264,7 @@
     {#if selRow}
       <section class="section card">
         <div class="section-head">
-          <h2>{selRow.season} Race by Race</h2>
-          <span class="note">Every car the team entered. Click a race for the full result.</span>
+          <h2>{selRow.season} Race by Race<Info label="About this table">Every car the team entered. Click a race for the full result.</Info></h2>
         </div>
         <div class="table-wrap">
           <table class="races">
@@ -301,8 +295,7 @@
     {:else}
       <section class="section card">
         <div class="section-head">
-          <h2>Season by Season</h2>
-          <span class="note">Click a season to narrow the page to it. Position and points are the constructors' championship, from 1958. The drivers' champion's name is in bold.</span>
+          <h2>Season by Season<Info label="About this table">Click a season to narrow the page to it. Position and points are the constructors' championship, from 1958. The drivers' champion's name is in bold.</Info></h2>
         </div>
         <div class="table-wrap">
           <table class="seasons">

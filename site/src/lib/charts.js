@@ -52,6 +52,48 @@ export function spreadLabels(ends, yMax, plotH, gap) {
   return sorted;
 }
 
+/**
+ * Y-axis rule for every chart: no axis title. The unit rides on the top tick instead
+ * ("450 pts"), so the axis is labelled without text floating above the plot.
+ * Returns the y scale options plus the left margin the widest tick needs.
+ */
+export function yAxis(max, unit, { height = 300, integer = true, format = fmtPts } = {}) {
+  const count = Math.max(2, Math.round(height / 50));
+  const raw = Math.max(max, integer ? 1 : 1e-9) / count;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const steps = [1, 2, 2.5, 5, 10].map((m) => m * mag).filter((s) => !integer || Number.isInteger(s));
+  const step = Math.max(integer ? 1 : 0, steps.find((s) => s >= raw));
+  const top = Math.max(step, Math.ceil(max / step - 1e-9) * step);
+  const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => +(i * step).toFixed(6));
+  const fmt = (d) => (d === top && unit ? `${format(d)} ${unit}` : format(d));
+  const widest = Math.max(...ticks.map((d) => fmt(d).length));
+  return {
+    y: { domain: [0, top], ticks, tickFormat: fmt, label: null, tickSize: 0 },
+    marginLeft: Math.max(36, Math.ceil(widest * 7 + 12)),
+    top,
+  };
+}
+
+/**
+ * Attach the numbers behind a chart. Chart.svelte shows them as a table behind a
+ * "Show data" toggle, so values that otherwise only appear on hover are reachable by
+ * keyboard and screen reader. columns: header strings; rows: arrays of cell strings.
+ */
+export function withTable(el, columns, rows) {
+  el.dataTable = { columns, rows };
+  return el;
+}
+
+/** One row per competitor, one column per round, for the points and position charts. */
+function roundTable(el, rows, rounds, asOf, cell) {
+  const shown = rounds.filter((r) => r <= asOf && r > 0);
+  return withTable(el, ["", ...shown.map((r) => `R${r}`)],
+    rows.map((r) => [r.name, ...shown.map((rd) => {
+      const s = r.series.find((x) => x.round === rd);
+      return s ? cell(s) : "–";
+    })]));
+}
+
 /** Round ticks, thinned so labels don't collide on narrow charts. */
 function roundTicks(rounds, plotWidth) {
   const step = Math.max(1, Math.ceil((rounds.length * 22) / Math.max(plotWidth, 1)));
@@ -83,7 +125,8 @@ export function pointsChart({ rows, races, rounds, asOf, highlight, showGross, w
 
   const height = Math.max(280, Math.min(420, width * 0.5));
   const plotH = height - 50;
-  const yMax = Math.max(1, ...all.map((d) => d.value), ...gross.map((d) => d.value));
+  const ya = yAxis(Math.max(1, ...all.map((d) => d.value), ...gross.map((d) => d.value)), "pts", { height: plotH });
+  const yMax = ya.top;
 
   const marks = [
     Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
@@ -108,14 +151,15 @@ export function pointsChart({ rows, races, rounds, asOf, highlight, showGross, w
     })),
   );
 
-  return Plot.plot({
+  const svg = Plot.plot({
     width, height,
-    marginLeft: 44, marginRight: 90, marginBottom: 30, marginTop: 20,
+    marginLeft: ya.marginLeft, marginRight: 90, marginBottom: 30, marginTop: 20,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 134), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
-    y: { label: "Points", domain: [0, yMax], tickSize: 0 },
+    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 90 - ya.marginLeft), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
+    y: ya.y,
     marks,
   });
+  return roundTable(svg, rows, rounds, asOf, (s) => fmtPts(s.points));
 }
 
 /**
@@ -151,7 +195,7 @@ export function bumpChart({ rows, races, rounds, asOf, highlight, width }) {
     const on = hi.has(d.id);
     marks.push(Plot.text([d], {
       x: "round", y: "value", text: "short", textAnchor: "start", dx: 8, className: `focusable ${cls.get(d.id)}`,
-      fill: on ? t.text : t.text3, fontSize: 11, fontWeight: on ? 600 : 400,
+      fill: on ? t.text : t.text3, fontSize: 12, fontWeight: on ? 600 : 400,
     }));
   }
   marks.push(Plot.tip(shown, Plot.pointer({
@@ -164,12 +208,12 @@ export function bumpChart({ rows, races, rounds, asOf, highlight, width }) {
     marginLeft: 36, marginRight: 60, marginBottom: 30,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
     x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 96), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
-    y: { domain: [1, maxPos], reverse: true, label: "Position", ticks: posTicks, tickFormat: (d) => `P${d}`, tickSize: 0 },
+    y: { domain: [1, maxPos], reverse: true, label: null, ticks: posTicks, tickFormat: (d) => `P${d}`, tickSize: 0 },
     marks,
   });
 
   hoverFocus(svg, cls, color);
-  return svg;
+  return roundTable(svg, rows, rounds, asOf, (s) => (s.pos ? `P${s.pos}` : "–"));
 }
 
 /**
@@ -215,7 +259,8 @@ export function scenarioChart({ lines, races, rounds, fromRound, width }) {
 
   const height = Math.max(260, Math.min(380, width * 0.45));
   const plotH = height - 50;
-  const yMax = Math.max(1, ...real.map((d) => d.points), ...plan.map((d) => d.points));
+  const ya = yAxis(Math.max(1, ...real.map((d) => d.points), ...plan.map((d) => d.points)), "pts", { height: plotH });
+  const yMax = ya.top;
   const color = new Map(lines.map((l) => [l.id, l.color]));
   const labels = spreadLabels(ends, yMax, plotH, 15);
 
@@ -223,7 +268,13 @@ export function scenarioChart({ lines, races, rounds, fromRound, width }) {
     Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
     Plot.ruleY([0], { stroke: t.text3 }),
   ];
-  if (fromRound > rounds[0]) marks.push(Plot.ruleX([fromRound], { stroke: t.text3, strokeDasharray: "2,3" }));
+  // Name the two halves directly, so solid vs dashed needs no key.
+  if (fromRound > rounds[0]) marks.push(
+    Plot.ruleX([fromRound], { stroke: t.text3, strokeDasharray: "2,3" }),
+    Plot.text([fromRound], { x: (d) => d, text: () => "Real", frameAnchor: "top", textAnchor: "end", dx: -6, dy: -10, fill: t.text2, fontSize: 12 }),
+    Plot.text([fromRound], { x: (d) => d, text: () => "Scenario", frameAnchor: "top", textAnchor: "start", dx: 6, dy: -10, fill: t.text2, fontSize: 12 }),
+  );
+  else marks.push(Plot.text(["Scenario"], { text: (d) => d, frameAnchor: "top-left", textAnchor: "start", dx: 4, dy: -10, fill: t.text2, fontSize: 12 }));
   for (const l of lines) {
     marks.push(
       Plot.lineY(real.filter((d) => d.id === l.id), { x: "round", y: "points", stroke: l.color, strokeWidth: 2, strokeLinejoin: "round" }),
@@ -241,10 +292,10 @@ export function scenarioChart({ lines, races, rounds, fromRound, width }) {
 
   return Plot.plot({
     width, height,
-    marginLeft: 44, marginRight: 90, marginBottom: 30, marginTop: 20,
+    marginLeft: ya.marginLeft, marginRight: 90, marginBottom: 30, marginTop: 20,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 134), tickFormat: (d) => (d === 0 ? "Start" : d), tickSize: 0, tickPadding: 8 },
-    y: { label: "Points", domain: [0, yMax], tickSize: 0 },
+    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 90 - ya.marginLeft), tickFormat: (d) => (d === 0 ? "Start" : d), tickSize: 0, tickPadding: 8 },
+    y: ya.y,
     marks,
   });
 }
