@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Opener Explorations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0f1ed;
+  --line: #e3e4e0; --line-strong: #c8cac4;
+  --text: #16171b; --text-2: #4b4e57; --text-3: #686c77;
+  --accent: #d20a1e; --radius: 4px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9eae6; color: var(--text); font-family: "Archivo", system-ui, sans-serif; font-size: 15px; line-height: 1.45; }
+a { color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+.page > h1 { font-size: 2rem; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; margin: 0; }
+.page > p { color: var(--text-2); max-width: 70ch; margin: 8px 0 0; }
+
+/* One option = label + a browser-sized frame of the real page */
+.opt { margin-top: 48px; }
+.opt-head { display: flex; gap: 12px; align-items: baseline; }
+.opt-head b { font-size: 1.15rem; font-weight: 700; font-stretch: 112%; }
+.opt-head span { color: var(--text-3); font-size: 0.9rem; }
+.opt-why { color: var(--text-2); margin: 6px 0 14px; max-width: 80ch; }
+.frame { background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.frame.phone { width: 390px; }
+.pair { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.pair .frame:not(.phone) { width: 100%; }
+.wrap { container-type: inline-size; }
+
+/* Shared site chrome */
+.bar { display: flex; align-items: center; gap: 22px; padding: 0 28px; height: 52px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.brand { font-weight: 800; font-stretch: 125%; font-size: 1.05rem; white-space: nowrap; }
+.brand i { color: var(--accent); font-style: normal; letter-spacing: -2px; margin-right: 6px; }
+.bar nav { display: flex; gap: 18px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.phone .bar nav { display: none; }
+.phone .bar .menu { margin-left: auto; border: 1px solid var(--line-strong); border-radius: 4px; padding: 4px 10px; font-weight: 600; }
+.bar .menu { display: none; }
+.phone .bar .menu { display: block; }
+.wrap { padding: 0 28px 36px; }
+.phone .wrap { padding: 0 16px 28px; }
+
+h1.disp { font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; margin: 0; line-height: 1.02; }
+
+/* Ruled Line actions (from the control system) */
+.acts { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.acts a { font-weight: 650; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.acts a.primary { text-decoration: none; background: var(--text); color: #fff; padding: 9px 16px; border-radius: 2px; }
+
+/* Shared cards below the hero */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px 18px; }
+.card h3 { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--text-2); }
+.card .big { color: var(--text); font-size: 1.6rem; font-weight: 800; font-stretch: 118%; letter-spacing: -0.015em; margin: 6px 0 0; }
+.card p { margin: 4px 0 0; color: var(--text-2); }
+.tag { display: inline-block; background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 600; padding: 1px 6px; border-radius: 3px; margin-left: 6px; }
+.sw { display: inline-block; width: 4px; height: 0.95em; vertical-align: -2px; margin-right: 8px; background: #FF8000; }
+
+/* A — Held on one line */
+.a .hero { padding: 56px 0 32px; }
+.a h1 { font-size: clamp(2rem, 6.5cqi, 5rem); white-space: nowrap; }
+.phone.a h1 { white-space: normal; font-size: 2.5rem; }
+.a .acts { margin-top: 22px; }
+
+/* B — Timing board header */
+.b .hero { padding: 48px 0 0; }
+.b .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 14px; border-bottom: 3px solid var(--text); }
+.b h1 { font-size: clamp(2rem, 5.4cqi, 3.8rem); white-space: nowrap; }
+.b .span { text-align: right; white-space: nowrap; }
+.b .span .yrs { font-size: 1.5rem; font-weight: 800; font-stretch: 118%; letter-spacing: -0.01em; }
+.b .span .lab { color: var(--text-3); font-size: 0.85rem; }
+.b .sub { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 0 30px; }
+.b .live { color: var(--text-2); }
+.b .live b { color: var(--text); }
+.phone.b .row { flex-direction: column; align-items: flex-start; }
+.phone.b h1 { white-space: normal; font-size: 2.4rem; }
+.phone.b .span { text-align: left; }
+@container (max-width: 760px) { .b .row { flex-direction: column; align-items: flex-start; } .b .span { text-align: left; } }
+
+/* C — The year index is the opener */
+.c .hero { padding: 44px 0 34px; }
+.c h1 { font-size: clamp(2rem, 4.6cqi, 3.4rem); white-space: nowrap; }
+.c .years { margin-top: 22px; border-top: 1.5px solid var(--text); }
+.c .dec { display: grid; grid-template-columns: 64px repeat(10, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.c .dec > span { color: var(--text-3); font-size: 0.8rem; padding: 9px 0; font-variant-numeric: tabular-nums; }
+.c .yr { display: block; text-decoration: none; padding: 7px 8px 8px; border-left: 1px solid var(--line); }
+.c .yr b { display: block; font-weight: 700; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.c .yr small { display: block; color: var(--text-3); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c .yr:hover { box-shadow: inset 0 -2px 0 var(--text); background: var(--surface); }
+.c .yr.now { box-shadow: inset 0 -3px 0 var(--accent); background: var(--surface); }
+.c .yr.now small { color: var(--accent); font-weight: 600; }
+.c .acts { margin-top: 18px; }
+.phone.c h1 { white-space: normal; font-size: 2.3rem; }
+@container (max-width: 900px) {
+  .c .dec { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .c .dec > span { grid-column: 1 / -1; padding: 10px 0 2px; }
+  .c .yr { border-left: 0; padding: 6px 4px; }
+}
+@container (max-width: 420px) { .c .yr small { display: none; } }
+
+/* D — Stacked, three deliberate lines beside live cards */
+.d .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: end; padding: 48px 0 40px; }
+.d h1 { font-size: clamp(3rem, 9cqi, 6.4rem); line-height: 0.92; }
+.d h1 span { display: block; white-space: nowrap; }
+.d .side { display: grid; gap: 14px; }
+.d .acts { margin-top: 26px; }
+.phone.d .hero { grid-template-columns: 1fr; gap: 24px; }
+.phone.d h1 { font-size: 3.4rem; }
+
+.pages { margin-top: 32px; }
+.pages h2 { font-size: 1.15rem; font-weight: 700; font-stretch: 112%; margin: 0; padding-bottom: 10px; border-bottom: 1.5px solid var(--text); }
+.pages p { color: var(--text-3); margin: 10px 0 0; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Home Opener</h1>
+  <p>Four ways to open the home page with "Every Formula 1 Season", all in the current system: Paper and Ink, Archivo wide, Ruled Line actions, Timing Red only for what's current. Each shows a laptop width and a phone.</p>
+
+  <!-- A -->
+  <section class="opt">
+    <div class="opt-head"><b>A. Held on One Line</b><span>smallest change</span></div>
+    <p class="opt-why">Fix the break and nothing else. The heading sizes to the width it has, so it never wraps on a laptop or desktop. Buttons move to the Ruled Line style the rest of the site already uses. On a phone it breaks once, after "Formula 1".</p>
+    <div class="pair" data-opt="a"></div>
+  </section>
+
+  <!-- B -->
+  <section class="opt">
+    <div class="opt-head"><b>B. Timing Board Header</b><span>adds the span</span></div>
+    <p class="opt-why">The heading sits on a heavy Ink rule, like the header row of a timing screen, with "1950–2026" set flush right as the readout. The next race moves up into one line under the rule, so the opener says what's on next without needing a card for it.</p>
+    <div class="pair" data-opt="b"></div>
+  </section>
+
+  <!-- C -->
+  <section class="opt">
+    <div class="opt-head"><b>C. The Year Index Is the Opener</b><span>boldest, most useful</span></div>
+    <p class="opt-why">"Every season" stops being a claim and becomes the way in. Under the heading, all 77 seasons as a decade-by-decade index, each year with its drivers' champion. 2026 is the one cell in Timing Red, because it's current. One click to any season from the first screen.</p>
+    <div class="pair" data-opt="c"></div>
+  </section>
+
+  <!-- D -->
+  <section class="opt">
+    <div class="opt-head"><b>D. Stacked on Purpose</b><span>poster-like</span></div>
+    <p class="opt-why">If the heading is going to break, break it on purpose: three short lines, set much larger, with the Next Race and Champions cards beside it. Reads like a poster, and the breaks land where they should at every width.</p>
+    <div class="pair" data-opt="d"></div>
+  </section>
+</div>
+
+<script>
+const champs = [[1950,"Farina"],[1951,"Fangio"],[1952,"Ascari"],[1953,"Ascari"],[1954,"Fangio"],[1955,"Fangio"],[1956,"Fangio"],[1957,"Fangio"],[1958,"Hawthorn"],[1959,"Brabham"],[1960,"Brabham"],[1961,"Hill"],[1962,"Hill"],[1963,"Clark"],[1964,"Surtees"],[1965,"Clark"],[1966,"Brabham"],[1967,"Hulme"],[1968,"Hill"],[1969,"Stewart"],[1970,"Rindt"],[1971,"Stewart"],[1972,"Fittipaldi"],[1973,"Stewart"],[1974,"Fittipaldi"],[1975,"Lauda"],[1976,"Hunt"],[1977,"Lauda"],[1978,"Andretti"],[1979,"Scheckter"],[1980,"Jones"],[1981,"Piquet"],[1982,"Rosberg"],[1983,"Piquet"],[1984,"Lauda"],[1985,"Prost"],[1986,"Prost"],[1987,"Piquet"],[1988,"Senna"],[1989,"Prost"],[1990,"Senna"],[1991,"Senna"],[1992,"Mansell"],[1993,"Prost"],[1994,"Schumacher"],[1995,"Schumacher"],[1996,"Hill"],[1997,"Villeneuve"],[1998,"Häkkinen"],[1999,"Häkkinen"],[2000,"Schumacher"],[2001,"Schumacher"],[2002,"Schumacher"],[2003,"Schumacher"],[2004,"Schumacher"],[2005,"Alonso"],[2006,"Alonso"],[2007,"Räikkönen"],[2008,"Hamilton"],[2009,"Button"],[2010,"Vettel"],[2011,"Vettel"],[2012,"Vettel"],[2013,"Vettel"],[2014,"Hamilton"],[2015,"Hamilton"],[2016,"Rosberg"],[2017,"Hamilton"],[2018,"Hamilton"],[2019,"Hamilton"],[2020,"Hamilton"],[2021,"Verstappen"],[2022,"Verstappen"],[2023,"Verstappen"],[2024,"Verstappen"],[2025,"Norris"],[2026,null]];
+
+const bar = `<div class="bar"><span class="brand"><i>///</i>F1 Historical</span><nav><span>Season</span><span>Races</span><span>Drivers</span><span>Constructors</span><span>Eras</span><span>All-time</span><span>Head-to-head</span><span>Scenarios</span></nav><span class="menu">Menu</span></div>`;
+const acts = `<div class="acts"><a class="primary" href="#">Open the 2026 season</a><a href="#">Latest race</a></div>`;
+const cards = `<div class="cards">
+  <div class="card"><h3>Next Race</h3><p class="big">Abu Dhabi</p><p>Yas Marina, round 23</p><p>Sun 6 December <span class="tag">In 2 days</span></p></div>
+  <div class="card"><h3>2025 Champions</h3><p class="big">Lando Norris</p><p><span class="sw"></span>McLaren-Mercedes</p></div>
+</div>`;
+const champCard = `<div class="cards"><div class="card"><h3>2025 Champions</h3><p class="big">Lando Norris</p><p><span class="sw"></span>McLaren-Mercedes</p></div></div>`;
+const pages = `<div class="pages"><h2>Pages</h2><p>Season · Races · Drivers · Constructors · Eras · All-time · Head-to-head · Scenarios</p></div>`;
+
+function years() {
+  let html = `<div class="years">`;
+  for (let d = 1950; d <= 2020; d += 10) {
+    html += `<div class="dec"><span>${d}s</span>`;
+    for (let y = d; y < d + 10 && y <= 2026; y++) {
+      const c = champs.find((r) => r[0] === y)[1];
+      html += `<a class="yr${y === 2026 ? " now" : ""}" href="#"><b>${y}</b><small>${c ?? "In progress"}</small></a>`;
+    }
+    html += `</div>`;
+  }
+  return html + `</div>`;
+}
+
+const build = {
+  a: () => `<section class="hero"><h1 class="disp">Every Formula 1 Season</h1>${acts}</section>${cards}${pages}`,
+  b: () => `<section class="hero"><div class="row"><h1 class="disp">Every Formula 1 Season</h1><div class="span"><div class="yrs num">1950–2026</div><div class="lab">77 seasons</div></div></div>
+    <div class="sub"><span class="live">Next: <b>Abu Dhabi</b>, Sun 6 December <span class="tag">In 2 days</span></span>${acts}</div></section>${champCard}${pages}`,
+  c: () => `<section class="hero"><h1 class="disp">Every Formula 1 Season</h1>${years()}</section>${cards}${pages}`,
+  d: () => `<section class="hero"><div><h1 class="disp"><span>Every</span><span>Formula 1</span><span>Season</span></h1>${acts}</div><div class="side">${cards}</div></section>${pages}`,
+};
+
+document.querySelectorAll(".pair").forEach((el) => {
+  const k = el.dataset.opt;
+  el.innerHTML = `<div class="frame ${k}">${bar}<div class="wrap">${build[k]()}</div></div>
+                  <div class="frame phone ${k}">${bar}<div class="wrap">${build[k]()}</div></div>`;
+});
+</script>
+</body>
+</html>

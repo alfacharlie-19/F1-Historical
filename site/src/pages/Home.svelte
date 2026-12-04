@@ -4,8 +4,6 @@
 
   let { index, pages } = $props();
 
-  const lastDone = $derived(index.seasons.findLast((s) => s.champion_driver));
-  const firstYear = $derived(index.seasons[0].season);
   const daysTo = $derived.by(() => {
     if (!index.next_race) return null;
     const d = Math.ceil((new Date(index.next_race.date + "T12:00:00Z") - Date.now()) / 86400000);
@@ -15,11 +13,7 @@
 
 <div class="wrap">
   <section class="hero">
-    <h1>Every Formula 1 championship, race by race.</h1>
-    <p class="lede">
-      All {index.seasons.length} seasons from {firstYear} to {index.current_season}. Each season's standings use
-      that season's scoring rules, including dropped scores, shared drives and half-points races.
-    </p>
+    <h1>Every Formula&nbsp;1 Season</h1>
     <div class="cta">
       <a class="primary" href={href(["season", index.current_season])}>Open the {index.current_season} season</a>
       <a href={href(["race", index.last_race.season, index.last_race.round])}>Latest race</a>
@@ -37,15 +31,6 @@
           {fmtDate(n.date, { weekday: "short", day: "numeric", month: "long" })}
           {#if daysTo != null && daysTo >= 0}<span class="tag accent">{daysTo === 0 ? "Today" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>{/if}
         </p>
-      </a>
-    {/if}
-    {#if lastDone}
-      <a class="card next" href={href(["season", lastDone.season])}>
-        <h3>{lastDone.season} Champions</h3>
-        <p class="big"><span class={`fi fi-${lastDone.champion_driver.nat}`}></span>{lastDone.champion_driver.name}</p>
-        {#if lastDone.champion_team}
-          <p><span class="swatch" style:background={lastDone.champion_team.color}></span>{lastDone.champion_team.label}</p>
-        {/if}
       </a>
     {/if}
   </div>
@@ -66,17 +51,21 @@
 </div>
 
 <style>
-  .hero { padding: 64px 0 36px; max-width: 820px; }
-  .hero h1 { font-size: clamp(2.3rem, 5.6vw, 4rem); line-height: 1.02; }
-  .lede { color: var(--text-2); font-size: 1.08rem; max-width: 62ch; margin: 18px 0 0; }
-  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  /* The heading scales with the hero's width so it stays on one line on a laptop or desktop. */
+  .hero { padding: 64px 0 36px; container-type: inline-size; }
+  .hero h1 { font-size: clamp(2.3rem, 6.4cqi, 5rem); line-height: 1.02; }
+  .cta { display: flex; gap: 10px 24px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
+  /* Ruled Line actions, matching button.btn in app.css. */
   .cta a {
-    text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: var(--radius);
-    border: 1px solid var(--line-strong); background: var(--surface);
+    font-weight: 650; height: 38px; display: inline-flex; align-items: center;
+    text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+    transition: text-underline-offset 160ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .cta a.primary { background: var(--text); color: var(--surface); border-color: var(--text); }
-  .cta a:hover { border-color: var(--text); }
-  .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .cta a:hover { text-underline-offset: 7px; }
+  .cta a.primary { text-decoration: none; background: var(--text); color: var(--surface); padding: 0 16px; border-radius: 2px; }
+  .cta a.primary:hover { background: #2c2e35; }
+  /* Same tracks as the page list below, so the card lines up with its first column. */
+  .grid-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 32px; }
   .next { text-decoration: none; display: block; }
   .next:hover { border-color: var(--line-strong); }
   .next p { margin: 4px 0 0; color: var(--text-2); }
