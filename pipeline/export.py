@@ -114,7 +114,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
     engines = {e["engine_manufacturer_id"]: e["name"]
                for e in _rows(con, "SELECT * FROM core.engine_manufacturer")}
 
-    results = _rows(con, "SELECT * FROM mart.race_results")
+    results = _rows(con, "SELECT * FROM mart.race_results ORDER BY season, round, session, display_order, driver_id")
     results_by_race: dict[int, list[dict]] = defaultdict(list)
     for r in results:
         results_by_race[r["race_id"]].append(r)
@@ -601,7 +601,8 @@ def export_constructors(con, site: Path, races, results, st_by_season, stats_by,
             started_races = {x["race_id"] for x in srows if x["status_class"] not in ("DNQ", "DNP", "DNS")}
             wins = {x["race_id"] for x in srows if x["finish"] == 1}
             ents = sorted(entries.get((season, cid), []),
-                          key=lambda e: (e.get("position") is None, e.get("position") or 0))
+                          key=lambda e: (e.get("position") is None, e.get("position") or 0,
+                                         e["team_id"]))
             best = ents[0] if ents else None
             ct = champ_team.get(season)
             dchamp = ct[0] if ct and ct[1] == cid and season in complete else None
