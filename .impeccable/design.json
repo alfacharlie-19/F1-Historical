@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T02:52:53.706Z",
+  "title": "Design System: F1 Historical",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f7f7f5",
+        "tonalRamp": [
+          "oklch(15% 0.001 106.4)",
+          "oklch(25% 0.002 106.4)",
+          "oklch(35% 0.002 106.4)",
+          "oklch(48% 0.003 106.4)",
+          "oklch(60% 0.003 106.4)",
+          "oklch(72% 0.003 106.4)",
+          "oklch(84% 0.002 106.4)",
+          "oklch(95% 0.001 106.4)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(25% 0.000 89.9)",
+          "oklch(35% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(60% 0.000 89.9)",
+          "oklch(72% 0.000 89.9)",
+          "oklch(84% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "quiet-fill": {
+        "role": "neutral",
+        "displayName": "Quiet Fill",
+        "canonical": "#f0f1ed",
+        "tonalRamp": [
+          "oklch(15% 0.002 117.9)",
+          "oklch(25% 0.003 117.9)",
+          "oklch(35% 0.005 117.9)",
+          "oklch(48% 0.005 117.9)",
+          "oklch(60% 0.005 117.9)",
+          "oklch(72% 0.005 117.9)",
+          "oklch(84% 0.004 117.9)",
+          "oklch(95% 0.002 117.9)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e3e4e0",
+        "tonalRamp": [
+          "oklch(15% 0.002 117.9)",
+          "oklch(25% 0.003 117.9)",
+          "oklch(35% 0.005 117.9)",
+          "oklch(48% 0.005 117.9)",
+          "oklch(60% 0.005 117.9)",
+          "oklch(72% 0.005 117.9)",
+          "oklch(84% 0.004 117.9)",
+          "oklch(95% 0.002 117.9)"
+        ]
+      },
+      "control-rule": {
+        "role": "neutral",
+        "displayName": "Control Rule",
+        "canonical": "#c8cac4",
+        "tonalRamp": [
+          "oklch(15% 0.003 121.7)",
+          "oklch(25% 0.005 121.7)",
+          "oklch(35% 0.008 121.7)",
+          "oklch(48% 0.009 121.7)",
+          "oklch(60% 0.009 121.7)",
+          "oklch(72% 0.008 121.7)",
+          "oklch(84% 0.006 121.7)",
+          "oklch(95% 0.003 121.7)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#16171b",
+        "tonalRamp": [
+          "oklch(15% 0.003 274.5)",
+          "oklch(25% 0.005 274.5)",
+          "oklch(35% 0.007 274.5)",
+          "oklch(48% 0.008 274.5)",
+          "oklch(60% 0.008 274.5)",
+          "oklch(72% 0.008 274.5)",
+          "oklch(84% 0.005 274.5)",
+          "oklch(95% 0.003 274.5)"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#4b4e57",
+        "tonalRamp": [
+          "oklch(15% 0.006 271.0)",
+          "oklch(25% 0.010 271.0)",
+          "oklch(35% 0.014 271.0)",
+          "oklch(48% 0.015 271.0)",
+          "oklch(60% 0.015 271.0)",
+          "oklch(72% 0.015 271.0)",
+          "oklch(84% 0.010 271.0)",
+          "oklch(95% 0.006 271.0)"
+        ]
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Ink Tertiary",
+        "canonical": "#686c77",
+        "tonalRamp": [
+          "oklch(15% 0.007 269.8)",
+          "oklch(25% 0.011 269.8)",
+          "oklch(35% 0.016 269.8)",
+          "oklch(48% 0.018 269.8)",
+          "oklch(60% 0.018 269.8)",
+          "oklch(72% 0.017 269.8)",
+          "oklch(84% 0.012 269.8)",
+          "oklch(95% 0.007 269.8)"
+        ]
+      },
+      "timing-red": {
+        "role": "primary",
+        "displayName": "Timing Red",
+        "canonical": "#d20a1e",
+        "tonalRamp": [
+          "oklch(15% 0.083 26.2)",
+          "oklch(25% 0.139 26.2)",
+          "oklch(35% 0.195 26.2)",
+          "oklch(48% 0.219 26.2)",
+          "oklch(60% 0.219 26.2)",
+          "oklch(72% 0.211 26.2)",
+          "oklch(84% 0.145 26.2)",
+          "oklch(95% 0.083 26.2)"
+        ]
+      },
+      "timing-red-ink": {
+        "role": "primary",
+        "displayName": "Timing Red Ink",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(25% 0.000 89.9)",
+          "oklch(35% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(60% 0.000 89.9)",
+          "oklch(72% 0.000 89.9)",
+          "oklch(84% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "muted-series": {
+        "role": "neutral",
+        "displayName": "Muted Series",
+        "canonical": "#d3d5cf",
+        "tonalRamp": [
+          "oklch(15% 0.003 121.6)",
+          "oklch(25% 0.005 121.6)",
+          "oklch(35% 0.007 121.6)",
+          "oklch(48% 0.008 121.6)",
+          "oklch(60% 0.008 121.6)",
+          "oklch(72% 0.008 121.6)",
+          "oklch(84% 0.006 121.6)",
+          "oklch(95% 0.003 121.6)"
+        ]
+      },
+      "gain-green": {
+        "role": "semantic",
+        "displayName": "Gain Green",
+        "canonical": "#1b7a44",
+        "tonalRamp": [
+          "oklch(15% 0.046 153.1)",
+          "oklch(25% 0.077 153.1)",
+          "oklch(35% 0.107 153.1)",
+          "oklch(48% 0.120 153.1)",
+          "oklch(60% 0.120 153.1)",
+          "oklch(72% 0.117 153.1)",
+          "oklch(84% 0.080 153.1)",
+          "oklch(95% 0.046 153.1)"
+        ]
+      },
+      "loss-red": {
+        "role": "semantic",
+        "displayName": "Loss Red",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "oklch(15% 0.068 28.7)",
+          "oklch(25% 0.113 28.7)",
+          "oklch(35% 0.159 28.7)",
+          "oklch(48% 0.178 28.7)",
+          "oklch(60% 0.178 28.7)",
+          "oklch(72% 0.172 28.7)",
+          "oklch(84% 0.118 28.7)",
+          "oklch(95% 0.068 28.7)"
+        ]
+      },
+      "pair-a": {
+        "role": "semantic",
+        "displayName": "Pair A",
+        "canonical": "#16171b",
+        "tonalRamp": [
+          "oklch(15% 0.003 274.5)",
+          "oklch(25% 0.005 274.5)",
+          "oklch(35% 0.007 274.5)",
+          "oklch(48% 0.008 274.5)",
+          "oklch(60% 0.008 274.5)",
+          "oklch(72% 0.008 274.5)",
+          "oklch(84% 0.005 274.5)",
+          "oklch(95% 0.003 274.5)"
+        ]
+      },
+      "pair-b": {
+        "role": "semantic",
+        "displayName": "Pair B",
+        "canonical": "#2b6cb0",
+        "tonalRamp": [
+          "oklch(15% 0.048 252.3)",
+          "oklch(25% 0.080 252.3)",
+          "oklch(35% 0.112 252.3)",
+          "oklch(48% 0.126 252.3)",
+          "oklch(60% 0.126 252.3)",
+          "oklch(72% 0.122 252.3)",
+          "oklch(84% 0.083 252.3)",
+          "oklch(95% 0.048 252.3)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles; wide 125% Archivo."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Card, chart and table titles, Title Case."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card kicker titles and sidebar section titles."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Big tabular numbers in stat tiles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and lede copy."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Table cells; tabular figures for numbers."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, table headers, tile sublabels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pop-over",
+        "value": "0 8px 24px rgb(0 0 0 / 0.12)",
+        "purpose": "Floating dropdown lists only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "focus-fade",
+        "value": "opacity 120ms",
+        "purpose": "Chart hover focus: non-hovered series fade to 15%."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "480px"
+      },
+      {
+        "name": "narrow",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "760px"
+      },
+      {
+        "name": "nav-collapse",
+        "value": "820px"
+      },
+      {
+        "name": "split-collapse",
+        "value": "900px"
+      },
+      {
+        "name": "race-sidebar",
+        "value": "1180px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action button: squared-off, bordered, 36px.",
+      "html": "<button class=\"ds ds-btn\">Fill with what happened</button>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-btn{font:inherit;font-size:.92rem;background:var(--surface,#fff);color:var(--text,#16171b);border:1px solid var(--line-strong,#c8cac4);border-radius:4px;height:36px;padding:0 10px;cursor:pointer}.ds-btn:hover{border-color:var(--text,#16171b)}.ds-btn:focus-visible{outline:2px solid var(--accent,#d20a1e);outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main call to action: ink fill.",
+      "html": "<a class=\"ds ds-btn-primary\" href=\"#\">Open the 2026 season</a>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-btn-primary{display:inline-block;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:4px;background:var(--text,#16171b);color:var(--surface,#fff);border:1px solid var(--text,#16171b)}.ds-btn-primary:focus-visible{outline:2px solid var(--accent,#d20a1e);outline-offset:2px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-option",
+      "description": "The main view toggle; pressed option fills with ink.",
+      "html": "<div class=\"ds ds-seg\"><button aria-pressed=\"true\">Drivers</button><button aria-pressed=\"false\">Constructors</button></div>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-seg{display:inline-flex;height:36px;border:1px solid var(--line-strong,#c8cac4);border-radius:4px;overflow:hidden}.ds-seg button{font:inherit;font-size:.9rem;border:0;background:var(--surface,#fff);color:var(--text-2,#4b4e57);padding:0 14px;cursor:pointer}.ds-seg button+button{border-left:1px solid var(--line-strong,#c8cac4)}.ds-seg button[aria-pressed=true]{background:var(--text,#16171b);color:var(--surface,#fff)}.ds-seg button:focus-visible{outline:2px solid var(--accent,#d20a1e);outline-offset:-2px}"
+    },
+    {
+      "name": "Labelled Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Filter field: small grey label over a 36px select.",
+      "html": "<label class=\"ds ds-field\"><span>Season</span><select><option>2021</option><option>2020</option></select></label>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-field{display:inline-flex;flex-direction:column;gap:4px}.ds-field span{font-size:.8rem;color:var(--text-3,#686c77);font-weight:500}.ds-field select{font:inherit;font-size:.92rem;color:var(--text,#16171b);background:var(--surface,#fff);border:1px solid var(--line-strong,#c8cac4);border-radius:4px;height:36px;padding:0 30px 0 10px;-webkit-appearance:none;appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 11px center}.ds-field select:focus-visible{outline:2px solid var(--accent,#d20a1e);outline-offset:2px}"
+    },
+    {
+      "name": "Driver Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill naming a charted driver, with their line style and a remove ×.",
+      "html": "<span class=\"ds ds-chip\"><i style=\"border-top:2px solid #3b4fa8\"></i>Max Verstappen<button aria-label=\"Remove\">×</button></span><span class=\"ds ds-chip\"><i style=\"border-top:2px dashed #0e9c8f\"></i>Valtteri Bottas<button aria-label=\"Remove\">×</button></span>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-chip{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;background:var(--surface,#fff);border:1px solid var(--line-strong,#c8cac4);border-radius:999px;padding:3px 10px;margin-right:6px}.ds-chip i{display:inline-block;width:18px}.ds-chip button{all:unset;cursor:pointer;color:var(--text-3,#686c77)}.ds-chip button:hover{color:var(--text,#16171b)}.ds-chip button:focus-visible{outline:2px solid var(--accent,#d20a1e)}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky header with the brand mark; current page underlined in Timing Red.",
+      "html": "<header class=\"ds ds-nav\"><a class=\"b\" href=\"#\"><span class=\"m\"></span>F1 Historical</a><nav><a href=\"#\" aria-current=\"page\">Season</a><a href=\"#\">Races</a><a href=\"#\">Drivers</a></nav></header>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-nav{display:flex;align-items:center;gap:24px;height:56px;padding:0 24px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#e3e4e0)}.ds-nav .b{font-weight:800;font-stretch:125%;font-size:1.15rem;text-decoration:none;color:inherit;display:flex;align-items:center;gap:10px}.ds-nav .m{width:22px;height:14px;background:repeating-linear-gradient(90deg,var(--accent,#d20a1e) 0 4px,transparent 4px 7px);transform:skewX(-20deg)}.ds-nav nav{display:flex;gap:4px}.ds-nav nav a{text-decoration:none;color:var(--text-2,#4b4e57);font-weight:500;font-size:.92rem;padding:6px 10px;border-radius:4px}.ds-nav nav a:hover{color:var(--text,#16171b);background:var(--surface-2,#f0f1ed)}.ds-nav nav a[aria-current=page]{color:var(--text,#16171b);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent,#d20a1e);border-radius:0}.ds-nav a:focus-visible{outline:2px solid var(--accent,#d20a1e);outline-offset:2px}"
+    },
+    {
+      "name": "Stat Tiles",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat card of figures split by hairlines.",
+      "html": "<div class=\"ds ds-tiles\"><div><h3>Most Wins</h3><b>10</b><small>Max Verstappen</small></div><div><h3>Most Poles</h3><b>10</b><small>Max Verstappen</small></div><div><h3>Most Podiums</h3><b>18</b><small>Max Verstappen</small></div></div>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-tiles{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface,#fff);border:1px solid var(--line,#e3e4e0);border-radius:4px}.ds-tiles>div{padding:14px 18px 16px}.ds-tiles>div+div{border-left:1px solid var(--line,#e3e4e0)}.ds-tiles h3{margin:0;font-size:.95rem;font-weight:600;color:var(--text-2,#4b4e57)}.ds-tiles b{display:block;font-size:1.9rem;font-weight:700;line-height:1.1;margin-top:6px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.ds-tiles small{display:block;font-size:.8rem;color:var(--text-3,#686c77);margin-top:2px}"
+    },
+    {
+      "name": "Standings Table",
+      "kind": "custom",
+      "refersTo": "table-cell",
+      "description": "Ruled classification table: ink header rule, team bars, tabular figures, red edge on the selected row.",
+      "html": "<table class=\"ds ds-table\"><thead><tr><th>Pos</th><th>Driver</th><th class=\"n\">Points</th></tr></thead><tbody><tr class=\"sel\"><td>1</td><td><i style=\"background:#3b4fa8\"></i>Max Verstappen</td><td class=\"n\">395.5</td></tr><tr><td>2</td><td><i style=\"background:#0e9c8f\"></i>Lewis Hamilton</td><td class=\"n\">387.5</td></tr></tbody></table>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--surface,#fff)}.ds-table th{text-align:left;font-weight:600;font-size:.8rem;color:var(--text-3,#686c77);padding:8px 10px;border-bottom:1.5px solid var(--text,#16171b)}.ds-table td{padding:7px 10px;border-bottom:1px solid var(--line,#e3e4e0)}.ds-table .n{text-align:right;font-variant-numeric:tabular-nums}.ds-table i{display:inline-block;width:4px;height:1.1em;border-radius:2px;vertical-align:-.2em;margin-right:8px}.ds-table tbody tr:hover{background:var(--surface-2,#f0f1ed)}.ds-table tr.sel td{background:color-mix(in srgb,var(--accent,#d20a1e) 4%,transparent)}.ds-table tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent,#d20a1e)}"
+    },
+    {
+      "name": "Current Tag",
+      "kind": "chip",
+      "refersTo": "tag-current",
+      "description": "Small inline label; the red variant marks what is happening now.",
+      "html": "<span class=\"ds ds-tag\">Sprint</span> <span class=\"ds ds-tag cur\">In 3 days</span>",
+      "css": ":where(.ds){font-family:var(--font-body,Archivo,system-ui,sans-serif);color:var(--text,#16171b)}.ds-tag{display:inline-block;font-size:.75rem;font-weight:500;padding:0 6px;border-radius:3px;border:1px solid var(--line-strong,#c8cac4);color:var(--text-2,#4b4e57)}.ds-tag.cur{background:var(--accent,#d20a1e);border-color:var(--accent,#d20a1e);color:#fff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Timing Screen, on Paper",
+    "overview": "F1 Historical has race control's precision without the dark screen. Every page reads like a timing sheet printed on paper: black ink, ruled lines, columns of tabular figures, and one red that means \"this is the one that matters right now\". The data sets the pace. Team colours carry identity, and the interface stays black, white and grey so those colours can do their job in charts.\n\nDensity is high but orderly. Pages are stacks of flat white cards on a warm off-white page, each holding a table, a chart, or a row of stat tiles split by hairlines. Display type is Archivo stretched wide and set heavy, like a car number. Everything else is plain Archivo at normal width. Light only: there is no dark mode, by decision.",
+    "keyCharacteristics": [
+      "Light only: paper page, white cards, near-black ink.",
+      "One red, reserved for current or selected.",
+      "Archivo throughout; width and weight do the hierarchy work, not extra fonts.",
+      "Tabular figures wherever numbers line up.",
+      "Flat cards with hairline borders; no decorative shadows.",
+      "Team colour shows up as a thin bar or a chart line, never as a fill behind text."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Timing Red marks what is current or selected and nothing else. It never decorates, never fills a chart series, and never means \"bad\". Losses use Loss Red. The striped brand mark in the header is the one place it currently appears as decoration; treat that as the existing exception, not a precedent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Livery Rule",
+        "body": "Team colour lives in a 4px bar beside a name, a chart line, or a legend key. Never put text on a team-colour fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Hue Grid Rule",
+        "body": "The results matrix is ordinal in Ink only: win darkest (Ink), podium 62% Ink, points 28%, finished 9%. Retirements are text only. Don't add colours to it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Car Number Rule",
+        "body": "Only page titles, the brand, card headline names and stat-like display text get the wide stretch. Body, labels and tables stay at normal width.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Any number that sits in a column or a tile uses tabular figures, and number columns are right-aligned.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "Cards never get a shadow. Hover on a clickable card darkens its border to Control Rule; it doesn't lift.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every page light: Paper behind, Sheet cards, Ink text.",
+      "Do reserve Timing Red for current or selected state, focus rings included.",
+      "Do run every team colour through `readable()` before drawing it.",
+      "Do set every number column in tabular figures, right-aligned.",
+      "Do draw selection with inset edges (2–3px Timing Red) instead of new fills.",
+      "Do keep un-highlighted chart series in Muted Series so the chosen few stand out.",
+      "Do use Title Case for chart, table and card titles and sentence case for everything else.",
+      "Do let wide tables scroll sideways on phones rather than squeezing columns."
+    ],
+    "donts": [
+      "Don't add a dark mode or dark-themed sections. The site is light only.",
+      "Don't use Timing Red to decorate, to fill a chart series, or to mean \"bad\"; that's Loss Red.",
+      "Don't put text on a team-colour fill or use raw livery hex values.",
+      "Don't give cards a drop shadow; only floating pop-overs get one.",
+      "Don't add a second typeface; vary Archivo's width and weight instead.",
+      "Don't colour the results matrix beyond its Ink ramp."
+    ]
+  }
+}
