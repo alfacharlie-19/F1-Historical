@@ -427,11 +427,11 @@
   .matrix td { padding: 3px; }
   .matrix td.who { padding-right: 10px; font-weight: 500; position: sticky; left: 0; background: var(--surface); }
   .cell {
-    text-align: center; font-variant-numeric: tabular-nums; min-width: 30px; border-bottom: 2px solid var(--surface);
+    text-align: center; font-variant-numeric: tabular-nums; min-width: 30px; border-bottom: 2px solid var(--surface); color: var(--text);
     border-right: 2px solid var(--surface); border-radius: 3px;
   }
   td.cell.after { opacity: 0.35; }
-  .cell sup { font-size: 0.62rem; margin-left: 1px; opacity: 0.8; }
+  .cell sup { font-size: 0.62rem; margin-left: 1px; }
   /* One hue, ordinal: win darkest to finished lightest. Retirements are text-only. */
   .cell.win { background: var(--text); color: var(--surface); font-weight: 600; }
   .cell.podium { background: color-mix(in srgb, var(--text) 62%, var(--surface)); color: var(--surface); }

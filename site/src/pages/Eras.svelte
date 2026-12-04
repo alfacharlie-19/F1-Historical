@@ -79,15 +79,15 @@
     }
     return [
       { label: "Seasons", value: seasons.length, sub: `${races} Grands Prix${inProgress ? `, ${inProgress.season} in progress` : ""}` },
-      { label: "Race winners", value: winners, sub: `${con.filter((c) => c.w > 0).length} winning teams` },
+      { label: "Race Winners", value: winners, sub: `${con.filter((c) => c.w > 0).length} winning teams` },
       titleD?.ch
-        ? { label: "Most titles", value: titleD.ch, sub: dName(titleD.id), href: href(["driver", titleD.id]) }
-        : { label: "Most titles", value: "–", sub: "No finished season yet" },
-      { label: "Most wins", value: winD?.w ?? 0, sub: winD ? `${dName(winD.id)}, ${pct(winD.w / races)} of races` : "", href: winD && href(["driver", winD.id]) },
-      { label: "Top team", value: winC?.w ?? 0, sub: winC ? `wins for ${cName(winC.id)}` : "", href: winC && href(["constructor", winC.id]) },
+        ? { label: "Most Titles", value: titleD.ch, sub: dName(titleD.id), href: href(["driver", titleD.id]) }
+        : { label: "Most Titles", value: "–", sub: "No finished season yet" },
+      { label: "Most Wins", value: winD?.w ?? 0, sub: winD ? `${dName(winD.id)}, ${pct(winD.w / races)} of races` : "", href: winD && href(["driver", winD.id]) },
+      { label: "Top Team", value: winC?.w ?? 0, sub: winC ? `wins for ${cName(winC.id)}` : "", href: winC && href(["constructor", winC.id]) },
       best
-        ? { label: "Best season", value: pct(best.share), sub: `${dLast(best.id)} ${best.y}, ${best.w} of ${best.n} won`, href: href(["season", best.y]) }
-        : { label: "Best season", value: "–", sub: "" },
+        ? { label: "Best Season", value: pct(best.share), sub: `${dLast(best.id)} ${best.y}, ${best.w} of ${best.n} won`, href: href(["season", best.y]) }
+        : { label: "Best Season", value: "–", sub: "" },
     ];
   });
 

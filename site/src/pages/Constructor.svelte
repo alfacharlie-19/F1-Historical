@@ -76,8 +76,8 @@
             sub: selRow.cpoints != null ? (selRow.cpoints !== selRow.points ? `Drivers scored ${fmtPts(selRow.points)}` : "") : "Drivers' points" },
         ]
       : [
-          { label: "Constructors' titles", value: sum("champion"), sub: `${inRange.length} season${inRange.length === 1 ? "" : "s"}` },
-          { label: "Drivers' titles", value: inRange.filter((s) => s.driver_champion).length, sub: "Won in this team's cars" },
+          { label: "Constructors' Titles", value: sum("champion"), sub: `${inRange.length} season${inRange.length === 1 ? "" : "s"}` },
+          { label: "Drivers' Titles", value: inRange.filter((s) => s.driver_champion).length, sub: "Won in this team's cars" },
         ];
     return [
       ...head,
@@ -249,7 +249,7 @@
             {#each driversLimit ? drivers.slice(0, 12) : drivers as h (h.id)}
               <tr>
                 <td>{#if d.drivers[h.id]?.nat}<span class={`fi fi-${d.drivers[h.id].nat}`}></span>{/if}<a href={href(["driver", h.id])}>{name(h.id)}</a>
-                  {#if h.titles}<span class="tag accent">{h.titles > 1 ? `${h.titles}× champion` : "Champion"}</span>{/if}</td>
+                  {#if h.titles}<span class="tag strong">{h.titles > 1 ? `${h.titles}× champion` : "Champion"}</span>{/if}</td>
                 <td class="dim">{h.span}</td>
                 <td class="num">{h.races}</td>
                 <td class="num">{h.wins || ""}</td>
@@ -313,7 +313,7 @@
               {#each [...inRange].reverse() as s (s.season)}
                 <tr onclick={() => pickSeason(s.season)}>
                   <td class="nowrap"><span class="swatch" style:background={s.team.color}></span><button class="link strong" onclick={(e) => { e.stopPropagation(); pickSeason(s.season); }}>{s.season}</button>
-                    {#if s.champion}<span class="tag accent">Constructors' title</span>{:else if anyTitle}<span class="tag accent slot" aria-hidden="true">Constructors' title</span>{/if}{#if s.driver_champion}<span class="tag" title={`${name(s.driver_champion)}`}>Drivers' title</span>{/if}{#if s.excluded}<span class="tag">Excluded</span>{/if}</td>
+                    {#if s.champion}<span class="tag strong">Constructors' title</span>{:else if anyTitle}<span class="tag strong slot" aria-hidden="true">Constructors' title</span>{/if}{#if s.driver_champion}<span class="tag" title={`${name(s.driver_champion)}`}>Drivers' title</span>{/if}{#if s.excluded}<span class="tag">Excluded</span>{/if}</td>
                   <td class="dim">{engines(s)}</td>
                   <td class="lineup">
                     {#each s.drivers.slice(0, 3) as x, i}{i ? ", " : ""}<a href={href(["driver", x.id])} onclick={(e) => e.stopPropagation()} class:champ={s.driver_champion === x.id} title={s.driver_champion === x.id ? "Drivers' champion" : ""}>{d.drivers[x.id]?.last ?? name(x.id)}</a>{/each}{#if s.drivers.length > 3}<span class="dim">{" "}+{s.drivers.length - 3}</span>{/if}

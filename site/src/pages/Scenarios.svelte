@@ -309,7 +309,7 @@
                 <th class="race">
                   <span class={`fi fi-${r.cc}`}></span>R{r.round} {r.name}
                   {#if r.sprint}<span class="tag">Sprint</span>{/if}
-                  {#if r.adjust?.multiplier > 1}<span class="tag accent">Double points</span>{/if}
+                  {#if r.adjust?.multiplier > 1}<span class="tag strong">Double points</span>{/if}
                 </th>
               {/each}
               <th><span class="sr">Remove</span></th>
@@ -460,7 +460,8 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   .two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 0 20px; }
-  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  .two > * { min-width: 0; }
+  @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
   .strong { font-weight: 600; }
   .dim { color: var(--text-3); }
   .chg { font-size: 0.78rem; width: 30px; padding-left: 0; }

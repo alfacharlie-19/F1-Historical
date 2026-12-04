@@ -337,7 +337,7 @@
               {#each [...seasons].reverse() as s (s.season)}
                 <tr onclick={() => pickSeason(s.season)}>
                   <td><button class="link strong" onclick={(e) => { e.stopPropagation(); pickSeason(s.season); }}>{s.season}</button>
-                    {#if s.champion}<span class="tag accent">Champion</span>{/if}{#if s.excluded}<span class="tag">Excluded</span>{/if}</td>
+                    {#if s.champion}<span class="tag strong">Champion</span>{/if}{#if s.excluded}<span class="tag">Excluded</span>{/if}</td>
                   <td>{#each s.teams as t, i}{i ? " / " : ""}<span class="swatch" style:background={t.color}></span>{t.label}{/each}</td>
                   <td class="num">{s.pos ?? "–"}</td>
                   <td class="num strong">{fmtPts(s.points)}</td>

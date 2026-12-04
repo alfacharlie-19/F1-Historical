@@ -268,6 +268,10 @@
 <style>
   .head-gap { margin-top: 32px; }
   .nav { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 24px; }
+  @media (max-width: 640px) {
+    .nav { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; }
+    .nav select { min-width: 0; width: 100%; }
+  }
   .head { display: flex; justify-content: space-between; align-items: stretch; gap: 16px; flex-wrap: wrap; padding: 20px 0 16px; }
   .title { min-width: 0; }
   .crumb { margin: 8px 0 0; color: var(--text-2); font-weight: 500; }
@@ -281,9 +285,9 @@
   .map .note { margin: 0; }
   @media (max-width: 720px) { .map { flex-basis: 100%; min-height: 0; padding: 12px; } }
   .tabs { margin-bottom: 14px; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
-  @media (max-width: 1180px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-  .side { display: flex; flex-direction: column; gap: 16px; }
+  /* The classification needs the full width; the side cards sit in a row beneath it. */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
   .side h3 { margin-bottom: 10px; }
   .strong { font-weight: 600; }
   .dim { color: var(--text-3); }

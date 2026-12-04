@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/src/pages/Eras.svelte"
+        ],
+        "createdAt": "2026-12-04T03:00:36.203Z",
+        "reason": "Claude triage: 3px inset red edge on a selected table row is the documented selection style in DESIGN.md (Shapes, Tables), not a bar on a rounded box"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/src/pages/Season.svelte"
+        ],
+        "createdAt": "2026-12-04T03:00:36.217Z",
+        "reason": "Claude triage: 3px inset red edge on a selected table row is the documented selection style in DESIGN.md (Shapes, Tables), not a bar on a rounded box"
+      }
+    ]
+  }
+}
