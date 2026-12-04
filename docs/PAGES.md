@@ -107,7 +107,6 @@ Global: shared top nav on every page. Points are always shown as scored in that 
 
 ### Next steps
 - Merge PR #4, then PR #5.
-- Add a CI workflow that runs `uv run pytest` and `npm test`. The only workflow today deploys to Pages.
 - Rebuild the data after Abu Dhabi (6 December 2026) from the next F1DB release.
 - Later ideas:
   - the season-average mode above
