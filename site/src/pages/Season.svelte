@@ -5,6 +5,7 @@
   import { competitorsAsOf, completedRounds, leaders } from "../lib/season.js";
   import { pointsChart, bumpChart, styleHighlights } from "../lib/charts.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
   import FlagAxis from "../lib/FlagAxis.svelte";
 
   let { index } = $props();
@@ -154,7 +155,7 @@
     <section class="card tiles" aria-label="Season leaders">
       {#each tiles as t}
         <div class="tile">
-          <h3>Most {t.key}</h3>
+          <h3>Most {t.key[0].toUpperCase() + t.key.slice(1)}</h3>
           {#each [["Driver", t.driver], ["Team", t.team]] as [label, l]}
             {#if l}
               <div class="leader">
@@ -242,7 +243,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Points by round</h2>
+        <h2>Points by Round<Info>Points that count toward the championship, after each round. Hover a line for the race; click a flag to see the standings after that round.</Info></h2>
         {#if showGross}<span class="note">Solid lines: points that count. Faint lines: all points scored, including dropped results.</span>{/if}
       </div>
       <Chart label="Cumulative points by round" make={(w) => pointsChart({ rows, races, rounds, asOf, highlight, showGross, width: w })}>
@@ -252,8 +253,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Championship position</h2>
-        <span class="note">Hover a line to follow one {champ === "driver" ? "driver" : "team"}.</span>
+        <h2>Championship Position<Info>Hover a line to follow one {champ === "driver" ? "driver" : "team"}. Click a flag to see the standings after that round.</Info></h2>
       </div>
       <Chart label="Championship position by round" make={(w) => bumpChart({ rows, races, rounds, asOf, highlight, width: w })}>
         {#snippet children(el)}<FlagAxis plotEl={el} {races} {rounds} onpick={(r) => setQuery({ r })} />{/snippet}
@@ -262,8 +262,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>{champ === "driver" ? "Drivers" : "Constructors"} after round {asOf}</h2>
-        <span class="note">Wins, poles and podiums are Grands Prix only. Sprints add points.</span>
+        <h2>{champ === "driver" ? "Drivers" : "Constructors"} After Round {asOf}<Info label="About this table">Wins, poles and podiums are Grands Prix only. Sprints add points.</Info></h2>
       </div>
       <div class="table-wrap">
         <table>
@@ -309,8 +308,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Calendar</h2>
-        <span class="note">Click a race for the full result.</span>
+        <h2>Calendar<Info label="About this table">Click a race for the full result.</Info></h2>
       </div>
       <div class="table-wrap">
         <table class="calendar">
@@ -347,7 +345,7 @@
 
     <section class="section card">
       <div class="section-head">
-        <h2>Driver results</h2>
+        <h2>Driver Results</h2>
         <span class="legend note">
           <span class="cell win">1</span> win <span class="cell podium">2</span> podium
           <span class="cell points">6</span> points <span class="cell finish">14</span> finished
@@ -406,12 +404,14 @@
   .who { font-weight: 500; min-width: 0; }
   .lab { display: block; font-size: 0.8rem; color: var(--text-3); }
   .val { font-size: 2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-  .chips .add { font-size: 0.85rem; border-radius: 999px; padding: 3px 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
+  .chips .add { field-sizing: content; font-size: 0.9rem; font-weight: 650; font-stretch: 100%; height: 30px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 20px; }
   .chip {
-    font: inherit; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;
-    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px; color: var(--text);
+    font: inherit; font-size: 0.9rem; font-weight: 600; display: inline-flex; align-items: center; gap: 7px;
+    background: none; border: 0; padding: 4px 0; color: var(--text);
   }
+  .chip > span { color: var(--text-3); }
+  .chip:hover > span { color: var(--accent); }
   .strong { font-weight: 600; }
   .dim { color: var(--text-3); }
   .teamname { color: var(--text-3); font-size: 0.82rem; margin-left: 6px; }
@@ -427,11 +427,11 @@
   .matrix td { padding: 3px; }
   .matrix td.who { padding-right: 10px; font-weight: 500; position: sticky; left: 0; background: var(--surface); }
   .cell {
-    text-align: center; font-variant-numeric: tabular-nums; min-width: 30px; border-bottom: 2px solid var(--surface);
+    text-align: center; font-variant-numeric: tabular-nums; min-width: 30px; border-bottom: 2px solid var(--surface); color: var(--text);
     border-right: 2px solid var(--surface); border-radius: 3px;
   }
   td.cell.after { opacity: 0.35; }
-  .cell sup { font-size: 0.62rem; margin-left: 1px; opacity: 0.8; }
+  .cell sup { font-size: 0.62rem; margin-left: 1px; }
   /* One hue, ordinal: win darkest to finished lightest. Retirements are text-only. */
   .cell.win { background: var(--text); color: var(--surface); font-weight: 600; }
   .cell.podium { background: color-mix(in srgb, var(--text) 62%, var(--surface)); color: var(--surface); }
@@ -439,7 +439,7 @@
   .cell.finish { background: color-mix(in srgb, var(--text) 9%, var(--surface)); }
   .cell.out { color: var(--text-3); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
-  .legend .cell { display: inline-block; min-width: 26px; padding: 0 3px; font-size: 0.72rem; }
+  .legend .cell { display: inline-block; min-width: 26px; padding: 0 3px; font-size: 0.75rem; }
   .more { margin-top: 10px; }
 
   .calendar tbody tr { cursor: pointer; }

@@ -5,6 +5,12 @@
   import Home from "./pages/Home.svelte";
   import Season from "./pages/Season.svelte";
   import Race from "./pages/Race.svelte";
+  import Driver from "./pages/Driver.svelte";
+  import Constructor from "./pages/Constructor.svelte";
+  import Eras from "./pages/Eras.svelte";
+  import AllTime from "./pages/AllTime.svelte";
+  import HeadToHead from "./pages/HeadToHead.svelte";
+  import Scenarios from "./pages/Scenarios.svelte";
   import Later from "./pages/Later.svelte";
   import { PAGES } from "./lib/pages.js";
 
@@ -44,6 +50,18 @@
     <Season {index} />
   {:else if page === "race"}
     <Race {index} />
+  {:else if page === "driver"}
+    <Driver {index} />
+  {:else if page === "constructor"}
+    <Constructor {index} />
+  {:else if page === "eras"}
+    <Eras {index} />
+  {:else if page === "all-time"}
+    <AllTime {index} />
+  {:else if page === "head-to-head"}
+    <HeadToHead {index} />
+  {:else if page === "scenarios"}
+    <Scenarios {index} />
   {:else}
     <Later page={PAGES.find((p) => p.id === page)} />
   {/if}
@@ -83,7 +101,7 @@
   nav a:hover { color: var(--text); background: var(--surface-2); }
   nav a[aria-current="page"] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
   nav a.later { color: var(--text-3); }
-  .menu { display: none; margin-left: auto; }
+  .menu { display: none; margin-left: auto; text-decoration: none; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0 12px; }
   @media (max-width: 820px) {
     .menu { display: block; }
     nav {

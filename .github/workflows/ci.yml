@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    name: Pipeline tests and data check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Read the F1DB version the committed data was built from
+        id: f1db
+        run: echo "tag=$(jq -r .f1db_version data/manifest.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: raw/${{ steps.f1db.outputs.tag }}
+          key: f1db-${{ steps.f1db.outputs.tag }}
+      # Builds from the same release as data/manifest.json. The build downloads it
+      # into raw/ (checksum verified), so the F1DB tests in pytest run too.
+      - name: Rebuild the data
+        run: uv run python -m pipeline.build --tag "${{ steps.f1db.outputs.tag }}" --out "$RUNNER_TEMP/build"
+      - name: Run pytest
+        run: uv run pytest
+      # built_at is the only field that changes from one build to the next.
+      - name: Check the committed site data matches the pipeline
+        run: |
+          strip() { jq 'del(.built_at)' "$1"; }
+          if diff -r --exclude=index.json data/site "$RUNNER_TEMP/build/site" \
+             && diff <(strip data/site/index.json) <(strip "$RUNNER_TEMP/build/site/index.json") \
+             && diff data/VALIDATION.md "$RUNNER_TEMP/build/VALIDATION.md"; then
+            echo "data/site is up to date with the pipeline and config."
+          else
+            echo "::error::data/site differs from a fresh build. Run 'uv run python -m pipeline.build --tag ${{ steps.f1db.outputs.tag }}' and commit data/."
+            exit 1
+          fi
+
+  site:
+    name: Site tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - run: npm test --if-present
+        working-directory: site
+      - run: npm run build
+        working-directory: site

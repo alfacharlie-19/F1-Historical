@@ -5,6 +5,7 @@
   import { fmtPts, fmtDate, fmtGap, STATUS_LABEL, ordinal } from "../lib/format.js";
   import { cssVar, hoverFocus } from "../lib/charts.js";
   import Chart from "../lib/Chart.svelte";
+  import Info from "../lib/Info.svelte";
 
   let { index } = $props();
 
@@ -121,6 +122,16 @@
   {:else if !race}
     <p class="note head-gap">Loading…</p>
   {:else}
+    <div class="nav">
+      <button class="btn" disabled={!race.prev} onclick={() => goto(year, race.prev)}>← R{race.prev ?? ""}</button>
+      <select aria-label="Season" value={year} onchange={(e) => goto(e.currentTarget.value, 1)}>
+        {#each [...index.seasons].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
+      </select>
+      <select aria-label="Race" value={round} onchange={(e) => goto(year, e.currentTarget.value)}>
+        {#each season?.races ?? [] as r}<option value={r.round}>R{r.round} {r.name}</option>{/each}
+      </select>
+      <button class="btn" disabled={!race.next} onclick={() => goto(year, race.next)}>R{race.next ?? ""} →</button>
+    </div>
     <div class="head">
       <div class="title">
         <h1><span class={`fi fi-${race.circuit.cc}`}></span>{race.name} Grand Prix</h1>
@@ -134,21 +145,14 @@
           {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
         </p>
       </div>
-      <div class="nav">
-        <button class="btn" disabled={!race.prev} onclick={() => goto(year, race.prev)}>← R{race.prev ?? ""}</button>
-        <select aria-label="Season" value={year} onchange={(e) => goto(e.currentTarget.value, 1)}>
-          {#each [...index.seasons].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
-        </select>
-        <select aria-label="Race" value={round} onchange={(e) => goto(year, e.currentTarget.value)}>
-          {#each season?.races ?? [] as r}<option value={r.round}>R{r.round} {r.name}</option>{/each}
-        </select>
-        <button class="btn" disabled={!race.next} onclick={() => goto(year, race.next)}>R{race.next ?? ""} →</button>
-      </div>
+      <aside class="map" aria-label="Track map">
+        <p class="note">{year >= 2018 ? "Track maps for 2018 onwards aren't added yet." : "Track maps start from 2018."}</p>
+      </aside>
     </div>
 
     {#if !race.completed}
       <div class="card">
-        <h2>Not run yet</h2>
+        <h2>Not Run Yet</h2>
         <p>This race is scheduled for {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}{race.time ? ` at ${race.time} UTC` : ""}.{race.sprint ? " It's a sprint weekend." : ""} Results appear after the next data update.</p>
       </div>
     {:else}
@@ -162,7 +166,7 @@
       <div class="layout">
         <section class="card results">
           <div class="section-head">
-            <h2>{session === "sprint" ? "Sprint" : "Race"} classification</h2>
+            <h2>{session === "sprint" ? "Sprint" : "Race"} Classification</h2>
             <span class="note">▲▼ places gained or lost</span>
           </div>
           <div class="table-wrap">
@@ -209,22 +213,9 @@
         </section>
 
         <aside class="side">
-          {#if retired.length}
-            <section class="card">
-              <h3>Retirements and other non-finishers</h3>
-              <ul class="ret">
-                {#each retired as x}
-                  <li>
-                    <span><span class="swatch" style:background={team(x.team_id).color}></span>{driver(x.driver_id).name}</span>
-                    <span class="why">{STATUS_LABEL[x.status_class]}{x.reason_retired ? `: ${x.reason_retired}` : ""}{x.laps != null && x.status_class !== "DNS" ? `, lap ${x.laps}` : ""}</span>
-                  </li>
-                {/each}
-              </ul>
-            </section>
-          {/if}
           {#if race.impact.length}
             <section class="card">
-              <h3>Drivers' championship after this round</h3>
+              <h3>Drivers' Championship After This Round</h3>
               <table class="impact">
                 <thead><tr><th class="num">Pos</th><th>Driver</th><th class="num">Pts</th><th class="num">+</th></tr></thead>
                 <tbody>
@@ -242,21 +233,29 @@
               <p class="note"><a href={href(["season", year], { r: race.round })}>Full standings after round {race.round}</a></p>
             </section>
           {/if}
-          <section class="card">
-            <h3>Track map</h3>
-            <p class="note">{year >= 2018 ? "Track maps for 2018 onwards aren't added yet." : "Track maps start from 2018."}</p>
-          </section>
+          {#if retired.length}
+            <section class="card">
+              <h3>Retirements and Other Non-Finishers</h3>
+              <ul class="ret">
+                {#each retired as x}
+                  <li>
+                    <span><span class="swatch" style:background={team(x.team_id).color}></span>{driver(x.driver_id).name}</span>
+                    <span class="why">{STATUS_LABEL[x.status_class]}{x.reason_retired ? `: ${x.reason_retired}` : ""}{x.laps != null && x.status_class !== "DNS" ? `, lap ${x.laps}` : ""}</span>
+                  </li>
+                {/each}
+              </ul>
+            </section>
+          {/if}
         </aside>
       </div>
 
       {#if started.length}
         <section class="section card">
           <div class="section-head">
-            <h2>Start to finish</h2>
+            <h2>Start to Finish<Info>Each row is one driver, ordered by result. The line runs from the grid slot to the finishing position, so a line pointing right means places gained. A square start is a pit-lane start. The column on the right is places gained, or why the car didn't finish.</Info></h2>
             <span class="note key">
               <span class="k start"></span> start <span class="k fin"></span> finish
               {#if hasQuali}<span class="k pen"></span> qualifying, where it differs from the grid{/if}
-              <span>Right moves up the order.</span>
             </span>
           </div>
           <Chart label="Qualifying, grid and finishing positions" make={positionsChart} />
@@ -268,17 +267,27 @@
 
 <style>
   .head-gap { margin-top: 32px; }
-  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding: 32px 0 16px; }
+  .nav { display: flex; gap: 8px 22px; flex-wrap: wrap; align-items: end; padding-top: 24px; }
+  @media (max-width: 640px) {
+    .nav { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; }
+    .nav select { min-width: 0; width: 100%; }
+  }
+  .head { display: flex; justify-content: space-between; align-items: stretch; gap: 16px; flex-wrap: wrap; padding: 20px 0 16px; }
   .title { min-width: 0; }
   .crumb { margin: 8px 0 0; color: var(--text-2); font-weight: 500; }
   h1 .fi { font-size: 0.8em; margin-right: 12px; }
   .sub { color: var(--text-2); margin: 6px 0 0; }
   .meta { color: var(--text-3); font-size: 0.88rem; margin: 4px 0 0; }
-  .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .map {
+    flex: 0 0 340px; min-height: 140px; display: flex; align-items: center; justify-content: center;
+    border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 16px; text-align: center;
+  }
+  .map .note { margin: 0; }
+  @media (max-width: 720px) { .map { flex-basis: 100%; min-height: 0; padding: 12px; } }
   .tabs { margin-bottom: 14px; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
-  @media (max-width: 1180px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-  .side { display: flex; flex-direction: column; gap: 16px; }
+  /* The classification needs the full width; the side cards sit in a row beneath it. */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
   .side h3 { margin-bottom: 10px; }
   .strong { font-weight: 600; }
   .dim { color: var(--text-3); }

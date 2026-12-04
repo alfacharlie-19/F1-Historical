@@ -59,3 +59,60 @@ Global: shared top nav on every page. Points are always shown as scored in that 
 - **Shows:** Side-by-side stats, shared races, career arcs
 - **Filters:** Driver A, Driver B
 - **Data:** results, standings, team history
+
+## Scenario planner
+- **Status:** v1 built 3 December 2026 at `#/scenarios`, on branch `scenario-planner` in PR #5. PR #5 is stacked on PR #4 (`light-redesign`), so merge #4 first.
+- **Purpose:** What if a driver wins, or finishes 2nd or 3rd, in the next race or two or three? Pick results for the races still to come and see how the championship could end.
+- **Why any season:** A planner limited to the current season has nothing to show once the title is decided. 2026 was decided before Abu Dhabi (427 vs 316 with 25 points left). Past title fights (e.g. 2021 before Abu Dhabi) are the interesting use most of the year.
+
+### How v1 behaves
+- **Seasons:** 1991 onward (36 seasons). Earlier seasons counted only each driver's best results, so they're left out. `index.json` flags supported seasons with `scenario`, and a pre-1991 URL shows a note.
+- **Start after:** "Start of season" or any completed round. Defaults to the latest completed round. For a finished season it defaults to three rounds from the end.
+- **Plan ahead:** next 1, 2 or 3 races, or all (when more than 3 remain). Standings run to the end of the plan. Planned races with no picks still count as run.
+- **Picks grid:** one row per driver, up to 8.
+  - The top 6 at the starting round are added by default. At the start of a season everyone is on 0, so it uses last season's final order instead.
+  - Sprint weekends add a sprint dropdown. 2019–2024 add a fastest-lap checkbox, which scores only with a top-ten finish.
+  - Dropdowns show who already holds a position ("P1 · NOR"). Choosing it moves it to the new driver.
+  - Each dropdown also offers "No points", which pins a driver to zero for that race or sprint.
+- **Drivers you don't set** (decided 3 December 2026): by default they score their season average, for every driver, whether or not they're in the grid.
+  - The race average is Grand Prix points (fastest lap included) per Grand Prix entered up to the starting round. The sprint average is sprint points per sprint entered, and applies only on sprint weekends. Both are rounded to 0.1, and double points apply to the race average.
+  - Only drivers entered at the starting round get an average. At the start of a season nobody has one, so everyone scores nothing.
+  - Empty dropdowns show the average ("Avg 17.2 pts").
+  - A "Drivers you don't set" toggle switches to "Score nothing", which was v1's behaviour.
+- **Quick fill:** "Wins every race", "P2 every race", "P3 every race", "Scores nothing" (sets "No points"), "Clear all", and "Fill with what happened" when every planned race has been run. "Fill with what happened" also sets "No points" for anyone who didn't score, so no averages fill in and the result matches the real standings.
+- **Shows:**
+  - "{Drivers|Constructors} After Round N": position change, start points, points added, total, gap, can still win
+  - "Can Still Win?": who's still in it and their maximum possible points, plus when the title is (or was already) decided
+  - "Points by Round": real results solid, scenario dashed. It draws the grid drivers plus the projected top four scorers.
+- **Constructors:** scored from the same driver picks, using each driver's team at the starting round.
+- **Points rules:**
+  - Scheduled changes apply (2014 Abu Dhabi double points).
+  - Half points for stopped races don't apply, because they're an outcome, not a rule (confirmed 3 December 2026).
+  - Ties are broken by countback, using that season's rule.
+- **URL state:** `#/scenarios/<year>?c=constructor&from=<round>&n=<1|2|3|all>&d=<driver ids>&p=<picks>&rest=zero`. Picks look like `20r:lewis-hamilton:1,20s:max-verstappen:2,20f:lewis-hamilton` (r race, s sprint, f fastest lap). Position `0` means "No points". Leaving out `rest` means season averages.
+
+### Where the code is
+- `pipeline/export.py`:
+  - `scoring_rules()` writes a `rules` block into each `season/<year>.json` (race and sprint points tables, fastest-lap points and rule, countback rule, `supported`)
+  - `race_adjustment()` adds `adjust` to races with a config points change
+  - the `scenario` flag in `index.json`
+- `site/src/lib/scenario.js`: pure engine with no Svelte or DOM.
+  - `runScenario(season, champ, fromRound, picks, { through, adjustments, rest })` returns the projected rows, the rounds, `maxLeft` and `decided`. `rest: "average"` gives drivers without a pick their season average.
+  - `seasonAverages()` works out each driver's race and sprint averages
+  - `actualPicks()` turns real results into picks, with 0 for every driver who didn't score
+  - `encodePicks()` / `decodePicks()` / `setPick()` / `takenBy()` handle the URL and the grid
+- `site/src/pages/Scenarios.svelte` is the page. `scenarioChart()` in `site/src/lib/charts.js` draws the chart.
+- Tests:
+  - `site/tests/scenario.test.js` (run with `npm test` in `site/`). The replay test starts from several rounds of every supported season, enters the real results, and must reproduce the official final standings for every driver and team. It runs once with averages on and once with them off. Constructors' seasons with a points penalty (1995, 2000, 2018, 2020) skip starts from before the penalty.
+  - `tests/test_site_data.py::test_scoring_rules_for_the_scenario_planner`
+
+### Open decisions
+- The nav label and position: "Scenarios" is last in the nav for now. Decide after trying the page.
+
+### Next steps
+- Merge PR #4, then PR #5.
+- Rebuild the data after Abu Dhabi (6 December 2026) from the next F1DB release.
+- Later ideas:
+  - seasons where only the best results counted (before 1991)
+  - clinch conditions spelled out ("X clinches if they finish ahead of Y")
+  - a "Try a scenario" link from the Season page

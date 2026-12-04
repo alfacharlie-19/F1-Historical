@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/src/pages/Eras.svelte"
+        ],
+        "createdAt": "2026-12-04T03:00:36.203Z",
+        "reason": "Claude: 3px Timing Red left edge on the selected table row is the documented selection pattern in DESIGN.md (Shapes: 'a 3px left edge on the selected row'); it is a table row, not a rounded box, and predates this session"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/src/pages/Season.svelte"
+        ],
+        "createdAt": "2026-12-04T03:00:36.217Z",
+        "reason": "Claude triage: 3px inset red edge on a selected table row is the documented selection style in DESIGN.md (Shapes, Tables), not a bar on a rounded box"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design-explorations/controls.html"
+        ],
+        "createdAt": "2026-12-04T03:08:43.170Z",
+        "reason": "Claude: segmented/stepper groups whose buttons fill the height; text is vertically centred in a 36-40px hit area, matching the site's existing .seg"
+      }
+    ]
+  }
+}

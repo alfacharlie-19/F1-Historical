@@ -21,6 +21,18 @@ def test_team_colors_config_loads_and_resolves():
     assert colors.get("no-such-team", 1990) == colors.get("no-such-team", 2000)
 
 
+def test_scoring_rules_for_the_scenario_planner():
+    r = export.scoring_rules(2021)
+    assert r["supported"]
+    assert r["driver"]["race"][:3] == [25, 18, 15] and r["driver"]["sprint"] == [3, 2, 1]
+    assert r["driver"]["fastest_lap"] == 1 and r["driver"]["fastest_lap_rule"] == "top10"
+    assert export.scoring_rules(2026)["driver"]["fastest_lap"] == 0
+    assert not export.scoring_rules(1988)["supported"]  # best 11 results counted
+    assert not export.scoring_rules(1952)["supported"]  # no constructors' title, drops
+    assert export.race_adjustment(2014, 19)["adjust"]["multiplier"] == 2
+    assert export.race_adjustment(2014, 18) == {}
+
+
 @pytest.fixture(scope="module")
 def con():
     c = duckdb.connect()
@@ -77,3 +89,17 @@ def test_export_writes_season_and_race_files(con, tmp_path):
 
     s1950 = json.loads((site / "season" / "1950.json").read_text())
     assert not s1950["has_constructors"]
+
+    # Constructors: all engines together, titles from 1958, lineage from F1DB's chronology.
+    ferrari = json.loads((site / "constructor" / "ferrari.json").read_text())
+    titles = {s["season"] for s in ferrari["seasons"] if s["champion"]}
+    assert {1961, 1964, 1975, 1979, 1999, 2004, 2008} <= titles
+    assert not any(s["pos"] for s in ferrari["seasons"] if s["season"] < 1958)
+    cooper = json.loads((site / "constructor" / "cooper.json").read_text())
+    c1959 = next(s for s in cooper["seasons"] if s["season"] == 1959)
+    assert c1959["pos"] == 1 and c1959["driver_champion"] == "jack-brabham"
+    assert len(c1959["entries"]) > 1  # Cooper-Climax, Cooper-Maserati, ...
+    mercedes = json.loads((site / "constructor" / "mercedes.json").read_text())
+    assert [x["id"] for x in mercedes["lineage"]][-2:] == ["brawn", "mercedes"]
+    index = json.loads((site / "constructors.json").read_text())
+    assert any(x["id"] == "mclaren" for x in index["constructors"])

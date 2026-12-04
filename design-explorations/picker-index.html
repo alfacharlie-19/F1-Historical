@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0f1ed;
+  --line: #e3e4e0; --line-strong: #c8cac4;
+  --text: #16171b; --text-2: #4b4e57; --text-3: #686c77;
+  --accent: #d20a1e; --accent-ink: #ffffff;
+  --radius: 4px; --pop: 0 8px 24px rgb(0 0 0 / 0.12);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Archivo", system-ui, sans-serif; font-size: 15px; line-height: 1.45; }
+::selection { background: color-mix(in srgb, var(--text) 16%, transparent); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+svg.i { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.fi { border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: var(--line-strong); border: 3px solid var(--surface); border-radius: 999px; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-size: 2.75rem; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; margin: 0; line-height: 1.05; }
+.lede { color: var(--text-2); max-width: 64ch; margin: 12px 0 0; }
+h2 { font-size: 1.15rem; font-weight: 700; font-stretch: 112%; margin: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px 26px; margin-top: 24px; }
+.note { color: var(--text-3); font-size: 0.85rem; margin: 6px 0 0; max-width: 72ch; }
+.stage { margin-top: 22px; }
+.field { display: inline-flex; flex-direction: column; gap: 2px; }
+.field > span { font-size: 0.78rem; color: var(--text-3); font-weight: 500; }
+.reserve { height: 470px; }
+
+/* Ruled trigger */
+.pk { position: relative; }
+.pk .rule { display: flex; align-items: center; gap: 10px; width: 300px; height: 40px; padding: 0 2px; background: linear-gradient(var(--text), var(--text)) left bottom / 100% 1.5px no-repeat; transition: background-size 160ms var(--ease); }
+.pk .rule:hover, .pk.open .rule { background-size: 100% 3px; }
+.pk .rule input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0; height: 100%; font-size: 1.1rem; font-weight: 700; font-stretch: 115%; letter-spacing: -0.01em; cursor: pointer; caret-color: var(--accent); }
+.pk.open .rule input { cursor: text; }
+.pk .rule input::placeholder { color: var(--text-3); font-weight: 600; }
+.pk .rule .ico { color: var(--text-3); display: grid; place-items: center; }
+.pk .rule .chev { transition: transform 200ms var(--ease); }
+.pk.open .rule .chev { transform: rotate(180deg); color: var(--text); }
+.pk .rule:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+.pk .pop { position: absolute; z-index: 10; top: calc(100% + 8px); left: 0; width: 420px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--pop); display: none; }
+.pk.open .pop { display: flex; flex-direction: column; animation: drop 200ms var(--ease); }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Shared index body */
+.body { display: grid; grid-template-columns: 40px 1fr; min-height: 0; }
+.rail { display: flex; flex-direction: column; padding: 8px 0; border-right: 1px solid var(--line); max-height: 360px; overflow: auto; scrollbar-width: none; }
+.rail button { flex: none; border: 0; background: none; height: 20px; font-size: 0.72rem; font-weight: 800; font-stretch: 120%; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color 120ms; }
+.rail button:hover:not(:disabled) { color: var(--text); }
+.rail button:disabled { color: var(--line-strong); }
+.rail button.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.list { max-height: 360px; overflow: auto; padding: 0 14px 10px; position: relative; }
+.list h4 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 12px 0 4px; background: var(--surface); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1.5px solid var(--text); }
+.list h4 b { font-size: 1.3rem; font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -0.01em; }
+.list h4 small { font-size: 0.75rem; font-weight: 500; color: var(--text-3); }
+.list ul { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.list li:last-child { border-bottom: 0; }
+.list li .fi { width: 18px; flex: none; }
+.list li .nm { flex: 1; min-width: 0; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list li .meta { font-size: 0.8rem; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.list li .meta b { color: var(--text); font-weight: 650; }
+.list li.active { background: var(--surface-2); }
+.list li[aria-selected="true"] .nm { font-weight: 750; color: var(--accent); }
+.empty { padding: 18px 4px; color: var(--text-3); }
+.count { font-size: 0.78rem; color: var(--text-3); white-space: nowrap; }
+
+/* Ruled tabs with sliding red bar */
+.tabs { position: relative; display: inline-flex; gap: 16px; }
+.tabs button { border: 0; background: none; padding: 0 0 7px; font-size: 0.82rem; font-weight: 600; color: var(--text-3); white-space: nowrap; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-pressed="true"] { color: var(--text); font-weight: 700; }
+.tabs .bar { position: absolute; bottom: 0; left: 0; height: 2px; background: var(--accent); transition: transform 260ms var(--ease), width 260ms var(--ease); }
+
+/* 1 — Tabs on top */
+.v1 .head { display: flex; justify-content: space-between; align-items: end; padding: 12px 14px 0; border-bottom: 1px solid var(--line); }
+.v1 .count { padding-bottom: 7px; }
+
+/* 2 — Sort in the rail */
+.v2 .body { grid-template-columns: 56px 1fr; }
+.v2 .rail { padding-top: 0; }
+.v2 .modes { position: sticky; top: 0; z-index: 1; display: flex; flex-direction: column; gap: 2px; padding: 8px 6px; margin-bottom: 6px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.v2 .jumps { display: flex; flex-direction: column; }
+.v2 .modes button { border: 0; background: none; height: 26px; border-radius: 2px; font-size: 0.7rem; font-weight: 700; font-stretch: 80%; letter-spacing: 0.02em; color: var(--text-3); }
+.v2 .modes button:hover { color: var(--text); background: var(--surface-2); }
+.v2 .modes button[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* 3 — Strip across the top, sort in a footer */
+.v3 .body { grid-template-columns: 1fr; }
+.v3 .strip { display: flex; gap: 2px; padding: 8px 10px 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.v3 .strip button { flex: none; border: 0; background: none; min-width: 24px; height: 28px; padding: 0 5px 4px; font-size: 0.78rem; font-weight: 800; font-stretch: 120%; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.v3 .strip button:hover:not(:disabled) { color: var(--text); }
+.v3 .strip button:disabled { color: var(--line-strong); }
+.v3 .strip button.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.v3 .list { max-height: 330px; }
+.v3 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px 0; border-top: 1.5px solid var(--text); }
+.v3 .foot .lbl { font-size: 0.78rem; color: var(--text-3); padding-bottom: 7px; }
+.v3 .foot .grp { display: flex; gap: 12px; align-items: end; }
+
+@media (max-width: 680px) {
+  .wrap { padding: 28px 16px 60px; } h1 { font-size: 2rem; }
+  .card { padding: 18px 16px 22px; }
+  .pk .rule { width: min(300px, calc(100vw - 66px)); }
+  .pk .pop { width: calc(100vw - 66px); }
+  .v1 .count, .v3 .foot .lbl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .list { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Index Picker</h1>
+  <p class="lede">Letter Index with the sort brought back. The idea in all three: the index follows the sort. A–Z groups by surname letter, Recent groups by the decade a driver last raced, and Most titles groups by how many championships they won. The jump rail changes to match, so it stays useful whichever way the list is ordered.</p>
+  <p class="note">Sample figures for the mock-up, not checked against the data.</p>
+
+  <section class="card">
+    <h2>Tabs on Top</h2>
+    <p class="note">Closest to today: the A–Z, Recent and Most titles tabs sit above the list, with the count on the right. Switch to Recent and the rail turns into decades; switch to Most titles and it becomes title counts.</p>
+    <div class="stage"><div class="field"><span>Driver</span><div class="pk v1" data-v="1" data-sort="recent"></div></div></div>
+    <div class="reserve" aria-hidden="true"></div>
+  </section>
+
+  <section class="card">
+    <h2>Sort in the Rail</h2>
+    <p class="note">The sort moves into the head of the rail, so the control that changes the grouping sits directly on top of the groups it changes. Nothing above the list, so names start higher.</p>
+    <div class="stage"><div class="field"><span>Driver</span><div class="pk v2" data-v="2" data-sort="az"></div></div></div>
+    <div class="reserve" aria-hidden="true"></div>
+  </section>
+
+  <section class="card">
+    <h2>Strip and Footer</h2>
+    <p class="note">The index runs across the top as a strip, giving the list the full width, and the sort sits in a footer under an Ink rule. Easier on phones, where the footer is in thumb reach and a side rail would squeeze the names.</p>
+    <div class="stage"><div class="field"><span>Driver</span><div class="pk v3" data-v="3" data-sort="titles"></div></div></div>
+    <div class="reserve" aria-hidden="true"></div>
+  </section>
+</div>
+
+<script>
+const D = [
+  ["Juan Manuel Fangio","ar",1950,1958,24,5],["Alberto Ascari","it",1950,1955,13,2],["Stirling Moss","gb",1951,1961,16,0],
+  ["Jack Brabham","au",1955,1970,14,3],["Graham Hill","gb",1958,1975,14,2],["Jim Clark","gb",1960,1968,25,2],
+  ["Jackie Stewart","gb",1965,1973,27,3],["Emerson Fittipaldi","br",1970,1980,14,2],["Niki Lauda","at",1971,1985,25,3],
+  ["James Hunt","gb",1973,1979,10,1],["Gilles Villeneuve","ca",1977,1982,6,0],["Nelson Piquet","br",1978,1991,23,3],
+  ["Alain Prost","fr",1980,1993,51,4],["Nigel Mansell","gb",1980,1995,31,1],["Ayrton Senna","br",1984,1994,41,3],
+  ["Michael Schumacher","de",1991,2012,91,7],["Mika Häkkinen","fi",1991,2001,20,2],["Damon Hill","gb",1992,1999,22,1],
+  ["Rubens Barrichello","br",1993,2011,11,0],["Jacques Villeneuve","ca",1996,2006,11,1],["Jenson Button","gb",2000,2017,15,1],
+  ["Kimi Räikkönen","fi",2001,2021,21,1],["Fernando Alonso","es",2001,2026,32,2],["Mark Webber","au",2002,2013,9,0],
+  ["Felipe Massa","br",2002,2017,11,0],["Nico Rosberg","de",2006,2016,23,1],["Lewis Hamilton","gb",2007,2026,105,7],
+  ["Sebastian Vettel","de",2007,2022,53,4],["Daniel Ricciardo","au",2011,2024,8,0],["Valtteri Bottas","fi",2013,2026,10,0],
+  ["Max Verstappen","nl",2015,2026,71,4],["Charles Leclerc","mc",2018,2026,8,0],["Lando Norris","gb",2019,2026,11,1],
+  ["George Russell","gb",2019,2026,5,0],["Carlos Sainz","es",2015,2026,4,0],["Oscar Piastri","au",2023,2026,9,0],
+  ["Bruce McLaren","nz",1958,1970,4,0],["Jochen Rindt","at",1964,1970,6,1],["Denny Hulme","nz",1965,1974,8,1],
+].map(([name, nat, from, to, wins, titles], i) => ({ id: i, name, nat, from, to, wins, titles, sur: name.split(" ").at(-1) }));
+
+const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const years = (x) => (x.from === x.to ? `${x.from}` : `${x.from}–${x.to}`);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function hl(name, q) {
+  if (!q) return esc(name);
+  const i = fold(name).indexOf(fold(q));
+  return i < 0 ? esc(name) : esc(name.slice(0, i)) + "<mark>" + esc(name.slice(i, i + q.length)) + "</mark>" + esc(name.slice(i + q.length));
+}
+function matches(q) {
+  q = fold(q.trim()); if (!q) return D;
+  return D.filter((x) => fold(x.name).includes(q));
+}
+
+// Each sort defines how the list is grouped, what the rail shows, and the meta on each row.
+const SORTS = {
+  az: {
+    label: "A–Z", rail: "A–Z",
+    key: (x) => fold(x.sur)[0].toUpperCase(),
+    keys: () => [...new Set(D.map((x) => fold(x.sur)[0].toUpperCase()))].sort(),
+    head: (k) => k, chip: (k) => k, sub: (xs) => plural(xs.length, "driver"),
+    cmp: (a, b) => a.sur.localeCompare(b.sur),
+    meta: (x) => years(x),
+  },
+  recent: {
+    label: "Recent", rail: "Recent",
+    key: (x) => Math.floor(x.to / 10) * 10,
+    keys: () => [...new Set(D.map((x) => Math.floor(x.to / 10) * 10))].sort((a, b) => b - a),
+    head: (k) => `${k}s`, chip: (k) => `’${String(k).slice(2)}`, sub: (xs) => plural(xs.length, "driver"),
+    cmp: (a, b) => b.to - a.to || b.from - a.from || a.sur.localeCompare(b.sur),
+    meta: (x) => years(x),
+  },
+  titles: {
+    label: "Most titles", rail: "Titles",
+    key: (x) => x.titles,
+    keys: () => [...new Set(D.map((x) => x.titles))].sort((a, b) => b - a),
+    head: (k) => (k ? plural(k, "title") : "No titles"), chip: (k) => (k ? `${k}×` : "0"), sub: (xs) => plural(xs.length, "driver"),
+    cmp: (a, b) => b.titles - a.titles || b.wins - a.wins || a.sur.localeCompare(b.sur),
+    meta: (x) => `<b>${x.wins}</b> wins`,
+  },
+};
+
+const icon = { search: '<svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>', chev: '<svg class="i chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>' };
+
+function makePicker(root) {
+  const v = root.dataset.v;
+  const st = { value: 14, query: "", active: 0, sort: root.dataset.sort, flat: [], open: false };
+  root.innerHTML = `<div class="rule"><span class="ico">${icon.search}</span><input role="combobox" aria-expanded="false" aria-label="Driver" autocomplete="off" spellcheck="false"><span class="ico">${icon.chev}</span></div><div class="pop"></div>`;
+  const input = root.querySelector("input"), pop = root.querySelector(".pop");
+  const cur = () => D.find((x) => x.id === st.value);
+
+  const tabsHTML = (lbl) => `<div class="tabs" role="group" aria-label="Sort">${Object.entries(SORTS).map(([k, s]) => `<button aria-pressed="${st.sort === k}" data-sort="${k}">${s[lbl]}</button>`).join("")}<span class="bar"></span></div>`;
+  pop.innerHTML =
+    v === "1" ? `<div class="head">${tabsHTML("label")}<span class="count"></span></div><div class="body"><nav class="rail" aria-label="Jump to"></nav><div class="list" role="listbox"></div></div>` :
+    v === "2" ? `<div class="body"><nav class="rail" aria-label="Jump to"><div class="modes" role="group" aria-label="Sort">${Object.entries(SORTS).map(([k, s]) => `<button aria-pressed="${st.sort === k}" data-sort="${k}">${s.rail}</button>`).join("")}</div><div class="jumps"></div></nav><div class="list" role="listbox"></div></div>` :
+    `<nav class="strip" aria-label="Jump to"></nav><div class="body"><div class="list" role="listbox"></div></div><div class="foot"><span class="lbl">Sort by</span><div class="grp">${tabsHTML("label")}</div></div>`;
+  const list = pop.querySelector(".list"), jumpBox = pop.querySelector(".jumps") || pop.querySelector(".rail") || pop.querySelector(".strip");
+
+  function build() {
+    const S = SORTS[st.sort], q = st.query.trim();
+    const xs = [...matches(st.query)].sort(S.cmp);
+    const groups = new Map(); xs.forEach((x) => { const k = S.key(x); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+    st.flat = [...groups.values()].flat();
+    let i = 0;
+    list.innerHTML = [...groups].map(([k, g]) => `<h4 data-g="${k}"><b>${S.head(k)}</b><small>${S.sub(g)}</small></h4><ul>${g.map((x) => `<li role="option" data-i="${i++}" aria-selected="${x.id === st.value}"><span class="fi fi-${x.nat}"></span><span class="nm">${hl(x.name, q)}</span><span class="meta">${S.meta(x)}</span></li>`).join("")}</ul>`).join("") || `<div class="empty">No drivers match “${esc(q)}”.</div>`;
+    jumpBox.innerHTML = S.keys().map((k) => `<button data-jump="${k}" ${groups.has(k) ? "" : "disabled"} aria-label="${S.head(k)}">${S.chip(k)}</button>`).join("");
+    pop.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sort === st.sort));
+    const c = pop.querySelector(".count"); if (c) c.textContent = q ? plural(xs.length, "match").replace("matchs", "matches") : `${D.length} drivers`;
+    placeBar();
+  }
+  function placeBar() {
+    const t = pop.querySelector(".tabs"); if (!t) return;
+    const on = t.querySelector('[aria-pressed="true"]'), bar = t.querySelector(".bar");
+    bar.style.width = on.offsetWidth + "px"; bar.style.transform = `translateX(${on.offsetLeft}px)`;
+  }
+  function paintActive() {
+    list.querySelectorAll("li.active").forEach((x) => x.classList.remove("active"));
+    list.querySelector(`[data-i="${st.active}"]`)?.classList.add("active");
+  }
+  function scrollTo(el, center) {
+    if (!el) return;
+    const top = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    const headH = 40;
+    if (center) list.scrollTop = top - list.clientHeight / 2;
+    else if (top - headH < list.scrollTop) list.scrollTop = top - headH;
+    else if (top + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + el.offsetHeight - list.clientHeight;
+  }
+  // Keep the rail in step with the group at the top of the list.
+  function syncRail() {
+    const hs = [...list.querySelectorAll("h4")]; let on = hs[0];
+    for (const h of hs) if (h.offsetTop - list.scrollTop <= 4) on = h;
+    jumpBox.querySelectorAll("[data-jump]").forEach((b) => b.classList.toggle("on", on && b.dataset.jump === on.dataset.g));
+    const b = jumpBox.querySelector(".on");
+    if (b && v === "3") b.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }
+  list.addEventListener("scroll", syncRail, { passive: true });
+
+  function setOpen(o) {
+    st.open = o; root.classList.toggle("open", o); input.setAttribute("aria-expanded", o);
+    if (o) {
+      st.query = ""; input.value = ""; input.placeholder = cur().name; build();
+      st.active = Math.max(0, st.flat.findIndex((x) => x.id === st.value)); paintActive();
+      scrollTo(list.querySelector(`[data-i="${st.active}"]`), true); syncRail();
+    } else { input.value = cur().name; input.placeholder = "Search or scroll"; }
+  }
+  function choose(x) { if (!x) return; st.value = x.id; setOpen(false); input.blur(); }
+  function move(n) { st.active = Math.min(Math.max(st.active + n, 0), st.flat.length - 1); paintActive(); scrollTo(list.querySelector(`[data-i="${st.active}"]`)); }
+
+  input.addEventListener("focus", () => !st.open && setOpen(true));
+  input.addEventListener("click", () => !st.open && setOpen(true));
+  input.addEventListener("input", () => { st.query = input.value; st.active = 0; build(); paintActive(); list.scrollTop = 0; syncRail(); });
+  input.addEventListener("keydown", (e) => {
+    if (!st.open && (e.key === "ArrowDown" || e.key === "Enter")) { setOpen(true); e.preventDefault(); return; }
+    if (e.key === "ArrowDown") { move(1); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { move(-1); e.preventDefault(); }
+    else if (e.key === "Enter") { choose(st.flat[st.active]); e.preventDefault(); }
+    else if (e.key === "Escape") { setOpen(false); input.blur(); }
+  });
+  pop.addEventListener("mousedown", (e) => e.preventDefault());
+  pop.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-sort],[data-jump],[data-i]"); if (!t || t.disabled) return;
+    if (t.dataset.sort) {
+      st.sort = t.dataset.sort; build();
+      st.active = Math.max(0, st.flat.findIndex((x) => x.id === st.value)); paintActive();
+      list.scrollTop = 0; scrollTo(list.querySelector(`[data-i="${st.active}"]`), true); syncRail();
+    } else if (t.dataset.jump !== undefined) {
+      const h = list.querySelector(`h4[data-g="${t.dataset.jump}"]`);
+      list.scrollTop = h.offsetTop; st.active = Number(h.nextElementSibling.querySelector("li").dataset.i); paintActive(); syncRail();
+    } else choose(st.flat[Number(t.dataset.i)]);
+  });
+  pop.addEventListener("mousemove", (e) => { const t = e.target.closest("[data-i]"); if (t && Number(t.dataset.i) !== st.active) { st.active = Number(t.dataset.i); paintActive(); } });
+  document.addEventListener("mousedown", (e) => { if (st.open && !root.contains(e.target)) setOpen(false); });
+  setOpen(true);
+}
+document.fonts.ready.then(() => document.querySelectorAll(".pk").forEach(makePicker));
+</script>
+</body>
+</html>
