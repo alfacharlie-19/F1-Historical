@@ -29,7 +29,7 @@
 
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#/"><span class="mark" aria-hidden="true"></span>F1 Historical</a>
+    <a class="brand" href="#/"><svg class="mark" viewBox="0 0 153 100" aria-hidden="true"><path d="M0 100h30l26.93-74h-30zM52 100h30l36.4-100h-30zM104 100h30l18.93-52h-30z" /></svg>F1 Historical</a>
     <button class="menu btn" aria-expanded={menuOpen} aria-controls="nav" onclick={() => (menuOpen = !menuOpen)}>Menu</button>
     <nav id="nav" class:open={menuOpen} aria-label="Pages">
       {#each PAGES as p}
@@ -90,9 +90,10 @@
   .bar { display: flex; align-items: center; gap: 24px; height: 56px; }
   .brand {
     font-weight: 800; font-stretch: 125%; font-size: 1.15rem; letter-spacing: -0.01em;
-    text-decoration: none; display: flex; align-items: center; gap: 10px; white-space: nowrap;
+    text-decoration: none; display: flex; align-items: baseline; gap: 9px; white-space: nowrap;
   }
-  .mark { width: 22px; height: 14px; background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); transform: skewX(-20deg); }
+  /* Podium mark: three bars slanted -20° at 2nd, 1st, 3rd heights; the tallest matches the cap height. */
+  .mark { height: 0.71em; width: auto; flex: none; fill: var(--accent); }
   nav { display: flex; gap: 4px; overflow-x: auto; }
   nav a {
     text-decoration: none; color: var(--text-2); font-weight: 500; font-size: 0.92rem;

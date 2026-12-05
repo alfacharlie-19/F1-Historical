@@ -173,7 +173,7 @@ A neutral paper-and-ink palette with a single signal red, so that team colours a
 Team colours come from `config/team_colors.csv` per constructor and season range, with a stable fallback for teams without a row. `readable()` in `site/src/lib/color.js` keeps each colour's hue and chroma but clamps its OKLab lightness to 0.43–0.78 and darkens it until it reaches 3:1 against Sheet. Always pass team colours through it; never use a raw livery hex.
 
 ### Named Rules
-**The One Red Rule.** Timing Red marks what is current or selected and nothing else. It never decorates, never fills a chart series, and never means "bad". Losses use Loss Red. The striped brand mark in the header is the one place it currently appears as decoration; treat that as the existing exception, not a precedent.
+**The One Red Rule.** Timing Red marks what is current or selected and nothing else. It never decorates, never fills a chart series, and never means "bad". Losses use Loss Red. The podium mark in the header (and the favicon) is the one place it appears as decoration; treat that as the existing exception, not a precedent.
 
 **The Livery Rule.** Team colour lives in a 4px bar beside a name, a chart line, or a legend key. Never put text on a team-colour fill.
 
@@ -233,7 +233,7 @@ Barely rounded. Cards and pop-overs use a 4px radius; tags 3px; colour bars, swa
 
 Rules do structural work. A 1.5px Ink rule sits under table headers and under the Home "Pages" heading; 1px Hairlines separate rows and tiles. Selection is drawn with inset edges rather than fills: a 2px Timing Red underline on the current nav tab, selected grid column and pressed quick pick, a 3px one under the pressed toggle option, a 3px left edge on the selected row, a 3px bottom edge on a pressed tile.
 
-The brand mark is three red bars skewed -20°, the only slanted shape in the system.
+The brand mark is the podium mark: three red bars slanted -20° at podium heights (2nd, 1st, 3rd, from left), the tallest matching the wordmark's cap height and sitting on its baseline. It is the only slanted shape in the system, and the same paths serve as the favicon (`site/public/favicon.svg`). The wordmark beside it is live text, "F1 Historical" in 800 Archivo at 125% width, in Ink. "F1" never gets its own colour or lettering, which keeps the brand clear of official F1 marks.
 
 ## Components
 
