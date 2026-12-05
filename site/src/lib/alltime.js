@@ -1,7 +1,7 @@
 // Aggregation and charts for the All-time page. Reuses the per-season rows in eras.json;
 // with a team filter, drivers come from alltime.json's per-driver-per-team rows instead.
 import * as Plot from "@observablehq/plot";
-import { cssVar, spreadLabels, styleHighlights, withTable, yAxis } from "./charts.js";
+import { cssVar, spreadLabels, styleHighlights, withTable, yAxis, xTitle, TITLE_ROOM } from "./charts.js";
 
 function theme() {
   return {
@@ -123,9 +123,9 @@ export function careerChart({ rows, key, unit, names, shortNames, width }) {
       pts.push({ id: r.id, i, value: n, year: y, add: s[key], name: names(r.id) });
     }
   }
-  const height = Math.max(280, Math.min(400, width * 0.5));
-  const plotH = height - 50;
-  const ya = yAxis(Math.max(1, ...pts.map((d) => d.value)), unit, { height: plotH });
+  const height = Math.max(280, Math.min(400, width * 0.5)) + TITLE_ROOM;
+  const plotH = height - 50 - TITLE_ROOM;
+  const ya = yAxis(Math.max(1, ...pts.map((d) => d.value)), unit[0].toUpperCase() + unit.slice(1), { height: plotH });
   const yMax = ya.top;
   const xMax = Math.max(...pts.map((d) => d.i));
   const ends = rows.map((r) => {
@@ -155,9 +155,9 @@ export function careerChart({ rows, key, unit, names, shortNames, width }) {
     })),
   );
   const svg = Plot.plot({
-    width, height, marginLeft: ya.marginLeft, marginRight: 120, marginTop: 20, marginBottom: 30,
+    width, height, marginLeft: ya.marginLeft, marginRight: 120, marginTop: 20, marginBottom: 30 + TITLE_ROOM,
     style: style(t),
-    x: { domain: [0, xMax], label: null, tickSize: 0, tickPadding: 8, ticks: Math.min(xMax, width < 560 ? 5 : 10), tickFormat: (d) => (Number.isInteger(d) ? d : "") },
+    x: { domain: [0, xMax], ...xTitle("Seasons raced", 30 + TITLE_ROOM), tickSize: 0, tickPadding: 8, ticks: Math.min(xMax, width < 560 ? 5 : 10), tickFormat: (d) => (Number.isInteger(d) ? d : "") },
     y: ya.y,
     marks,
   });

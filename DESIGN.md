@@ -281,6 +281,12 @@ A row of figures in one card, divided by hairlines: a Title kicker, a Stat numbe
 ### Charts
 Observable Plot, styled to match: 12px Archivo with tabular figures in Ink Secondary, Hairline gridlines, an Ink Tertiary zero rule. Highlighted series are 2px lines in their (readable) team colour, with the second driver of a team dashed; every other series is a 1px Muted Series line. Lines end in a 4px dot with a Sheet ring and a bold "VER 395.5" label. On hover, other series fade to 15% opacity. In Scenarios, real results are solid and planned results dashed, split by a dotted rule. Race flags sit along the x-axis.
 
+On the Drivers page, Start to Finish (a flow from grid band to result band) and Finishing Positions (bars) share one card. Both draw at the same height and share one race list underneath. A "Colour by" segmented control colours both the same way, through `makeSplit()` in `site/src/lib/driver.js`, so a colour means the same thing in each chart:
+- **Result** (default): one (readable) team colour, from the selected season's team or else the team driven for most, run as an ordinal ramp. A win is the darkest (38% Ink mixed in), a podium is the team colour, P4–P10 is 55% and P11 or lower is 26% on Sheet, and didn't finish is Muted Series. No key; the band labels name it.
+- **Team:** each race in the colour of the team driven for, with a key.
+- **Places gained:** Gain Green for gained, Ink Tertiary for held, Loss Red for lost, Muted Series for didn't finish, with a key.
+Flow bands are 62% opaque, rising to 95% on hover while the rest drop to 14%. Node bars stay Ink.
+
 ### Track maps
 
 Race pages show the outline of the layout raced that year in a flat card beside the title: a 3px Ink line with round joins, 180px tall, and a short 2.5px Ink tick across the track at the start/finish line where the source gives one. Timing Red stays for selection, so the tick is Ink. A one-line 0.78rem Ink Tertiary caption names the outline's source. A layout with no outline keeps the dashed placeholder box with the note "No map for this layout yet."

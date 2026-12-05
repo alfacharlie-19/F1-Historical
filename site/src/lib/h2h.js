@@ -1,6 +1,6 @@
 // Comparison helpers and charts for the Head-to-head page.
 import * as Plot from "@observablehq/plot";
-import { cssVar, spreadLabels, yAxis } from "./charts.js";
+import { cssVar, spreadLabels, yAxis, yTitle, xTitle, TITLE_ROOM } from "./charts.js";
 import { fmtPts } from "./format.js";
 import { started, yearTicks } from "./driver.js";
 
@@ -152,9 +152,10 @@ export function arcChart({ a, b, stat, axis, width }) {
   const da = arcSeries(a.rows, stat, axis, "a");
   const db = arcSeries(b.rows, stat, axis, "b");
   const all = [...da, ...db];
-  const height = Math.max(260, Math.min(360, width * 0.45));
-  const plotH = height - 56;
-  const ya = yAxis(Math.max(1, ...all.map((d) => d.value)), stat.label.toLowerCase(), { height: plotH });
+  const xLabel = axis === "season" ? null : "Start number";
+  const height = Math.max(260, Math.min(360, width * 0.45)) + (xLabel ? TITLE_ROOM : 0);
+  const plotH = height - 56 - (xLabel ? TITLE_ROOM : 0);
+  const ya = yAxis(Math.max(1, ...all.map((d) => d.value)), stat.label, { height: plotH });
   const yMax = ya.top;
   const name = { a: a.short, b: b.short };
   const ends = spreadLabels([da.at(-1), db.at(-1)].filter(Boolean), yMax, plotH, 15);
@@ -184,11 +185,11 @@ export function arcChart({ a, b, stat, axis, width }) {
     })),
   ];
   return Plot.plot({
-    width, height, marginLeft: ya.marginLeft, marginRight: 110, marginTop: 20, marginBottom: 32,
+    width, height, marginLeft: ya.marginLeft, marginRight: 110, marginTop: 20, marginBottom: 32 + (xLabel ? TITLE_ROOM : 0),
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
     x: axis === "season"
       ? { domain: [x0, x1], label: null, ticks: yearTicks(years, width - 154), tickFormat: "d", tickSize: 0, tickPadding: 8 }
-      : { domain: [1, x1], label: null, tickSize: 0, tickPadding: 8, ticks: Math.min(x1, Math.floor(width / 60)), tickFormat: "d" },
+      : { domain: [1, x1], tickSize: 0, tickPadding: 8, ticks: Math.min(x1, Math.floor(width / 60)), tickFormat: "d", ...xTitle(xLabel, 32 + TITLE_ROOM) },
     y: ya.y,
     marks,
   });
@@ -216,10 +217,10 @@ export function standingsChart({ a, b, width }) {
   const sa = seg(da), sb = seg(db);
   const ticks = [1, 3, 5, 10, 15, 20, 25, 30].filter((p) => p <= maxPos);
   return Plot.plot({
-    width, height: 240, marginLeft: 40, marginRight: 12, marginTop: 14, marginBottom: 30,
+    width, height: 240, marginLeft: 40 + TITLE_ROOM, marginRight: 12, marginTop: 14, marginBottom: 30,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-    x: { domain: [y0 - 0.5, y1 + 0.5], label: null, ticks: yearTicks(years, width - 52), tickFormat: "d", tickSize: 0, tickPadding: 8 },
-    y: { domain: [maxPos + 0.5, 0.5], label: null, ticks, tickFormat: (d) => `P${d}`, tickSize: 0 },
+    x: { domain: [y0 - 0.5, y1 + 0.5], label: null, ticks: yearTicks(years, width - 52 - TITLE_ROOM), tickFormat: "d", tickSize: 0, tickPadding: 8 },
+    y: { domain: [maxPos + 0.5, 0.5], ticks, tickFormat: (d) => `P${d}`, tickSize: 0, ...yTitle("Position", 40 + TITLE_ROOM) },
     marks: [
       Plot.gridY(ticks, { stroke: t.grid, strokeOpacity: 1 }),
       Plot.lineY(sb, { x: "y", y: "shown", z: "z", stroke: cb, strokeWidth: 1.75, strokeDasharray: "6,3" }),

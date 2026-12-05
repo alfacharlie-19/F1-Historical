@@ -1,6 +1,6 @@
 // Charts for the Constructors page.
 import * as Plot from "@observablehq/plot";
-import { cssVar, withTable, yAxis } from "./charts.js";
+import { cssVar, withTable, yAxis, yTitle, TITLE_ROOM } from "./charts.js";
 import { fmtPts } from "./format.js";
 import { mix, yearTicks } from "./driver.js";
 
@@ -49,7 +49,7 @@ export function lineupChart({ rows, names, mode, selected, width, onpick }) {
     });
   }
   const tops = rows.filter((s) => s.pos && s.points > 0);
-  const ya = yAxis(Math.max(1, ...rows.map((s) => s.points)), "pts", { height: 230 });
+  const ya = yAxis(Math.max(1, ...rows.map((s) => s.points)), "Points", { height: 230 });
   // Name each driver inside their block when the block has room, so blocks don't rely on tint alone.
   const plotH = 230, top = share ? 100 : ya.top, fits = Math.floor((per - 6) / 6.5);
   const named = segs
@@ -87,11 +87,11 @@ export function lineupChart({ rows, names, mode, selected, width, onpick }) {
   })));
 
   const svg = Plot.plot({
-    width, height: 280, marginLeft: share ? 44 : ya.marginLeft, marginRight: 10, marginTop: 22, marginBottom: 28,
+    width, height: 280, marginLeft: share ? 44 + TITLE_ROOM : ya.marginLeft, marginRight: 10, marginTop: 22, marginBottom: 28,
     style: style(t),
     x: { type: "band", domain: years, label: null, ticks: yearTicks(years, width - 54), tickSize: 0, tickPadding: 8, padding: 0 },
     y: share
-      ? { domain: [0, 100], ticks: [0, 50, 100], tickFormat: (d) => `${d}%`, label: null, tickSize: 0 }
+      ? { domain: [0, 100], ticks: [0, 50, 100], tickFormat: (d) => `${d}%`, tickSize: 0, ...yTitle("Share", 44 + TITLE_ROOM) }
       : ya.y,
     marks,
   });
@@ -110,7 +110,7 @@ export function winsChart({ rows, selected, width, onpick }) {
   const fade = (d) => (selected && d.season !== selected ? 0.3 : 1);
   const inset = { insetLeft: per > 12 ? 2 : 0.5, insetRight: per > 12 ? 2 : 0.5 };
   const data = rows.filter((s) => s.wins);
-  const ya = yAxis(Math.max(1, ...rows.map((s) => s.wins)), "wins", { height: 144 });
+  const ya = yAxis(Math.max(1, ...rows.map((s) => s.wins)), "Wins", { height: 144 });
   const svg = Plot.plot({
     width, height: 190, marginLeft: ya.marginLeft, marginRight: 10, marginTop: 18, marginBottom: 28,
     style: style(t),

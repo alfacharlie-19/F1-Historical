@@ -2,11 +2,11 @@
   import { route, setQuery, href } from "../lib/router.svelte.js";
   import { getDrivers, getDriver } from "../lib/data.js";
   import { fmtPts, fmtDate, STATUS_LABEL } from "../lib/format.js";
-  import { seasonsChart, shareChart, compareChart, finishChart, started } from "../lib/driver.js";
+  import { seasonsChart, shareChart, compareChart, started } from "../lib/driver.js";
   import Chart from "../lib/Chart.svelte";
   import Info from "../lib/Info.svelte";
   import Picker from "../lib/Picker.svelte";
-  import Flow from "../lib/Flow.svelte";
+  import StartFinish from "../lib/StartFinish.svelte";
 
   let { index } = $props();
 
@@ -53,7 +53,7 @@
   const selRow = $derived(seasons.find((s) => s.season === sel));
   const scope = $derived(d ? (sel ? d.races.filter((r) => r.y === sel) : d.races) : []);
   function pickSeason(y) {
-    setQuery({ s: y && y !== sel ? y : undefined, vs: undefined });
+    setQuery({ s: y && y !== sel ? y : undefined, pa: undefined, vs: undefined });
   }
 
   // Teams in career order, one entry per constructor.
@@ -61,6 +61,14 @@
     const m = new Map();
     for (const s of seasons) for (const t of s.teams) if (!m.has(t.constructor_id)) m.set(t.constructor_id, t);
     return [...m.values()];
+  });
+
+  // The team the charts take their colour from: the selected season's, else the one driven for most.
+  const mainTeam = $derived.by(() => {
+    if (selRow) return selRow.team;
+    const n = new Map();
+    for (const r of scope) { const t = teamOf(r.y, r.t); if (t) n.set(t.constructor_id, [t, (n.get(t.constructor_id)?.[1] ?? 0) + 1]); }
+    return [...n.values()].sort((a, b) => b[1] - a[1])[0]?.[0];
   });
 
   // ---- tiles ----
@@ -83,10 +91,11 @@
   });
 
   // ---- season comparison ----
-  const compA = $derived(selRow ?? seasons.findLast((s) => s.by_round));
+  const compSeasons = $derived(seasons.filter((s) => s.by_round));
+  const compDefault = $derived(selRow?.by_round ? selRow : compSeasons.at(-1));
+  const compA = $derived(compSeasons.find((s) => s.season === Number(route.query.pa)) ?? compDefault);
   const compOptions = $derived(seasons.filter((s) => s.by_round && s.season !== compA?.season));
   const compB = $derived.by(() => {
-    if (route.query.vs === "none") return null;
     const want = Number(route.query.vs);
     return compOptions.find((s) => s.season === want) ?? compOptions.findLast((s) => s.season < compA?.season) ?? compOptions[0] ?? null;
   });
@@ -208,9 +217,13 @@
           <div class="inline">
             {#if systemsDiffer}<span class="tag" title={`${compA.season}: ${compA.system}\n${compB.season}: ${compB.system}`}>Different points systems</span>{/if}
             {#if compOptions.length}
+              <label class="field row"><span>Season</span>
+                <select value={compA.season} onchange={(e) => { const y = Number(e.currentTarget.value); setQuery({ pa: y === compDefault?.season ? undefined : y, vs: compB?.season === y ? undefined : route.query.vs }); }}>
+                  {#each [...compSeasons].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
+                </select>
+              </label>
               <label class="field row"><span>Compare with</span>
-                <select value={compB?.season ?? "none"} onchange={(e) => setQuery({ vs: e.currentTarget.value })}>
-                  <option value="none">No other season</option>
+                <select value={compB?.season} onchange={(e) => setQuery({ vs: e.currentTarget.value })}>
                   {#each [...compOptions].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
                 </select>
               </label>
@@ -221,24 +234,8 @@
       </section>
     {/if}
 
-    <div class="two">
-      <section class="section card">
-        <div class="section-head">
-          <h2>Start to Finish<Info>Starting position against result, for every Grand Prix started{sel ? ` in ${sel}` : ""}. Band height is the number of races.</Info></h2>
-        </div>
-        <Flow races={scope} color={selRow ? selRow.team.color : "var(--text)"} />
-      </section>
-
-      <section class="section card">
-        <div class="section-head">
-          <h2>Finishing Positions<Info>Every Grand Prix started{sel ? ` in ${sel}` : ""}. Ret, NC and DSQ are retirements, unclassified finishes and disqualifications.</Info></h2>
-        </div>
-        <Chart label="Finishing position counts" make={(w) => finishChart({ races: scope, width: w })} />
-        {#if scope.some((r) => r.s === "DNQ" || r.s === "DNP")}
-          <p class="note foot">Also failed to qualify {scope.filter((r) => r.s === "DNQ" || r.s === "DNP").length} times.</p>
-        {/if}
-      </section>
-    </div>
+    <StartFinish races={scope} {sel} look={route.query.look ?? "ramp"} onlook={(l) => setQuery({ look: l === "ramp" ? undefined : l })} base={mainTeam?.color ?? "#16171b"}
+      teamOf={(r) => teamOf(r.y, r.t)} teamOrder={careerTeams.map((t) => t.constructor_id)} />
 
     <section class="section card">
       <div class="section-head">
@@ -378,10 +375,6 @@
 
   .inline { display: flex; align-items: center; gap: 10px 32px; flex-wrap: wrap; }
   .field.row { flex-direction: row; align-items: center; gap: 8px; }
-  .foot { margin: 8px 0 0; }
-  .two { display: grid; grid-template-columns: 3fr 2fr; gap: 0 20px; }
-  .two > * { min-width: 0; }
-  @media (max-width: 980px) { .two { grid-template-columns: 1fr; } }
 
   .strong { font-weight: 600; }
   .dim { color: var(--text-3); }
