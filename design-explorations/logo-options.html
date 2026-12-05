@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0f1ed;
+  --line: #e3e4e0; --line-strong: #c8cac4;
+  --text: #16171b; --text-2: #4b4e57; --text-3: #686c77;
+  --accent: #d20a1e; --radius: 4px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9eae6; color: var(--text); font-family: "Archivo", system-ui, sans-serif; font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+::selection { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+.page > h1 { font-size: 2rem; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; margin: 0; }
+.page > p { color: var(--text-2); max-width: 70ch; margin: 8px 0 0; }
+
+.opt { margin-top: 56px; }
+.opt-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.opt-head b { font-size: 1.15rem; font-weight: 700; font-stretch: 112%; }
+.opt-head span { color: var(--text-3); font-size: 0.9rem; }
+.opt-why { color: var(--text-2); margin: 6px 0 16px; max-width: 75ch; }
+
+/* Large specimen on a sheet */
+.specimen { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 48px 32px; display: flex; align-items: center; justify-content: center; }
+.specimen svg { height: 72px; width: auto; max-width: 100%; }
+
+/* Real header, desktop and phone */
+.frames { display: flex; gap: 20px; margin-top: 20px; align-items: flex-start; flex-wrap: wrap; }
+.frame { background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.frame.desk { flex: 1 1 640px; min-width: 0; }
+.frame.phone { width: 390px; max-width: 100%; }
+.frame .cap { font-size: 0.8rem; color: var(--text-3); padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.bar { display: flex; align-items: center; gap: 24px; height: 56px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.phone .bar { padding: 0 16px; }
+.bar .logo { height: 19px; width: auto; flex: none; }
+.bar nav { display: flex; gap: 4px; overflow: hidden; font-size: 0.92rem; color: var(--text-2); font-weight: 500; white-space: nowrap; }
+.bar nav span { padding: 6px 10px; }
+.bar nav span.on { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.bar .menu { margin-left: auto; font-size: 0.92rem; font-weight: 650; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 7px 12px; }
+.hero { padding: 28px 24px 32px; }
+.phone .hero { padding: 24px 16px; }
+.hero b { display: block; font-size: 2.3rem; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1.02; }
+.phone .hero b { font-size: 1.7rem; }
+.hero i { font-style: normal; color: var(--text-2); display: block; margin-top: 8px; }
+
+/* Icon sizes */
+.icons { display: flex; gap: 24px; align-items: flex-end; margin-top: 20px; flex-wrap: wrap; }
+.icon { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-3); }
+.icon .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; display: grid; place-items: center; }
+.tab { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px 8px 0 0; padding: 7px 14px; font-size: 0.8rem; color: var(--text-2); }
+
+.logo text { font-family: "Archivo", system-ui, sans-serif; font-weight: 800; font-stretch: 125%; fill: var(--text); }
+.logo .date { font-weight: 600; font-stretch: 100%; fill: var(--text-3); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) { .page { padding: 28px 16px 60px; } .specimen { padding: 32px 16px; } .specimen svg { height: 44px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Logo Options</h1>
+  <p>Three wordmarks built from the site's own parts: wide 800 Archivo in Ink, and the three Timing Red bars as the only red. Each is shown large, in the real 56px header on desktop and phone, and as a browser-tab icon.</p>
+
+  <!-- Templates: one SVG per option. Text widths are measured after the font loads, then each viewBox is fitted. -->
+
+  <section class="opt" data-opt="a">
+    <div class="opt-head"><b>A. Clean Wordmark</b><span>The current brand, finished properly</span></div>
+    <p class="opt-why">Three crisp bars sized to the cap height, then "F1 Historical" in the header's own type. Nothing added. This is the safest choice and the closest to what's live now.</p>
+  </section>
+
+  <section class="opt" data-opt="b">
+    <div class="opt-head"><b>B. Dated Wordmark</b><span>Says "historical" without decoration</span></div>
+    <p class="opt-why">Upper case, with an open "1950–" after a hairline. The open date says the archive starts in 1950 and is still running, so it never goes stale. On phones the date drops out of the header and stays in the large lockup.</p>
+  </section>
+
+  <section class="opt" data-opt="c">
+    <div class="opt-head"><b>C. Podium Mark</b><span>The bars become a result</span></div>
+    <p class="opt-why">The same three slanted bars, set at podium heights: second, first, third. It's still the current mark at a glance, but now it reads as a finishing order, which is what the site is about. This one makes the best standalone icon.</p>
+  </section>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const SKEW = Math.tan(20 * Math.PI / 180);  // the mark's -20° slant
+const CAP = 0.72;                             // Archivo cap height / em, refined after load
+
+// A slanted bar as a parallelogram, bottom-left at (x, base), height h, width w.
+const bar = (x, base, w, h) => {
+  const o = h * SKEW;
+  return `M${x},${base} L${x + w},${base} L${x + w + o},${base - h} L${x + o},${base - h} Z`;
+};
+
+// Each option returns { mark(cap) -> {d, width}, words, upper, date }
+const OPTS = {
+  a: { mark: c => bars(c, [1, 1, 1]), words: "F1 Historical" },
+  b: { mark: c => bars(c, [1, 1, 1]), words: "F1 HISTORICAL", date: "1950–" },
+  c: { mark: c => bars(c, [0.74, 1, 0.52]), words: "F1 Historical" },
+};
+
+function bars(cap, heights) {
+  const w = cap * 0.30, gap = cap * 0.22;
+  let d = "", x = 0;
+  for (const k of heights) { d += bar(x, cap, w, cap * k); x += w + gap; }
+  return { d, width: x - gap + cap * SKEW };
+}
+
+// Build one logo SVG. fontSize in SVG units; showDate toggles the date.
+function logo(key, { showDate = true, markOnly = false } = {}) {
+  const o = OPTS[key];
+  const fs = 100, cap = fs * CAP;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "logo");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", markOnly ? "F1 Historical mark" : "F1 Historical");
+  const m = o.mark(cap);
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", m.d); p.setAttribute("fill", "var(--accent)");
+  svg.append(p);
+  if (!markOnly) {
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", m.width + fs * 0.34); t.setAttribute("y", cap);
+    t.setAttribute("font-size", fs);
+    t.style.letterSpacing = o.date ? "0.01em" : "-0.01em";
+    t.textContent = o.words;
+    svg.append(t);
+    if (o.date && showDate) {
+      svg.dataset.date = "1";
+    }
+  }
+  return svg;
+}
+
+// After layout, fit each viewBox to its contents, and place the date.
+function fit(svg) {
+  const t = svg.querySelector("text");
+  if (svg.dataset.date && t) {
+    const bb = t.getBBox(), fs = 100, cap = fs * CAP;
+    const gx = bb.x + bb.width + fs * 0.32;
+    const rule = document.createElementNS(NS, "rect");
+    rule.setAttribute("x", gx); rule.setAttribute("y", 0); rule.setAttribute("width", 3); rule.setAttribute("height", cap);
+    rule.setAttribute("fill", "var(--line-strong)");
+    const d = document.createElementNS(NS, "text");
+    d.setAttribute("class", "date"); d.setAttribute("x", gx + fs * 0.32); d.setAttribute("y", cap);
+    d.setAttribute("font-size", fs * 0.78); d.textContent = "1950–";
+    svg.append(rule, d);
+  }
+  const b = svg.getBBox();
+  svg.setAttribute("viewBox", `${b.x} ${b.y} ${b.width} ${b.height}`);
+}
+
+function header(key, phone) {
+  const f = document.createElement("div");
+  f.className = "frame " + (phone ? "phone" : "desk");
+  f.innerHTML = `<div class="cap">${phone ? "Phone, 390px" : "Desktop header"}</div>`;
+  const bar = document.createElement("div"); bar.className = "bar";
+  bar.append(logo(key, { showDate: !phone }));
+  if (phone) bar.insertAdjacentHTML("beforeend", `<span class="menu">Menu</span>`);
+  else bar.insertAdjacentHTML("beforeend", `<nav><span class="on">Home</span><span>Season</span><span>Race</span><span>Driver</span><span>Constructor</span><span>Eras</span><span>All-time</span><span>Head-to-head</span><span>Scenarios</span></nav>`);
+  f.append(bar);
+  f.insertAdjacentHTML("beforeend", `<div class="hero"><b>Every Formula&nbsp;1 Season</b><i>Points recomputed under the rules of the day.</i></div>`);
+  return f;
+}
+
+function icons(key) {
+  const row = document.createElement("div"); row.className = "icons";
+  for (const s of [48, 32, 16]) {
+    const c = document.createElement("div"); c.className = "icon";
+    const tile = document.createElement("div"); tile.className = "tile";
+    tile.style.width = tile.style.height = s + "px";
+    const m = logo(key, { markOnly: true }); m.style.width = s * 0.86 + "px"; m.style.height = "auto";
+    tile.append(m); c.append(tile); c.append(`${s}px`); row.append(c);
+  }
+  const tab = document.createElement("div"); tab.className = "icon";
+  const t = document.createElement("div"); t.className = "tab";
+  const m = logo(key, { markOnly: true }); m.style.width = "16px"; m.style.height = "auto";
+  t.append(m, "F1 Historical"); tab.append(t, "Browser tab"); row.append(tab);
+  return row;
+}
+
+document.fonts.ready.then(async () => {
+  await document.fonts.load('800 100px "Archivo"');
+  for (const sec of document.querySelectorAll(".opt")) {
+    const key = sec.dataset.opt;
+    const spec = document.createElement("div"); spec.className = "specimen";
+    spec.append(logo(key)); sec.append(spec);
+    const frames = document.createElement("div"); frames.className = "frames";
+    frames.append(header(key, false), header(key, true)); sec.append(frames);
+    sec.append(icons(key));
+  }
+  document.querySelectorAll("svg.logo").forEach(fit);
+});
+</script>
+</body>
+</html>
