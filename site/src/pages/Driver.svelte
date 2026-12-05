@@ -53,7 +53,7 @@
   const selRow = $derived(seasons.find((s) => s.season === sel));
   const scope = $derived(d ? (sel ? d.races.filter((r) => r.y === sel) : d.races) : []);
   function pickSeason(y) {
-    setQuery({ s: y && y !== sel ? y : undefined, vs: undefined });
+    setQuery({ s: y && y !== sel ? y : undefined, pa: undefined, vs: undefined });
   }
 
   // Teams in career order, one entry per constructor.
@@ -91,10 +91,11 @@
   });
 
   // ---- season comparison ----
-  const compA = $derived(selRow ?? seasons.findLast((s) => s.by_round));
+  const compSeasons = $derived(seasons.filter((s) => s.by_round));
+  const compDefault = $derived(selRow?.by_round ? selRow : compSeasons.at(-1));
+  const compA = $derived(compSeasons.find((s) => s.season === Number(route.query.pa)) ?? compDefault);
   const compOptions = $derived(seasons.filter((s) => s.by_round && s.season !== compA?.season));
   const compB = $derived.by(() => {
-    if (route.query.vs === "none") return null;
     const want = Number(route.query.vs);
     return compOptions.find((s) => s.season === want) ?? compOptions.findLast((s) => s.season < compA?.season) ?? compOptions[0] ?? null;
   });
@@ -216,9 +217,13 @@
           <div class="inline">
             {#if systemsDiffer}<span class="tag" title={`${compA.season}: ${compA.system}\n${compB.season}: ${compB.system}`}>Different points systems</span>{/if}
             {#if compOptions.length}
+              <label class="field row"><span>Season</span>
+                <select value={compA.season} onchange={(e) => { const y = Number(e.currentTarget.value); setQuery({ pa: y === compDefault?.season ? undefined : y, vs: compB?.season === y ? undefined : route.query.vs }); }}>
+                  {#each [...compSeasons].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
+                </select>
+              </label>
               <label class="field row"><span>Compare with</span>
-                <select value={compB?.season ?? "none"} onchange={(e) => setQuery({ vs: e.currentTarget.value })}>
-                  <option value="none">No other season</option>
+                <select value={compB?.season} onchange={(e) => setQuery({ vs: e.currentTarget.value })}>
                   {#each [...compOptions].reverse() as s}<option value={s.season}>{s.season}</option>{/each}
                 </select>
               </label>

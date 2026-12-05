@@ -52,12 +52,23 @@ export function spreadLabels(ends, yMax, plotH, gap) {
   return sorted;
 }
 
+/** Room an axis title takes beside (y) or below (x) the tick labels. */
+export const TITLE_ROOM = 20;
+
+/** A centred axis title with no arrow; offset is the axis's margin, so it sits at the chart's edge. */
+const titled = (label, margin) => ({ label, labelAnchor: "center", labelArrow: "none", labelOffset: margin - 6 });
+
+/** Y-axis title, written vertically. marginLeft is the chart's left margin, title room included. */
+export const yTitle = (label, marginLeft) => titled(label, marginLeft);
+
+/** X-axis title under the ticks. marginBottom is the chart's bottom margin, title room included. */
+export const xTitle = (label, marginBottom) => titled(label, marginBottom);
+
 /**
- * Y-axis rule for every chart: no axis title. The unit rides on the top tick instead
- * ("450 pts"), so the axis is labelled without text floating above the plot.
- * Returns the y scale options plus the left margin the widest tick needs.
+ * Y-axis rule for every chart: plain number ticks plus a vertical title ("Points").
+ * Returns the y scale options plus the left margin the widest tick and the title need.
  */
-export function yAxis(max, unit, { height = 300, integer = true, format = fmtPts } = {}) {
+export function yAxis(max, title, { height = 300, integer = true, format = fmtPts } = {}) {
   const count = Math.max(2, Math.round(height / 50));
   const raw = Math.max(max, integer ? 1 : 1e-9) / count;
   const mag = 10 ** Math.floor(Math.log10(raw));
@@ -65,11 +76,11 @@ export function yAxis(max, unit, { height = 300, integer = true, format = fmtPts
   const step = Math.max(integer ? 1 : 0, steps.find((s) => s >= raw));
   const top = Math.max(step, Math.ceil(max / step - 1e-9) * step);
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => +(i * step).toFixed(6));
-  const fmt = (d) => (d === top && unit ? `${format(d)} ${unit}` : format(d));
-  const widest = Math.max(...ticks.map((d) => fmt(d).length));
+  const widest = Math.max(...ticks.map((d) => format(d).length));
+  const marginLeft = Math.max(36, Math.ceil(widest * 7 + 12)) + TITLE_ROOM;
   return {
-    y: { domain: [0, top], ticks, tickFormat: fmt, label: null, tickSize: 0 },
-    marginLeft: Math.max(36, Math.ceil(widest * 7 + 12)),
+    y: { domain: [0, top], ticks, tickFormat: format, tickSize: 0, ...yTitle(title, marginLeft) },
+    marginLeft,
     top,
   };
 }
@@ -123,9 +134,9 @@ export function pointsChart({ rows, races, rounds, asOf, highlight, showGross, w
     .map((r) => top.filter((d) => d.id === r.id).at(-1))
     .filter(Boolean);
 
-  const height = Math.max(280, Math.min(420, width * 0.5));
-  const plotH = height - 50;
-  const ya = yAxis(Math.max(1, ...all.map((d) => d.value), ...gross.map((d) => d.value)), "pts", { height: plotH });
+  const height = Math.max(280, Math.min(420, width * 0.5)) + TITLE_ROOM;
+  const plotH = height - 50 - TITLE_ROOM;
+  const ya = yAxis(Math.max(1, ...all.map((d) => d.value), ...gross.map((d) => d.value)), "Points", { height: plotH });
   const yMax = ya.top;
 
   const marks = [
@@ -153,9 +164,9 @@ export function pointsChart({ rows, races, rounds, asOf, highlight, showGross, w
 
   const svg = Plot.plot({
     width, height,
-    marginLeft: ya.marginLeft, marginRight: 90, marginBottom: 30, marginTop: 20,
+    marginLeft: ya.marginLeft, marginRight: 90, marginBottom: 30 + TITLE_ROOM, marginTop: 20,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 90 - ya.marginLeft), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
+    x: { domain: [rounds[0], rounds.at(-1)], ticks: roundTicks(rounds, width - 90 - ya.marginLeft), tickFormat: (d) => d, tickSize: 0, tickPadding: 8, ...xTitle("Round", 30 + TITLE_ROOM) },
     y: ya.y,
     marks,
   });
@@ -204,11 +215,11 @@ export function bumpChart({ rows, races, rounds, asOf, highlight, width }) {
   })));
 
   const svg = Plot.plot({
-    width, height: Math.max(260, rowH * maxPos + 50),
-    marginLeft: 36, marginRight: 60, marginBottom: 30,
+    width, height: Math.max(260, rowH * maxPos + 50) + TITLE_ROOM,
+    marginLeft: 36 + TITLE_ROOM, marginRight: 60, marginBottom: 30 + TITLE_ROOM,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 96), tickFormat: (d) => d, tickSize: 0, tickPadding: 8 },
-    y: { domain: [1, maxPos], reverse: true, label: null, ticks: posTicks, tickFormat: (d) => `P${d}`, tickSize: 0 },
+    x: { domain: [rounds[0], rounds.at(-1)], ticks: roundTicks(rounds, width - 96 - TITLE_ROOM), tickFormat: (d) => d, tickSize: 0, tickPadding: 8, ...xTitle("Round", 30 + TITLE_ROOM) },
+    y: { domain: [1, maxPos], reverse: true, ticks: posTicks, tickFormat: (d) => `P${d}`, tickSize: 0, ...yTitle("Position", 36 + TITLE_ROOM) },
     marks,
   });
 
@@ -257,9 +268,9 @@ export function scenarioChart({ lines, races, rounds, fromRound, width }) {
     return d && { id: l.id, short: l.short, color: l.color, round: d.round, value: d.points };
   }).filter(Boolean);
 
-  const height = Math.max(260, Math.min(380, width * 0.45));
-  const plotH = height - 50;
-  const ya = yAxis(Math.max(1, ...real.map((d) => d.points), ...plan.map((d) => d.points)), "pts", { height: plotH });
+  const height = Math.max(260, Math.min(380, width * 0.45)) + TITLE_ROOM;
+  const plotH = height - 50 - TITLE_ROOM;
+  const ya = yAxis(Math.max(1, ...real.map((d) => d.points), ...plan.map((d) => d.points)), "Points", { height: plotH });
   const yMax = ya.top;
   const color = new Map(lines.map((l) => [l.id, l.color]));
   const labels = spreadLabels(ends, yMax, plotH, 15);
@@ -292,9 +303,9 @@ export function scenarioChart({ lines, races, rounds, fromRound, width }) {
 
   return Plot.plot({
     width, height,
-    marginLeft: ya.marginLeft, marginRight: 90, marginBottom: 30, marginTop: 20,
+    marginLeft: ya.marginLeft, marginRight: 90, marginBottom: 30 + TITLE_ROOM, marginTop: 20,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
-    x: { domain: [rounds[0], rounds.at(-1)], label: null, ticks: roundTicks(rounds, width - 90 - ya.marginLeft), tickFormat: (d) => (d === 0 ? "Start" : d), tickSize: 0, tickPadding: 8 },
+    x: { domain: [rounds[0], rounds.at(-1)], ticks: roundTicks(rounds, width - 90 - ya.marginLeft), tickFormat: (d) => (d === 0 ? "Start" : d), tickSize: 0, tickPadding: 8, ...xTitle("Round", 30 + TITLE_ROOM) },
     y: ya.y,
     marks,
   });

@@ -1,6 +1,6 @@
 // Charts and helpers for the Drivers page.
 import * as Plot from "@observablehq/plot";
-import { cssVar, yAxis } from "./charts.js";
+import { cssVar, yAxis, yTitle, xTitle, TITLE_ROOM } from "./charts.js";
 import { fmtPts } from "./format.js";
 
 const OUT_NAME = { Ret: "Retired", NC: "Not classified", DSQ: "Disqualified" };
@@ -40,7 +40,7 @@ export function seasonsChart({ rows, selected, width, onpick }) {
   const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
   const per = (width - 54) / years.length;
   const height = 250;
-  const ya = yAxis(Math.max(1, ...rows.map((d) => d.points)), "pts", { height: height - 50 });
+  const ya = yAxis(Math.max(1, ...rows.map((d) => d.points)), "Points", { height: height - 50 });
   const fade = (d) => (selected && d.season !== selected ? 0.3 : 1);
 
   const marks = [
@@ -99,10 +99,10 @@ export function shareChart({ rows, selected, width }) {
     })),
   ];
   return Plot.plot({
-    width, height: 170, marginLeft: 44, marginRight: 10, marginTop: 12, marginBottom: 28,
+    width, height: 170, marginLeft: 44 + TITLE_ROOM, marginRight: 10, marginTop: 12, marginBottom: 28,
     style: style(t),
     x: { type: "point", domain: years, label: null, ticks: yearTicks(years, width - 54), tickSize: 0, tickPadding: 8, padding: 0.5 },
-    y: { domain: [0, 100], ticks: [0, 50, 100], tickFormat: (d) => `${d}%`, label: null, tickSize: 0 },
+    y: { domain: [0, 100], ticks: [0, 50, 100], tickFormat: (d) => `${d}%`, tickSize: 0, ...yTitle("Share", 44 + TITLE_ROOM) },
     marks,
   });
 }
@@ -113,7 +113,7 @@ export function compareChart({ a, b, width }) {
   const series = (s) => s.by_round.rounds.map((r, i) => ({ season: s.season, round: r, points: s.by_round.points[i] })).filter((d) => d.points != null);
   const da = series(a);
   const db = b ? series(b) : [];
-  const ya = yAxis(Math.max(1, ...da.map((d) => d.points), ...db.map((d) => d.points)), "pts", { height: 244 });
+  const ya = yAxis(Math.max(1, ...da.map((d) => d.points), ...db.map((d) => d.points)), "Points", { height: 244 });
   const yMax = ya.top;
   const xMax = Math.max(...da.map((d) => d.round), ...db.map((d) => d.round), 1);
   const ends = [da.at(-1), db.at(-1)].filter(Boolean);
@@ -144,9 +144,9 @@ export function compareChart({ a, b, width }) {
     Plot.tip([...da, ...db], Plot.pointer({ x: "round", y: "points", title: (d) => `${d.season}, round ${d.round}\n${fmtPts(d.points)} pts` })),
   );
   return Plot.plot({
-    width, height: 300, marginLeft: ya.marginLeft, marginRight: 84, marginTop: 26, marginBottom: 30,
+    width, height: 300 + TITLE_ROOM, marginLeft: ya.marginLeft, marginRight: 84, marginTop: 26, marginBottom: 30 + TITLE_ROOM,
     style: style(t),
-    x: { domain: [1, xMax], label: null, tickSize: 0, tickPadding: 8, ticks: Math.min(xMax, Math.floor(width / 40)), tickFormat: "d" },
+    x: { domain: [1, xMax], tickSize: 0, tickPadding: 8, ticks: Math.min(xMax, Math.floor(width / 40)), tickFormat: "d", ...xTitle("Round", 30 + TITLE_ROOM) },
     y: ya.y,
     marks,
   });
@@ -187,7 +187,7 @@ export function finishChart({ races, width, height = FLOW_HEIGHT, split, onpick 
 
   const per = (width - 50) / Math.max(1, bars.length);
   const marginTop = FLOW_TOP, marginBottom = 28;
-  const ya = yAxis(Math.max(1, ...bars.map((d) => d.n)), "races", { height: height - marginTop - marginBottom });
+  const ya = yAxis(Math.max(1, ...bars.map((d) => d.n)), "Races", { height: height - marginTop - marginBottom });
   const name = (d) => (d.parts ? "Not classified" : d.pos ? `P${d.pos}` : OUT_NAME[d.k]);
   const svg = Plot.plot({
     width, height, marginLeft: ya.marginLeft, marginRight: 10, marginTop, marginBottom,
