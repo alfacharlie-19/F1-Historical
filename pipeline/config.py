@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -167,3 +168,15 @@ def team_colors(config_dir: Path = CONFIG_DIR) -> list[dict]:
         out.append({"constructor_id": r["constructor_id"], "season_from": int(r["season_from"]),
                     "season_to": int(r["season_to"]), "hex": r["hex"].upper()})
     return out
+
+
+def track_maps(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
+    """Outlines per F1DB circuit layout, from track_maps.json (written by pipeline/track_maps.py)."""
+    path = config_dir / "track_maps.json"
+    if not path.exists():
+        return {}
+    layouts = json.loads(path.read_text())["layouts"]
+    for lid, m in layouts.items():
+        if m.get("source") not in ("fastf1", "open") or not m.get("d") or len(m.get("view", [])) != 2:
+            raise ValueError(f"track_maps.json: bad outline for {lid}")
+    return layouts

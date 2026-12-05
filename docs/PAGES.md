@@ -21,10 +21,10 @@ Global: shared top nav on every page. Points are always shown as scored in that 
 
 ## Race detail
 - **Purpose:** What happened in a single race? Drill-down from Season, also in nav
-- **Shows:** Circuit info, track layout (2018+ only), quali → grid → finish table with positions gained/lost and points earned, DNF list with reasons
+- **Shows:** Circuit info, track map of the layout raced that year, quali → grid → finish table with positions gained/lost and points earned, DNF list with reasons
 - **Filters:** Season, race
 - **Data:** races, circuits, qualifying, race results (grid, position, reasonRetired, points), FastF1 layout SVGs
-- **Notes:** Layouts pre-generated from FastF1 per circuit-season, 2018+. No map before 2018.
+- **Notes:** One outline per F1DB circuit layout, in `config/track_maps.json`, written by `pipeline/track_maps.py`. Layouts raced since 2018 are traced from FastF1 position data, which also covers older races on the same layout; layouts not raced since 2018 use the open f1-circuits outline when its length matches. Other older layouts show no map. Lap length and turns are the layout's, not the circuit's current ones.
 
 ## Driver profile
 - **Purpose:** How good was this driver across their career?

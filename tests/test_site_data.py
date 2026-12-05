@@ -103,3 +103,35 @@ def test_export_writes_season_and_race_files(con, tmp_path):
     assert [x["id"] for x in mercedes["lineage"]][-2:] == ["brawn", "mercedes"]
     index = json.loads((site / "constructors.json").read_text())
     assert any(x["id"] == "mclaren" for x in index["constructors"])
+
+    # Track maps follow the layout raced that year, and so do lap length and turns.
+    abu18 = json.loads((site / "race" / "2018-21.json").read_text())
+    abu24 = json.loads((site / "race" / "2024-24.json").read_text())
+    assert abu18["circuit"]["layout"] == "yas-marina-1" and abu18["circuit"]["turns"] == 21
+    assert abu24["circuit"]["layout"] == "yas-marina-2" and abu24["circuit"]["turns"] == 16
+    assert abu18["map"]["source"] == abu24["map"]["source"] == "fastf1"
+    assert abu18["map"]["d"] != abu24["map"]["d"]
+    assert json.loads((site / "race" / "1984-16.json").read_text())["map"]["source"] == "open"
+    assert json.loads((site / "race" / "1950-01.json").read_text())["map"] is None
+
+
+def test_track_maps_config_is_well_formed():
+    maps = config.track_maps()
+    assert maps, "config/track_maps.json is missing or empty"
+    for lid, m in maps.items():
+        w, h = m["view"]
+        assert max(w, h) == 1000 and min(w, h) > 0, lid
+        assert m["d"].startswith("M") and m["d"].endswith("Z"), lid
+        assert ("start" in m) == (m["source"] == "fastf1"), lid
+
+
+@needs_f1db
+def test_every_layout_raced_since_2018_has_a_traced_map(con):
+    maps = config.track_maps()
+    raced = {r[0] for r in con.execute(
+        "SELECT DISTINCT circuit_layout_id FROM core.race WHERE season >= 2018 AND is_completed"
+    ).fetchall()}
+    assert not raced - maps.keys()
+    assert all(maps[lid]["source"] == "fastf1" for lid in raced)
+    known = {r[0] for r in con.execute("SELECT circuit_layout_id FROM core.circuit_layout").fetchall()}
+    assert maps.keys() <= known
