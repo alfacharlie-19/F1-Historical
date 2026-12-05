@@ -75,7 +75,10 @@
     </p>
   {/if}
   <p>
-    Data from <a href="https://github.com/f1db/f1db">F1DB</a> (CC BY 4.0). Points are recalculated
+    Data from <a href="https://github.com/f1db/f1db">F1DB</a> (CC BY 4.0). Track outlines from
+    Formula 1 timing data via <a href="https://github.com/theOehrly/Fast-F1">FastF1</a>, and from
+    <a href="https://github.com/bacinger/f1-circuits">f1-circuits</a> (MIT, © 2019-2025 Tomislav
+    Bacinger) for circuits not raced since 2018. Points are recalculated
     with each season's scoring rules. This is an unofficial site, not affiliated with Formula 1
     or the FIA.
   </p>

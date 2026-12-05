@@ -281,6 +281,10 @@ A row of figures in one card, divided by hairlines: a Title kicker, a Stat numbe
 ### Charts
 Observable Plot, styled to match: 12px Archivo with tabular figures in Ink Secondary, Hairline gridlines, an Ink Tertiary zero rule. Highlighted series are 2px lines in their (readable) team colour, with the second driver of a team dashed; every other series is a 1px Muted Series line. Lines end in a 4px dot with a Sheet ring and a bold "VER 395.5" label. On hover, other series fade to 15% opacity. In Scenarios, real results are solid and planned results dashed, split by a dotted rule. Race flags sit along the x-axis.
 
+### Track maps
+
+Race pages show the outline of the layout raced that year in a flat card beside the title: a 3px Ink line with round joins, 180px tall, and a short 2.5px Ink tick across the track at the start/finish line where the source gives one. Timing Red stays for selection, so the tick is Ink. A one-line 0.78rem Ink Tertiary caption names the outline's source. A layout with no outline keeps the dashed placeholder box with the note "No map for this layout yet."
+
 ### Tags
 Small inline labels (0.75rem, 500 weight, 3px radius, Control Rule border, Ink Secondary). The current variant fills with Timing Red.
 

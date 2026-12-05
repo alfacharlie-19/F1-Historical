@@ -33,6 +33,17 @@ Tests: `uv run pytest`. The last test runs the full build when an F1DB download 
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`. It rebuilds the data from the F1DB release named in `data/manifest.json`, runs `pytest` with that download, fails if the committed `data/site/` or `data/VALIDATION.md` differ from the rebuild (other than `built_at`), and runs `npm test` and `npm run build` in `site/`.
 
+## Track maps
+
+Race pages draw the outline of the circuit layout raced that year, from `config/track_maps.json`. The build only reads that file. It's written by a separate script, run by hand when a new circuit or layout appears:
+
+```bash
+uv run --group maps python -m fastf1 auth f1tv --authenticate   # F1TV sign-in, lasts about four days
+uv run --group maps python -m pipeline.track_maps
+```
+
+Layouts raced since 2018 are traced from [FastF1](https://github.com/theOehrly/Fast-F1) position data, which needs an F1TV Access account or higher. Layouts not raced since 2018 use [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT) when the outline's length matches F1DB's. The script only adds missing layouts; `--redo <layout ids>` draws some again, and `--open-only` skips FastF1. FastF1 is in the optional `maps` dependency group, so CI never installs it. Its cache goes to `raw/fastf1/`. Then rebuild the data.
+
 ## Running the site
 
 Needs Node 24. The site is Vite + Svelte + Observable Plot in `site/`, and reads `data/site/` through the `site/public/data` symlink.
@@ -62,7 +73,8 @@ Every point is recomputed from these files; F1DB's own points are used only to c
 | `config/team_colors.csv` | Team colour per constructor and season range |
 | `config/overrides.yaml` | Hand corrections applied on top of F1DB when it is slow or wrong |
 | `config/known_discrepancies.yaml` | Accepted differences from F1DB, each with a reason |
+| `config/track_maps.json` | Track outlines per circuit layout (generated, see Track maps) |
 
 ## Data attribution
 
-Data from [F1DB](https://github.com/f1db/f1db), licensed CC BY 4.0. This project is unofficial and not associated with Formula 1 companies. Non-championship races aren't in F1DB, so they're never counted. The Indianapolis 500 (1950-1960) counts for the drivers' championship, as it did at the time, and never for constructors.
+Data from [F1DB](https://github.com/f1db/f1db), licensed CC BY 4.0. Track outlines are traced from Formula 1 timing data through FastF1, or come from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT licence, Copyright (c) 2019-2025 Tomislav Bacinger). This project is unofficial and not associated with Formula 1 companies. Non-championship races aren't in F1DB, so they're never counted. The Indianapolis 500 (1950-1960) counts for the drivers' championship, as it did at the time, and never for constructors.

@@ -90,6 +90,12 @@ def build(con: duckdb.DuckDBPyConnection, f1db_path: Path, cfg: Config) -> None:
     )
     con.execute(
         """
+        CREATE OR REPLACE TABLE core.circuit_layout AS
+        SELECT id AS circuit_layout_id, circuit_id, length, turns FROM f1db.circuit_layout
+        """
+    )
+    con.execute(
+        """
         CREATE OR REPLACE TABLE core.country AS
         SELECT id AS country_id, alpha2_code, alpha3_code, name, demonym FROM f1db.country
         """

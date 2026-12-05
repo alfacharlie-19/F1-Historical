@@ -78,6 +78,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
         shutil.rmtree(site)
     colors = Colors(config.team_colors())
     cfg = config.load()
+    track_maps = config.track_maps()
 
     races = _rows(
         con,
@@ -86,10 +87,12 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                r.grand_prix_name, r.official_name, r.laps, r.scheduled_laps, r.is_indy500,
                r.has_sprint, r.is_completed, r.era_id, r.circuit_id, c.name AS circuit,
                c.full_name AS circuit_full_name, c.place_name, c.type AS circuit_type,
-               c.length AS circuit_length, c.turns AS circuit_turns,
+               r.circuit_layout_id, coalesce(l.length, c.length) AS circuit_length,
+               coalesce(l.turns, c.turns) AS circuit_turns,
                co.name AS country, lower(co.alpha2_code) AS country_code
         FROM core.race r
         JOIN core.circuit c USING (circuit_id)
+        LEFT JOIN core.circuit_layout l USING (circuit_layout_id)
         LEFT JOIN core.country co ON co.country_id = c.country_id
         ORDER BY r.season, r.round
         """,
@@ -301,7 +304,8 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                             "full_name": r["circuit_full_name"], "place": r["place_name"],
                             "country": r["country"], "cc": r["country_code"],
                             "type": r["circuit_type"], "length_km": r["circuit_length"],
-                            "turns": r["circuit_turns"]},
+                            "turns": r["circuit_turns"], "layout": r["circuit_layout_id"]},
+                "map": track_map(track_maps, r["circuit_layout_id"]),
                 "prev": srows[i - 1]["round"] if i > 0 else None,
                 "next": srows[i + 1]["round"] if i + 1 < len(srows) else None,
                 "results": {
@@ -336,6 +340,14 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                   "reason": era_reasons.get(e["era_id"])} for e in eras],
         "seasons": season_index,
     })
+
+
+def track_map(maps: dict[str, dict], layout_id: str | None) -> dict | None:
+    """The outline for a race's layout, as the Race page draws it, or None."""
+    m = maps.get(layout_id)
+    if m is None:
+        return None
+    return {k: m[k] for k in ("source", "view", "d", "start", "dir") if k in m}
 
 
 def points_system(season: int) -> str:

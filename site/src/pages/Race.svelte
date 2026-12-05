@@ -40,6 +40,9 @@
       : "",
   );
 
+  // Track outlines are drawn in a 1000-unit box (see pipeline/track_maps.py).
+  const PAD = 40, TICK = 32;
+
   const gained = (a, b) => (a == null || b == null ? null : a - b);
   function delta(n) {
     if (n == null) return "";
@@ -145,9 +148,26 @@
           {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
         </p>
       </div>
-      <aside class="map" aria-label="Track map">
-        <p class="note">{year >= 2018 ? "Track maps for 2018 onwards aren't added yet." : "Track maps start from 2018."}</p>
-      </aside>
+      {#if race.map}
+        {@const m = race.map}
+        <figure class="map drawn">
+          <svg viewBox={`${-PAD} ${-PAD} ${m.view[0] + 2 * PAD} ${m.view[1] + 2 * PAD}`} role="img"
+               aria-label={`Track map of ${race.circuit.full_name} as raced in ${year}${m.start ? ", start/finish line marked" : ""}`}>
+            <path d={m.d} />
+            {#if m.start}
+              <line class="start" x1={m.start[0] - m.dir[1] * TICK} y1={m.start[1] + m.dir[0] * TICK}
+                    x2={m.start[0] + m.dir[1] * TICK} y2={m.start[1] - m.dir[0] * TICK} />
+            {/if}
+          </svg>
+          <figcaption class="note">
+            Outline from {m.source === "fastf1" ? "FastF1 timing data" : "f1-circuits"}.
+          </figcaption>
+        </figure>
+      {:else}
+        <aside class="map" aria-label="Track map">
+          <p class="note">No map for this layout yet.</p>
+        </aside>
+      {/if}
     </div>
 
     {#if !race.completed}
@@ -283,6 +303,14 @@
     border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 16px; text-align: center;
   }
   .map .note { margin: 0; }
+  .map.drawn {
+    margin: 0; flex-direction: column; gap: 8px; border: 1px solid var(--line);
+    background: var(--surface); padding: 14px 16px 10px;
+  }
+  .map svg { width: 100%; height: 180px; display: block; }
+  .map path { fill: none; stroke: var(--text); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .map .start { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .map figcaption { margin: 0; font-size: 0.78rem; }
   @media (max-width: 720px) { .map { flex-basis: 100%; min-height: 0; padding: 12px; } }
   .tabs { margin-bottom: 14px; }
   /* The classification needs the full width; the side cards sit in a row beneath it. */

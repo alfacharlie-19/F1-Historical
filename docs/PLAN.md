@@ -87,7 +87,7 @@ One GitHub Action rebuilds the entire dataset from the newest F1DB release whene
 5. **Diff.** Compare with the last published data and write a changelog line per change, used as the commit message.
 6. **Publish.** Commit `data/`; GitHub Pages redeploys. On failure the Action opens a GitHub issue.
 
-**Track layouts (separate, occasional step):** a script uses FastF1 position data to draw one SVG per circuit-season from 2018 on and commits them to the repo. It runs when a new circuit or layout appears, not on every update, so the F1TV login FastF1 now needs never goes into the scheduled Action. Races before 2018 get no map.
+**Track layouts (separate, occasional step):** `pipeline/track_maps.py` draws one outline per F1DB circuit layout into `config/track_maps.json`, which is committed and read by the normal build. Layouts raced since 2018 are traced from FastF1 position data (the fastest qualifying lap at the latest race on that layout); layouts not raced since 2018 fall back to the MIT-licensed [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) outlines when the length matches F1DB's. It runs when a new circuit or layout appears, not on every update, so the F1TV login FastF1 now needs never goes into the scheduled Action.
 
 **Current-season calendar:** the same post-race rebuild writes the full current-season schedule (completed and upcoming rounds, circuit, date, sprint flag). It feeds the Season page calendar and the "next race" card on Home, with no separate maintenance.
 
@@ -192,7 +192,7 @@ Each phase lands as its own pull request and ends with something usable.
 - Page list is final and lives in [PAGES.md](PAGES.md): Home, Season overview, Race detail, Driver profile, Constructor profile, Era comparison, All-time leaderboards, Head-to-head. All eight get built; no v1 split.
 - No era filter on Season or Race pages (the season implies the era; era only narrows the season picker).
 - Points always shown as scored; era-adjusted points dropped (see section 5).
-- Track layouts 2018 on only, pre-generated from FastF1.
+- Track layouts pre-generated per circuit layout: FastF1 for layouts raced since 2018, open outlines for some older ones (revised 5 December 2026).
 - Team colour per constructor-season in config; logos for recent teams only; flags from country codes.
 - Current-season calendar on Season, "next race" card on Home, both from the normal post-race rebuild.
 
@@ -212,7 +212,7 @@ Built against F1DB v2026.22.0. Recomputed points match F1DB's official standings
 
 - **Constructor lineage:** answered 2 December 2026: yes. `constructor_chronology` (217 rows) lists each team's line with year ranges, e.g. Minardi → Toro Rosso → AlphaTauri → RB → Racing Bulls. Loaded as `core.constructor_chronology`.
 - **Upcoming calendar:** answered 2 December 2026: yes for the current season. F1DB v2026.22.0 already lists round 23 before it has run. Still to see: whether next season's calendar appears before its first race.
-- **FastF1 auth:** confirm the F1TV login FastF1 needs since October 2026 still gives position data for track outlines, before the Race detail map.
+- **FastF1 auth:** answered 5 December 2026: yes. FastF1 3.10 signs in with an F1TV account (`python -m fastf1 auth f1tv --authenticate`, token lasts about four days) and position data loads for track outlines.
 
 ## Phase 2 notes (2 December 2026)
 
