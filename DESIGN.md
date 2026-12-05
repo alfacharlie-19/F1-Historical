@@ -213,7 +213,7 @@ Stat tiles sit in one card divided by hairlines: six across, three under 900px, 
 
 Spacing steps observed: 4, 8, 10, 14, 16, 20, 24, 32px. Controls wrap with a 12px × 26px gap, toggle groups sitting side by side are 32px apart, and section heads sit 14px above their content.
 
-Home is the exception to the stack: a board and rail under the hero. The board (1.7fr) holds the Last Race and Next Race cards side by side; the rail (1fr) holds ruled sections for the current season's leaders and last year's champions. Under 900px the rail drops below the board with its two sections side by side; under 640px everything stacks. Options that were compared are in `design-explorations/home-opener.html` and `home-layout.html`.
+Home is the exception to the stack: a board and rail under the hero. The board (1.7fr) holds the Last Race and Next Race cards side by side; the rail (1fr) holds ruled sections for the current season's leaders and last year's champions. Board and rail share one height: the race cards stretch to the rail, and the rail closes on a Hairline level with the cards' bottom edge, so both columns start and end on the same lines. Under 900px the rail drops below the board with its two sections side by side; under 640px everything stacks. Options that were compared are in `design-explorations/home-opener.html` and `home-layout.html`.
 
 Desktop comes first. On phones, the nav collapses into a "Menu" button below 820px, wide tables and the results matrix scroll sideways inside `.table-wrap`, and the results matrix keeps the driver column sticky.
 
