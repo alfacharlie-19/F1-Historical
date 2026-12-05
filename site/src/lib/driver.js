@@ -11,6 +11,7 @@ function theme() {
   return {
     text: cssVar("--text"), text2: cssVar("--text-2"), text3: cssVar("--text-3"),
     grid: cssVar("--line"), muted: cssVar("--muted-series"), surface: cssVar("--surface"),
+    good: cssVar("--good"), bad: cssVar("--bad"),
   };
 }
 const style = (t) => ({ color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" });
@@ -152,50 +153,71 @@ export function compareChart({ a, b, width }) {
 }
 
 /**
- * How often the driver finished in each position, plus non-classified results. One hue,
- * ordinal: wins darkest, podiums, other finishes light; retirements in the muted grey.
+ * How often the driver finished in each position, plus non-classified results. Each bar is
+ * stacked by `split` (see makeSplit), the same colouring the start-to-finish flow uses.
+ * Clicking a bar calls onpick({ title, races }).
  */
-export function finishChart({ races, width }) {
+export function finishChart({ races, width, height = FLOW_HEIGHT, split, onpick }) {
   const t = theme();
   const ran = races.filter(started);
   const maxF = Math.max(0, ...ran.map((r) => r.f ?? 0));
   const OUT = [["NC", "NC"], ["DNF", "Ret"], ["DSQ", "DSQ"]];
-  const counts = new Map();
-  for (let p = 1; p <= maxF; p++) counts.set(String(p), 0);
-  for (const [, label] of OUT) counts.set(label, 0);
-  for (const r of ran) {
-    const k = r.f ? String(r.f) : OUT.find(([s]) => s === r.s)?.[1] ?? "Ret";
-    counts.set(k, (counts.get(k) ?? 0) + 1);
-  }
-  let data = [...counts].map(([k, n]) => ({ k, n, pos: Number(k) || null })).filter((d) => d.pos || d.n);
+  const keyOf = (r) => (r.f ? String(r.f) : OUT.find(([s]) => s === r.s)?.[1] ?? "Ret");
+  const keys = [...Array.from({ length: maxF }, (_, i) => String(i + 1)), ...OUT.map(([, l]) => l)];
+  const groups = new Map(keys.map((k) => [k, []]));
+  for (const r of ran) groups.get(keyOf(r)).push(r);
+  let bars = keys.map((k) => ({ k, pos: Number(k) || null, races: groups.get(k) })).filter((d) => d.pos || d.races.length);
   // On narrow charts the non-finishers share one bar, so their labels don't collide.
-  const outs = data.filter((d) => !d.pos);
-  if (outs.length > 1 && (width - 50) / data.length < 26) {
-    data = [...data.filter((d) => d.pos), { k: "Out", n: outs.reduce((s, d) => s + d.n, 0), pos: null, parts: outs }];
+  const outs = bars.filter((d) => !d.pos);
+  if (outs.length > 1 && (width - 50) / bars.length < 26)
+    bars = [...bars.filter((d) => d.pos), { k: "Out", pos: null, races: outs.flatMap((d) => d.races), parts: outs }];
+  for (const b of bars) b.n = b.races.length;
+
+  // One stacked segment per bar and split, in split order.
+  const segs = [];
+  for (const b of bars) {
+    const m = new Map();
+    for (const r of b.races) {
+      const s = split(r);
+      if (!m.has(s.id)) m.set(s.id, { k: b.k, n: 0, color: s.color, order: s.order, label: s.label });
+      m.get(s.id).n++;
+    }
+    segs.push(...[...m.values()].sort((a, c) => a.order - c.order));
   }
-  const fill = (d) =>
-    d.pos === 1 ? t.text : d.pos && d.pos <= 3 ? mix(t.surface, t.text, 0.62) : d.pos ? mix(t.surface, t.text, 0.25) : t.muted;
-  const per = (width - 50) / Math.max(1, data.length);
-  const ya = yAxis(Math.max(1, ...data.map((d) => d.n)), "races", { height: 174 });
-  return Plot.plot({
-    width, height: 220, marginLeft: ya.marginLeft, marginRight: 10, marginTop: 18, marginBottom: 28,
+
+  const per = (width - 50) / Math.max(1, bars.length);
+  const marginTop = FLOW_TOP, marginBottom = 28;
+  const ya = yAxis(Math.max(1, ...bars.map((d) => d.n)), "races", { height: height - marginTop - marginBottom });
+  const name = (d) => (d.parts ? "Not classified" : d.pos ? `P${d.pos}` : OUT_NAME[d.k]);
+  const svg = Plot.plot({
+    width, height, marginLeft: ya.marginLeft, marginRight: 10, marginTop, marginBottom,
     style: style(t),
-    x: { type: "band", domain: data.map((d) => d.k), label: null, tickSize: 0, tickPadding: 8, padding: 0.15,
-         ticks: data.filter((d, i) => !d.pos || per >= 18 || d.pos === 1 || d.pos % 5 === 0).map((d) => d.k) },
+    x: { type: "band", domain: bars.map((d) => d.k), label: null, tickSize: 0, tickPadding: 8, padding: 0.18,
+         ticks: bars.filter((d) => !d.pos || per >= 18 || d.pos === 1 || d.pos % 5 === 0).map((d) => d.k) },
     y: ya.y,
     marks: [
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
-      Plot.barY(data, { x: "k", y: "n", fill }),
+      Plot.barY(segs, { x: "k", y: "n", fill: "color", order: null, insetTop: 0.5 }),
       Plot.ruleY([0], { stroke: t.text3 }),
-      per >= 18 ? Plot.text(data.filter((d) => d.n), { x: "k", y: "n", text: "n", dy: -7, fontSize: 12, fill: t.text2 }) : null,
-      Plot.tip(data, Plot.pointerX({
+      per >= 18 ? Plot.text(bars.filter((d) => d.n), { x: "k", y: "n", text: "n", dy: -7, fontSize: 12, fill: t.text2 }) : null,
+      Plot.tip(bars, Plot.pointerX({
         x: "k", y: "n",
-        title: (d) => d.parts
-          ? `Not classified: ${d.n}\n${d.parts.map((p) => `${OUT_NAME[p.k]} ${p.n}`).join(", ")}`
-          : `${d.pos ? `P${d.pos}` : OUT_NAME[d.k]}: ${d.n} race${d.n === 1 ? "" : "s"}`,
+        title: (d) => {
+          const parts = segs.filter((s) => s.k === d.k);
+          const head = d.parts
+            ? `Not classified: ${d.n}\n${d.parts.map((p) => `${OUT_NAME[p.k]} ${p.n}`).join(", ")}`
+            : `${name(d)}: ${d.n} race${d.n === 1 ? "" : "s"}`;
+          return parts.length > 1 ? `${head}\n${parts.map((p) => `${p.label} ${p.n}`).join(", ")}` : head;
+        },
       })),
     ],
   });
+  svg.style.cursor = "pointer";
+  svg.addEventListener("click", () => {
+    const d = svg.value;
+    if (d) onpick?.({ key: `bar:${d.k}`, title: name(d), races: d.races });
+  });
+  return svg;
 }
 
 // ---- Start to finish flow ----
@@ -215,16 +237,65 @@ export const FINISH_BANDS = [
   { id: "out", label: "Didn't finish", test: () => false },
 ];
 
-/** Group started races into grid band -> finish band links. Races with no known grid are counted apart. */
-export function flowData(races) {
+export const finishBand = (r) => (r.f != null ? FINISH_BANDS.find((b) => b.test(r.f)) : FINISH_BANDS.at(-1));
+
+/** Shared geometry, so the flow and the bar chart line up side by side. */
+export const FLOW_TOP = 26, FLOW_BODY = 300, FLOW_HEIGHT = FLOW_TOP + FLOW_BODY + 28;
+
+/**
+ * How the start-to-finish flow and the finishing-position bars are coloured. Both charts
+ * use the same split, so a colour means the same thing in each. Returns r => { id, label, color, order }.
+ *   ramp: the result band, in one team colour from darkest (win) to palest (outside the points).
+ *   team: the team driven for.
+ *   gain: whether the driver gained or lost places from the grid.
+ */
+export function makeSplit(look, { base, teamOf, teamOrder = [] }) {
+  const t = theme();
+  if (look === "team") {
+    return (r) => {
+      const tm = teamOf(r);
+      const i = tm ? teamOrder.indexOf(tm.constructor_id) : -1;
+      return tm ? { id: tm.constructor_id, label: tm.name ?? tm.label, color: tm.color, order: i < 0 ? 99 : i } : { id: "?", label: "Unknown", color: t.muted, order: 100 };
+    };
+  }
+  if (look === "gain") {
+    const G = {
+      up: { id: "up", label: "Gained places", color: t.good, order: 0 },
+      same: { id: "same", label: "Held position", color: t.text3, order: 1 },
+      down: { id: "down", label: "Lost places", color: t.bad, order: 2 },
+      out: { id: "out", label: "Didn't finish", color: t.muted, order: 3 },
+    };
+    return (r) => {
+      if (r.f == null) return G.out;
+      const g = r.pl ? 99 : r.g;
+      if (g == null || g === r.f) return G.same;
+      return r.f < g ? G.up : G.down;
+    };
+  }
+  const RAMP = {
+    win: mix(base, t.text, 0.38),
+    podium: base,
+    mid: mix(t.surface, base, 0.55),
+    back: mix(t.surface, base, 0.26),
+    out: t.muted,
+  };
+  return (r) => {
+    const b = finishBand(r);
+    return { id: b.id, label: b.label, color: RAMP[b.id], order: FINISH_BANDS.indexOf(b) };
+  };
+}
+
+/** Group started races into grid band -> finish band -> split links. Races with no known grid are counted apart. */
+export function flowData(races, split) {
   const links = new Map();
   let unknown = 0;
   for (const r of races.filter(started)) {
     const g = r.pl ? GRID_BANDS.at(-1) : r.g != null ? GRID_BANDS.find((b) => b.test(r.g)) : null;
     if (!g) { unknown++; continue; }
-    const f = r.f != null ? FINISH_BANDS.find((b) => b.test(r.f)) : FINISH_BANDS.at(-1);
-    const key = `${g.id}>${f.id}`;
-    if (!links.has(key)) links.set(key, { key, from: g.id, to: f.id, races: [] });
+    const f = finishBand(r);
+    const s = split(r);
+    const key = `${g.id}>${f.id}>${s.id}`;
+    if (!links.has(key)) links.set(key, { key, from: g.id, to: f.id, split: s, races: [] });
     links.get(key).races.push(r);
   }
   return { links: [...links.values()], unknown };
