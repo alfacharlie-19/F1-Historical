@@ -7,7 +7,8 @@
 Steps: compare the newest F1DB release tag with data/manifest.json and stop if they
 match. Otherwise build the whole dataset into a work folder (pipeline.build, which runs
 the validation), and only if it passes, replace data/ with the new build and write a
-changelog-style commit message. With no new release, it refreshes `last_checked` in the
+changelog-style commit message, ending with the Jolpica cross-check of the latest
+round (pipeline.jolpica, warning only). With no new release, it refreshes `last_checked` in the
 manifest once every KEEPALIVE_DAYS, so the scheduled workflow has something to commit
 and GitHub doesn't pause it.
 
@@ -26,7 +27,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import build, fetch
+from . import build, fetch, jolpica
 
 ROOT = Path(__file__).resolve().parent.parent
 KEEPALIVE_DAYS = 28
@@ -42,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data", type=Path, default=ROOT / "data")
     ap.add_argument("--raw", type=Path, default=ROOT / "raw")
     ap.add_argument("--work", type=Path, help="folder for the new build (default: a temp folder)")
+    ap.add_argument("--no-jolpica", action="store_true", help="skip the Jolpica cross-check")
     ap.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today(),
                     help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
@@ -82,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         return finish(outputs, "failed", 1)
 
     msg = changelog(data, new)
+    if not args.no_jolpica:
+        msg += "\n" + "\n".join(f"- {line}" for line in jolpica_lines(new))
     message_file.write_text(msg + "\n")
     print("\n" + msg + "\n")
     if args.dry_run:
@@ -93,6 +97,19 @@ def main(argv: list[str] | None = None) -> int:
         replace_outputs(new, data)
         print(f"data/ now holds F1DB {tag}.")
     return finish(outputs, "updated")
+
+
+def jolpica_lines(new: Path) -> list[str]:
+    """The Jolpica cross-check, as changelog lines. Warning only: never stops the update."""
+    try:
+        lines = jolpica.check(new).lines()
+    except Exception as e:
+        lines = [f"Jolpica warning: check didn't run ({type(e).__name__}: {e})"]
+    if os.environ.get("GITHUB_ACTIONS"):
+        for line in lines:
+            if line.startswith("Jolpica warning"):
+                print(f"::warning title=Jolpica cross-check::{line}")
+    return lines
 
 
 def keepalive_due(manifest: dict, today: dt.date) -> bool:

@@ -37,6 +37,8 @@ CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`. I
 
 `.github/workflows/update.yml` keeps `data/` current. It runs at 18:00 UTC on Sunday and every 6 hours from Monday to Thursday, and stops early when the newest F1DB release is the one in `data/manifest.json`. When there's a new release it runs `pipeline.update`, which rebuilds the whole dataset into a work folder and copies it into `data/` only if validation passes. Then the workflow runs `pytest` and the site's tests and build, commits `data/` with a changelog as the commit message, and starts the Pages deploy. If anything fails, nothing is committed and the job opens a GitHub issue (or comments on the one already open).
 
+The changelog ends with a cross-check of the latest round against [Jolpica](https://github.com/jolpica/jolpica-f1) (the Ergast successor): the race and sprint top 10 and every driver's points, matched by car number. Differences are warnings only. Run it by hand with `uv run python -m pipeline.jolpica` (latest round) or `--season 2026 --round 19`.
+
 Run it by hand from the Actions tab ("Update data", then "Run workflow"): tick "Dry run" to build and see the changelog in the run summary without committing, "Force" to rebuild an unchanged release, or give a tag. Locally:
 
 ```bash
