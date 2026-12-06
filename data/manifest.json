@@ -1,12 +1,13 @@
 {
-  "f1db_version": "v2026.22.0",
-  "f1db_sha256": "63baf8bf3c21743f940b8640e14aecc80fe3f4227e9f47b4343571b249e77bf7",
+  "f1db_version": "v2026.23.0",
+  "f1db_sha256": "07ab1ff7725546e0dccb656f374ba4503ec27d66ed4d257d377866a240d993bc",
   "last_race": {
     "season": 2026,
-    "round": 22,
-    "grand_prix_id": "qatar",
-    "date": "2026-11-29"
+    "round": 23,
+    "grand_prix_id": "abu-dhabi",
+    "date": "2026-12-06"
   },
-  "built_at": "2026-12-05T19:43:28+00:00",
-  "validation_ok": true
+  "built_at": "2026-12-06T23:47:15+00:00",
+  "validation_ok": true,
+  "last_checked": "2026-12-06"
 }

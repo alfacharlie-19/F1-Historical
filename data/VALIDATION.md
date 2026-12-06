@@ -1,6 +1,6 @@
 # Validation report
 
-F1DB v2026.22.0. Recomputed points compared with F1DB's official standings for 146 season-championships.
+F1DB v2026.23.0. Recomputed points compared with F1DB's official standings for 146 season-championships.
 
 **Result: pass**
 
