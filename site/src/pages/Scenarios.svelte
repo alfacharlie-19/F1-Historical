@@ -328,7 +328,7 @@
                   {@const avg = avgOn ? averages.get(id) : null}
                   <td>
                     <div class="cellpicks">
-                      <select class="pos" class:set={p?.race?.[id] != null} aria-label={`${d.name}, ${r.name} Grand Prix finish`}
+                      <select class="pos" class:set={p?.race?.[id] != null} aria-label={`${d.name}, ${r.name} finish`}
                         value={p?.race?.[id] ?? ""} onchange={(e) => pick(r.round, "race", id, e.currentTarget.value)}>
                         <option value="">{avg ? `Avg ${fmtPts(avg.race)} pts` : "–"}</option>
                         <option value={0}>No points</option>

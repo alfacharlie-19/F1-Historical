@@ -35,8 +35,8 @@
   const lapLine = $derived(
     race?.laps
       ? `${race.laps} laps` +
-          (race.circuit.length_km ? ` of a ${race.circuit.length_km} km lap` : "") +
-          (race.circuit.turns ? `, ${race.circuit.turns} turns` : "") + "."
+          (race.circuit.length_km ? ` of ${race.circuit.length_km} km` : "") +
+          (race.circuit.turns ? `, ${race.circuit.turns} turns` : "")
       : "",
   );
 
@@ -44,7 +44,7 @@
   // same fixed slot so nothing moves between races. Each track is scaled to cover about the same
   // area (capped by the slot), so a long thin layout doesn't dwarf a compact one, and sits against
   // the slot's right edge, in line with the page.
-  const SLOT_W = 260, SLOT_H = 156, INSET = 8, MAX_AREA = 24000, TICK = 32;
+  const SLOT_W = 260, SLOT_H = 140, INSET = 8, MAX_AREA = 24000, TICK = 32;
   function mapView([w, h]) {
     const s = Math.min((SLOT_W - 2 * INSET) / w, (SLOT_H - 2 * INSET) / h, Math.sqrt(MAX_AREA / (w * h)));
     const vw = SLOT_W / s, vh = SLOT_H / s;
@@ -145,20 +145,16 @@
     </div>
     <div class="head">
       <div class="title">
-        <h1><span class={`fi fi-${race.circuit.cc}`}></span>{race.name} Grand Prix</h1>
-        <p class="crumb"><a href={href(["season", year])}>{year} season</a>, round {race.round} of {race.rounds_total}</p>
-        <p class="sub">{race.official_name}</p>
-        <p class="meta">
-          {race.circuit.full_name}, {race.circuit.place}, {race.circuit.country}.
+        <h1><span class={`fi fi-${race.circuit.cc}`}></span>{race.name}</h1>
+        <p class="when">
           {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.
-          {#if race.laps}{lapLine}{/if}
-          {#if race.circuit.type === "STREET"}<span class="tag">Street circuit</span>{/if}
-          {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
+          <a href={href(["season", year])}>{year} season</a>, round {race.round} of {race.rounds_total}.
         </p>
+        <p class="sub">{race.official_name}</p>
       </div>
-      {#if race.map}
-        {@const m = race.map}
-        <div class="map">
+      <figure class="circuit">
+        {#if race.map}
+          {@const m = race.map}
           <svg viewBox={mapView(m.view)} role="img"
                aria-label={`Track map of ${race.circuit.full_name} as raced in ${year}${m.start ? ", start/finish line marked" : ""}`}>
             <path d={m.d} />
@@ -167,8 +163,19 @@
                     x2={m.start[0] + m.dir[1] * TICK} y2={m.start[1] - m.dir[0] * TICK} />
             {/if}
           </svg>
-        </div>
-      {/if}
+        {/if}
+        <figcaption>
+          <strong>{race.circuit.full_name}</strong>
+          <span>{race.circuit.place}, {race.circuit.country}</span>
+          {#if race.laps || race.circuit.type === "STREET" || race.indy}
+            <span class="facts">
+              {#if race.laps}{lapLine}{/if}
+              {#if race.circuit.type === "STREET"}<span class="tag">Street circuit</span>{/if}
+              {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
+            </span>
+          {/if}
+        </figcaption>
+      </figure>
     </div>
 
     {#if !race.completed}
@@ -293,24 +300,29 @@
     .nav { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; }
     .nav select { min-width: 0; width: 100%; }
   }
-  /* Title and map sit in fixed columns, so a long name wraps inside the title column instead of
-     pushing the map down, and the header is at least as tall as the map slot with or without a map. */
+  /* The race name gets the left column; the circuit (map plus its details) is one block on the
+     right. The map keeps a fixed slot so it doesn't move between races. */
   .head {
-    display: grid; grid-template-columns: minmax(0, 1fr) 260px; align-items: start; gap: 16px 24px;
-    min-height: calc(156px + 36px); padding: 20px 0 16px; /* map slot plus padding (border-box) */
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px 32px;
+    padding: 20px 0 20px;
   }
-  .title { min-width: 0; }
-  .crumb { margin: 8px 0 0; color: var(--text-2); font-weight: 500; }
+  .title { min-width: 0; align-self: center; }
+  h1 { text-wrap: balance; }
   h1 .fi { font-size: 0.8em; margin-right: 12px; }
-  .sub { color: var(--text-2); margin: 6px 0 0; }
-  .meta { color: var(--text-3); font-size: 0.88rem; margin: 4px 0 0; }
-  .map { grid-column: 2; grid-row: 1; }
-  .map svg { width: 260px; height: 156px; display: block; }
-  .map path { fill: none; stroke: var(--text); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .map .start { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .when { margin: 10px 0 0; color: var(--text-2); font-weight: 500; }
+  .sub { color: var(--text-3); font-size: 0.88rem; margin: 4px 0 0; }
+  .circuit { margin: 0; width: 260px; display: flex; flex-direction: column; align-items: end; text-align: right; }
+  .circuit svg { width: 260px; height: 140px; display: block; }
+  .circuit path { fill: none; stroke: var(--text); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .circuit .start { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  figcaption { display: flex; flex-direction: column; gap: 1px; margin-top: 6px; font-size: 0.82rem; color: var(--text-3); line-height: 1.35; }
+  figcaption strong { color: var(--text); font-weight: 600; font-size: 0.88rem; }
+  .facts { font-variant-numeric: tabular-nums; }
+  .facts .tag { margin-left: 6px; }
   @media (max-width: 720px) {
-    .head { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .map { grid-column: 1; grid-row: 2; }
+    .head { grid-template-columns: minmax(0, 1fr); }
+    .circuit { width: 100%; flex-direction: row; align-items: center; text-align: left; gap: 16px; }
+    .circuit svg { width: 160px; height: 96px; flex: none; order: 1; }
   }
   .tabs { margin-bottom: 14px; }
   /* The classification needs the full width; the side cards sit in a row beneath it. */
