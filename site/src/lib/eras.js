@@ -1,7 +1,7 @@
 // Aggregation and charts for the Eras page. eras.json holds one row per driver-season and
 // per constructor-season; everything here sums those rows over a range of years.
 import * as Plot from "@observablehq/plot";
-import { cssVar, withTable } from "./charts.js";
+import { cssVar, withTable, yTitle, TITLE_ROOM } from "./charts.js";
 import { mix, yearTicks } from "./driver.js";
 
 /**
@@ -102,10 +102,10 @@ export function winsShareChart({ conRows, seasons, names, top, width, onpick }) 
   const per = (width - 54) / years.length;
   const inset = per > 12 ? 2 : 0.5;
   const svg = Plot.plot({
-    width, height: 260, marginLeft: 44, marginRight: 10, marginTop: 12, marginBottom: 28,
+    width, height: 260, marginLeft: 44 + TITLE_ROOM, marginRight: 10, marginTop: 12, marginBottom: 28,
     style: { color: t.text2, fontSize: "12px", fontFamily: "var(--font-body)", fontVariantNumeric: "tabular-nums" },
     x: { type: "band", domain: years, label: null, ticks: yearTicks(years, width - 54), tickSize: 0, tickPadding: 8, padding: 0 },
-    y: { domain: [0, 100], ticks: [0, 25, 50, 75, 100], tickFormat: (d) => `${d}%`, label: null, tickSize: 0 },
+    y: { domain: [0, 100], ticks: [0, 25, 50, 75, 100], tickFormat: (d) => `${d}%`, tickSize: 0, ...yTitle("Share of wins", 44 + TITLE_ROOM) },
     marks: [
       Plot.gridY([25, 50, 75, 100], { stroke: t.grid, strokeOpacity: 1 }),
       Plot.rectY(segs, { x: "season", y1: "y1", y2: "y2", fill: "fill", stroke: t.surface, strokeWidth: per > 10 ? 1 : 0.5, insetLeft: inset, insetRight: inset }),
