@@ -23,7 +23,7 @@ This downloads the newest [F1DB](https://github.com/f1db/f1db) release into `raw
 | `data/parquet/mart.season_stats.parquet` | Per season and competitor: starts, wins, poles, podiums, fastest laps, DNFs, final position |
 | `data/site/` | JSON the site reads: `index.json`, `season/<year>.json` (with each season's scoring `rules`), `race/<year>-<round>.json`, `drivers.json` and `driver/<id>.json`, `constructors.json` and `constructor/<id>.json`, `eras.json`, `alltime.json` |
 | `data/VALIDATION.md`, `data/validation.json` | The comparison with official standings |
-| `data/manifest.json` | F1DB version, checksum, last race, build time |
+| `data/manifest.json` | F1DB version, checksum, last race, build time, and `last_checked` (the scheduled update's keepalive date) |
 
 The build exits non-zero if any season's recomputed standings differ from the official ones, unless the season is listed in `config/known_discrepancies.yaml` with a reason. A full rebuild takes about 20 seconds.
 
@@ -32,6 +32,26 @@ Options: `--tag v2026.22.0` builds a specific release; `--f1db path/to/f1db.db` 
 Tests: `uv run pytest`. The last test runs the full build when an F1DB download is in `raw/`. The scenario planner's tests run with `npm test` in `site/` and read `data/site/`, so build the data first.
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`. It rebuilds the data from the F1DB release named in `data/manifest.json`, runs `pytest` with that download, fails if the committed `data/site/` or `data/VALIDATION.md` differ from the rebuild (other than `built_at`), and runs `npm test` and `npm run build` in `site/`.
+
+## Automatic updates
+
+`.github/workflows/update.yml` keeps `data/` current. It runs at 18:00 UTC on Sunday and every 6 hours from Monday to Thursday, and stops early when the newest F1DB release is the one in `data/manifest.json`. When there's a new release it runs `pipeline.update`, which rebuilds the whole dataset into a work folder and copies it into `data/` only if validation passes. Then the workflow runs `pytest` and the site's tests and build, commits `data/` with a changelog as the commit message, and starts the Pages deploy. If anything fails, nothing is committed and the job opens a GitHub issue (or comments on the one already open).
+
+Run it by hand from the Actions tab ("Update data", then "Run workflow"): tick "Dry run" to build and see the changelog in the run summary without committing, "Force" to rebuild an unchanged release, or give a tag. Locally:
+
+```bash
+uv run python -m pipeline.update --dry-run          # build the newest release, print the changelog, leave data/ alone
+uv run python -m pipeline.update --force --dry-run  # same, even when data/ is already on the newest release
+uv run python -m pipeline.update                    # update data/ for real (then commit it yourself)
+```
+
+GitHub pauses scheduled workflows after 60 days with no repository activity. To stop that during the off-season, the job writes today's date to `last_checked` in `data/manifest.json` and commits it whenever 28 days pass without a new release. If the schedule is paused anyway, re-enable it in the Actions tab ("Update data", then "Enable workflow") or with:
+
+```bash
+gh workflow enable update.yml
+```
+
+The job pushes straight to `main` with the workflow token (its `permissions:` block asks for write access), so if you add branch protection to `main` later, let the Actions bot push. Track maps are not part of it: the F1TV login never goes into this workflow.
 
 ## Track maps
 

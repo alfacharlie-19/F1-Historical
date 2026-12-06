@@ -68,6 +68,12 @@ def main(argv: list[str] | None = None) -> int:
         "built_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "validation_ok": report.ok,
     }
+    # Kept from the previous build: the scheduled update's keepalive date (pipeline.update).
+    old_manifest = out / "manifest.json"
+    if old_manifest.exists():
+        last_checked = json.loads(old_manifest.read_text()).get("last_checked")
+        if last_checked:
+            manifest["last_checked"] = last_checked
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     export.run(con, out, manifest)
     (out / "validation.json").write_text(json.dumps(report.to_dict(), indent=2) + "\n")
