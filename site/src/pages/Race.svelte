@@ -159,8 +159,10 @@
                aria-label={`Track map of ${race.circuit.full_name} as raced in ${year}${m.start ? ", start/finish line marked" : ""}`}>
             <path d={m.d} />
             {#if m.start}
-              <line class="start" x1={m.start[0] - m.dir[1] * TICK} y1={m.start[1] + m.dir[0] * TICK}
-                    x2={m.start[0] + m.dir[1] * TICK} y2={m.start[1] - m.dir[0] * TICK} />
+              {#each ["start-halo", "start"] as cls}
+                <line class={cls} x1={m.start[0] - m.dir[1] * TICK} y1={m.start[1] + m.dir[0] * TICK}
+                      x2={m.start[0] + m.dir[1] * TICK} y2={m.start[1] - m.dir[0] * TICK} />
+              {/each}
             {/if}
           </svg>
         {/if}
@@ -314,6 +316,9 @@
   .circuit { margin: 0; width: 260px; display: flex; flex-direction: column; align-items: end; text-align: right; }
   .circuit svg { width: 260px; height: 140px; display: block; }
   .circuit path { fill: none; stroke: var(--text); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  /* A paper-coloured underlay breaks the track either side of the start/finish tick so the tick
+     stays visible where it crosses the line. */
+  .circuit .start-halo { stroke: var(--bg); stroke-width: 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .circuit .start { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   figcaption { display: flex; flex-direction: column; gap: 1px; margin-top: 6px; font-size: 0.82rem; color: var(--text-3); line-height: 1.35; }
   figcaption strong { color: var(--text); font-weight: 600; font-size: 0.88rem; }
