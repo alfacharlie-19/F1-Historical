@@ -1,0 +1,144 @@
+name: Update data
+
+# Rebuilds data/ from the newest F1DB release and commits it. See "Automatic updates"
+# in the README. GitHub pauses scheduled workflows after 60 days with no repository
+# activity; the keepalive commit (last_checked in data/manifest.json, once every 28 days
+# without a new release) prevents that. To re-enable a paused schedule: Actions tab >
+# "Update data" > "Enable workflow", or `gh workflow enable update.yml`.
+#
+# Never add the FastF1 / F1TV login here: track maps (pipeline/track_maps.py) stay a
+# separate manual step.
+
+on:
+  schedule:
+    # Every 6 hours from Sunday evening to Thursday (UTC).
+    - cron: "0 18 * * 0"
+    - cron: "0 */6 * * 1-4"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build and report, but commit nothing and open no issue"
+        type: boolean
+        default: false
+      force:
+        description: "Rebuild even if data/ already has the latest F1DB release"
+        type: boolean
+        default: false
+      tag:
+        description: "F1DB release tag (blank for the latest)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write # commit data/
+  issues: write   # report a failed update
+  actions: write  # start the Pages deploy (pushes made with GITHUB_TOKEN don't trigger it)
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Check F1DB and rebuild if there's a new release
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          FORCE: ${{ inputs.force }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          args=(--work "$RUNNER_TEMP/update")
+          [[ "$DRY_RUN" == "true" ]] && args+=(--dry-run)
+          [[ "$FORCE" == "true" ]] && args+=(--force)
+          [[ -n "$TAG" ]] && args+=(--tag "$TAG")
+          uv run python -m pipeline.update "${args[@]}"
+
+      # The same checks CI runs, against the new data, before anything is committed.
+      - name: Run pytest
+        if: steps.update.outputs.outcome == 'updated' && inputs.dry_run != true
+        run: uv run pytest
+      - uses: actions/setup-node@v4
+        if: steps.update.outputs.outcome == 'updated' && inputs.dry_run != true
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Site tests and build
+        if: steps.update.outputs.outcome == 'updated' && inputs.dry_run != true
+        working-directory: site
+        run: |
+          npm ci
+          npm test --if-present
+          npm run build
+
+      - name: Summary
+        if: always() && steps.update.outputs.message != ''
+        env:
+          OUTCOME: ${{ steps.update.outputs.outcome }}
+          MESSAGE: ${{ steps.update.outputs.message }}
+        run: |
+          {
+            echo "**Outcome:** $OUTCOME${{ inputs.dry_run == true && ' (dry run)' || '' }}"
+            if [[ -f "$MESSAGE" ]]; then echo; echo '```'; cat "$MESSAGE"; echo '```'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and push data/
+        id: commit
+        if: (steps.update.outputs.outcome == 'updated' || steps.update.outputs.outcome == 'keepalive') && inputs.dry_run != true
+        env:
+          MESSAGE: ${{ steps.update.outputs.message }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -F "$MESSAGE"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy the site
+        if: steps.update.outputs.outcome == 'updated' && steps.commit.outputs.pushed == 'true' && github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
+
+      - name: Open an issue
+        if: failure() && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.update.outputs.tag }}
+          WORK: ${{ steps.update.outputs.work }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Data update failed: F1DB ${TAG:-release}"
+          body="$RUNNER_TEMP/issue.md"
+          {
+            echo "The scheduled update stopped and committed nothing. Run: $RUN_URL"
+            echo
+            if [[ -f "$WORK/error.txt" ]]; then echo '```'; cat "$WORK/error.txt"; echo '```'; fi
+            if [[ -f "$WORK/data/VALIDATION.md" ]]; then
+              echo "<details><summary>Validation report</summary>"; echo
+              cat "$WORK/data/VALIDATION.md"; echo; echo "</details>"
+            fi
+            echo
+            echo "Fix the config or add an override, rebuild with \`uv run python -m pipeline.build --tag ${TAG}\`, and commit data/. Or re-run the workflow once F1DB is fixed."
+          } > "$body"
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --body-file "$body"
+          else
+            gh issue create --title "$title" --body-file "$body"
+          fi
