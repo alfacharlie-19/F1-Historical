@@ -40,8 +40,16 @@
       : "",
   );
 
-  // Track outlines are drawn in a 1000-unit box (see pipeline/track_maps.py).
-  const PAD = 40, TICK = 32;
+  // Track outlines are drawn in a 1000-unit box (see pipeline/track_maps.py). Every map gets the
+  // same fixed slot so nothing moves between races. Each track is scaled to cover about the same
+  // area (capped by the slot), so a long thin layout doesn't dwarf a compact one, and sits against
+  // the slot's right edge, in line with the page.
+  const SLOT_W = 260, SLOT_H = 156, INSET = 8, MAX_AREA = 24000, TICK = 32;
+  function mapView([w, h]) {
+    const s = Math.min((SLOT_W - 2 * INSET) / w, (SLOT_H - 2 * INSET) / h, Math.sqrt(MAX_AREA / (w * h)));
+    const vw = SLOT_W / s, vh = SLOT_H / s;
+    return `${w + INSET / s - vw} ${h / 2 - vh / 2} ${vw} ${vh}`;
+  }
 
   const gained = (a, b) => (a == null || b == null ? null : a - b);
   function delta(n) {
@@ -150,8 +158,8 @@
       </div>
       {#if race.map}
         {@const m = race.map}
-        <figure class="map drawn">
-          <svg viewBox={`${-PAD} ${-PAD} ${m.view[0] + 2 * PAD} ${m.view[1] + 2 * PAD}`} role="img"
+        <div class="map">
+          <svg viewBox={mapView(m.view)} role="img"
                aria-label={`Track map of ${race.circuit.full_name} as raced in ${year}${m.start ? ", start/finish line marked" : ""}`}>
             <path d={m.d} />
             {#if m.start}
@@ -159,14 +167,7 @@
                     x2={m.start[0] + m.dir[1] * TICK} y2={m.start[1] - m.dir[0] * TICK} />
             {/if}
           </svg>
-          <figcaption class="note">
-            Outline from {m.source === "fastf1" ? "FastF1 timing data" : "f1-circuits"}.
-          </figcaption>
-        </figure>
-      {:else}
-        <aside class="map" aria-label="Track map">
-          <p class="note">No map for this layout yet.</p>
-        </aside>
+        </div>
       {/if}
     </div>
 
@@ -292,26 +293,25 @@
     .nav { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; }
     .nav select { min-width: 0; width: 100%; }
   }
-  .head { display: flex; justify-content: space-between; align-items: stretch; gap: 16px; flex-wrap: wrap; padding: 20px 0 16px; }
+  /* Title and map sit in fixed columns, so a long name wraps inside the title column instead of
+     pushing the map down, and the header is at least as tall as the map slot with or without a map. */
+  .head {
+    display: grid; grid-template-columns: minmax(0, 1fr) 260px; align-items: start; gap: 16px 24px;
+    min-height: calc(156px + 36px); padding: 20px 0 16px; /* map slot plus padding (border-box) */
+  }
   .title { min-width: 0; }
   .crumb { margin: 8px 0 0; color: var(--text-2); font-weight: 500; }
   h1 .fi { font-size: 0.8em; margin-right: 12px; }
   .sub { color: var(--text-2); margin: 6px 0 0; }
   .meta { color: var(--text-3); font-size: 0.88rem; margin: 4px 0 0; }
-  .map {
-    flex: 0 0 340px; min-height: 140px; display: flex; align-items: center; justify-content: center;
-    border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 16px; text-align: center;
-  }
-  .map .note { margin: 0; }
-  .map.drawn {
-    margin: 0; flex-direction: column; gap: 8px; border: 1px solid var(--line);
-    background: var(--surface); padding: 14px 16px 10px;
-  }
-  .map svg { width: 100%; height: 180px; display: block; }
+  .map { grid-column: 2; grid-row: 1; }
+  .map svg { width: 260px; height: 156px; display: block; }
   .map path { fill: none; stroke: var(--text); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .map .start { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-  .map figcaption { margin: 0; font-size: 0.78rem; }
-  @media (max-width: 720px) { .map { flex-basis: 100%; min-height: 0; padding: 12px; } }
+  @media (max-width: 720px) {
+    .head { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .map { grid-column: 1; grid-row: 2; }
+  }
   .tabs { margin-bottom: 14px; }
   /* The classification needs the full width; the side cards sit in a row beneath it. */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }

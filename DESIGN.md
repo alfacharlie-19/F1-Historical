@@ -289,7 +289,7 @@ Flow bands are 62% opaque, rising to 95% on hover while the rest drop to 14%. No
 
 ### Track maps
 
-Race pages show the outline of the layout raced that year in a flat card beside the title: a 3px Ink line with round joins, 180px tall, and a short 2.5px Ink tick across the track at the start/finish line where the source gives one. Timing Red stays for selection, so the tick is Ink. A one-line 0.78rem Ink Tertiary caption names the outline's source. A layout with no outline keeps the dashed placeholder box with the note "No map for this layout yet."
+Race pages show the outline of the layout raced that year in a fixed 260×156 slot to the right of the title, drawn straight on Paper with no card, border or caption. The header is a two-column grid, so a long race name wraps inside the title column and the map sits in the same place on every race; the header is never shorter than the map slot, so the results start at the same height with or without a map. Each outline is scaled to cover about the same area (24,000 px², capped by the slot) and sits against the slot's right edge. The line is 3px Ink with round joins, with a short 2.5px Ink tick across the track at the start/finish line where the source gives one. Timing Red stays for selection, so the tick is Ink. Sources are credited in the site footer. A layout with no outline shows nothing in the slot. On phones the map stacks under the title.
 
 ### Tags
 Small inline labels (0.75rem, 500 weight, 3px radius, Control Rule border, Ink Secondary). The current variant fills with Timing Red.
