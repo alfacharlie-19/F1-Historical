@@ -211,5 +211,5 @@
   .pages .name { font-weight: 700; font-stretch: 112%; font-size: 1.05rem; }
   .pages .blurb { color: var(--text-2); font-size: 0.9rem; }
   .pages li.later .name { color: var(--text-2); }
-  .pages .tag { margin-left: 6px; font-stretch: 100%; font-weight: 500; }
+  .pages .tag { margin-left: 6px; font-stretch: 108%; font-weight: 650; }
 </style>
