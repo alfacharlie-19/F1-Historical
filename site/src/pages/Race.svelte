@@ -180,19 +180,23 @@
       </figure>
     </div>
 
+    <!-- The session switch always takes its row, empty when there was no sprint, so the page
+         below starts at the same height on every race. -->
+    <div class="tabs">
+      {#if race.results.sprint.length}
+        <div class="seg" role="tablist">
+          <button role="tab" aria-pressed={session === "race"} aria-selected={session === "race"} onclick={() => setQuery({ s: undefined })}>Grand Prix</button>
+          <button role="tab" aria-pressed={session === "sprint"} aria-selected={session === "sprint"} onclick={() => setQuery({ s: "sprint" })}>Sprint</button>
+        </div>
+      {/if}
+    </div>
+
     {#if !race.completed}
       <div class="card">
         <h2>Not Run Yet</h2>
         <p>This race is scheduled for {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}{race.time ? ` at ${race.time} UTC` : ""}.{race.sprint ? " It's a sprint weekend." : ""} Results appear after the next data update.</p>
       </div>
     {:else}
-      {#if race.results.sprint.length}
-        <div class="seg tabs" role="tablist">
-          <button role="tab" aria-pressed={session === "race"} aria-selected={session === "race"} onclick={() => setQuery({ s: undefined })}>Grand Prix</button>
-          <button role="tab" aria-pressed={session === "sprint"} aria-selected={session === "sprint"} onclick={() => setQuery({ s: "sprint" })}>Sprint</button>
-        </div>
-      {/if}
-
       <div class="layout">
         <section class="card results">
           <div class="section-head">
@@ -263,6 +267,26 @@
               <p class="note"><a href={href(["season", year], { r: race.round })}>Full standings after round {race.round}</a></p>
             </section>
           {/if}
+          {#if race.impact_teams?.length}
+            <section class="card">
+              <h3>Constructors' Championship After This Round</h3>
+              <table class="impact">
+                <thead><tr><th class="num">Pos</th><th>Team</th><th class="num">Pts</th><th class="num">+</th></tr></thead>
+                <tbody>
+                  {#each race.impact_teams as m}
+                    {@const mv = m.pos_before ? m.pos_before - m.pos : null}
+                    <tr>
+                      <td class="num">{m.pos} <span class="delta" class:up={mv > 0} class:down={mv < 0}>{mv ? delta(mv) : ""}</span></td>
+                      <td><span class="swatch" style:background={team(m.id).color}></span>{team(m.id).label}</td>
+                      <td class="num strong">{fmtPts(m.points)}</td>
+                      <td class="num dim">{m.points - m.points_before ? `+${fmtPts(m.points - m.points_before)}` : ""}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+              <p class="note"><a href={href(["season", year], { c: "constructor", r: race.round })}>Full standings after round {race.round}</a></p>
+            </section>
+          {/if}
           {#if retired.length}
             <section class="card">
               <h3>Retirements and Other Non-Finishers</h3>
@@ -329,7 +353,8 @@
     .circuit { width: 100%; flex-direction: row; align-items: center; text-align: left; gap: 16px; }
     .circuit svg { width: 160px; height: 96px; flex: none; order: 1; }
   }
-  .tabs { margin-bottom: 14px; }
+  /* Same height as .seg, so the row holds its space when there's no sprint switch. */
+  .tabs { display: flex; min-height: 38px; margin-bottom: 14px; }
   /* The classification needs the full width; the side cards sit in a row beneath it. */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
