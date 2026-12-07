@@ -169,13 +169,13 @@
         <figcaption>
           <strong>{race.circuit.full_name}</strong>
           <span>{race.circuit.place}, {race.circuit.country}</span>
-          {#if race.laps || race.circuit.type === "STREET" || race.indy}
-            <span class="facts">
-              {#if race.laps}{lapLine}{/if}
-              {#if race.circuit.type === "STREET"}<span class="tag">Street circuit</span>{/if}
-              {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
-            </span>
-          {/if}
+          {#if race.laps}<span class="facts">{lapLine}</span>{/if}
+          <!-- Markers get a row of their own that is always there, empty on most circuits, so a
+               street circuit's tag doesn't wrap the lap line or make the header taller. -->
+          <span class="tags">
+            {#if race.circuit.type === "STREET"}<span class="tag">Street circuit</span>{/if}
+            {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
+          </span>
         </figcaption>
       </figure>
     </div>
@@ -347,7 +347,8 @@
   figcaption { display: flex; flex-direction: column; gap: 1px; margin-top: 6px; font-size: 0.82rem; color: var(--text-3); line-height: 1.35; }
   figcaption strong { color: var(--text); font-weight: 600; font-size: 0.88rem; }
   .facts { font-variant-numeric: tabular-nums; }
-  .facts .tag { margin-left: 6px; }
+  .tags { display: flex; gap: 6px; justify-content: end; min-height: 20px; margin-top: 3px; }
+  @media (max-width: 720px) { .tags { justify-content: start; } }
   @media (max-width: 720px) {
     .head { grid-template-columns: minmax(0, 1fr); }
     .circuit { width: 100%; flex-direction: row; align-items: center; text-align: left; gap: 16px; }
