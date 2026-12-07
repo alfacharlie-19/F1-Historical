@@ -308,8 +308,8 @@
           <div class="section-head">
             <h2>Start to Finish<Info>Each row is one driver, ordered by result. The line runs from the grid slot to the finishing position, so a line pointing right means places gained. A square start is a pit-lane start. The column on the right is places gained, or why the car didn't finish.</Info></h2>
             <span class="note key">
-              <span class="k start"></span> start <span class="k fin"></span> finish
-              {#if hasQuali}<span class="k pen"></span> qualifying, where it differs from the grid{/if}
+              <span class="ki"><span class="k start"></span> start</span> <span class="ki"><span class="k fin"></span> finish</span>
+              {#if hasQuali}<span class="ki"><span class="k pen"></span> qualifying, where it differs from the grid</span>{/if}
             </span>
           </div>
           <Chart label="Qualifying, grid and finishing positions" make={positionsChart} />
@@ -370,7 +370,8 @@
   .ret .why { color: var(--text-3); font-size: 0.82rem; padding-left: 12px; }
   .impact { font-size: 0.85rem; }
   .impact td, .impact th { padding: 5px 6px; }
-  .key { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+  .ki { display: inline-flex; align-items: center; gap: 6px; }
   .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
   .k.start { border: 2px solid var(--text-2); }
   .k.fin { background: var(--text-2); width: 12px; height: 12px; }

@@ -10,7 +10,6 @@
   import Eras from "./pages/Eras.svelte";
   import AllTime from "./pages/AllTime.svelte";
   import HeadToHead from "./pages/HeadToHead.svelte";
-  import Scenarios from "./pages/Scenarios.svelte";
   import Later from "./pages/Later.svelte";
   import { PAGES } from "./lib/pages.js";
 
@@ -32,8 +31,8 @@
     <a class="brand" href="#/"><svg class="mark" viewBox="0 0 153 100" aria-hidden="true"><path d="M0 100h30l26.93-74h-30zM52 100h30l36.4-100h-30zM104 100h30l18.93-52h-30z" /></svg>F1 Historical</a>
     <button class="menu btn" aria-expanded={menuOpen} aria-controls="nav" onclick={() => (menuOpen = !menuOpen)}>Menu</button>
     <nav id="nav" class:open={menuOpen} aria-label="Pages">
-      {#each PAGES as p}
-        <a href={`#/${p.id}`} aria-current={page === p.id ? "page" : undefined} class:later={p.later}>{p.label}</a>
+      {#each PAGES.filter((p) => !p.later) as p}
+        <a href={`#/${p.id}`} aria-current={page === p.id ? "page" : undefined}>{p.label}</a>
       {/each}
     </nav>
   </div>
@@ -60,8 +59,6 @@
     <AllTime {index} />
   {:else if page === "head-to-head"}
     <HeadToHead {index} />
-  {:else if page === "scenarios"}
-    <Scenarios {index} />
   {:else}
     <Later page={PAGES.find((p) => p.id === page)} />
   {/if}
@@ -104,7 +101,6 @@
   }
   nav a:hover { color: var(--text); background: var(--surface-2); }
   nav a[aria-current="page"] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
-  nav a.later { color: var(--text-3); }
   .menu { display: none; margin-left: auto; text-decoration: none; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0 12px; }
   @media (max-width: 820px) {
     .menu { display: block; }
