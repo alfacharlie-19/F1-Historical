@@ -283,16 +283,22 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                     "gap_laps", "qualifying", "grid", "grid_text", "pit_lane_start", "pole",
                     "fastest_lap", "points", "shared_car")}
 
-            impact = []
-            drows = st_by_season.get((season, "driver"), [])
-            after = {x["competitor_id"]: x for x in drows if x["round"] == r["round"]}
-            before = {x["competitor_id"]: x for x in drows if x["round"] == r["round"] - 1}
-            for cid, a in sorted(after.items(), key=lambda kv: kv[1]["position"] or 999)[:10]:
-                b = before.get(cid)
-                impact.append({"id": cid, "pos": a["position"], "points": a["points"],
-                               "pos_before": b["position"] if b else None,
-                               "points_before": b["points"] if b else 0})
-                race_drv.add(cid)
+            def title_impact(champ, ids):
+                """Top 10 of a championship after this round, with where they stood before it."""
+                out = []
+                rows = st_by_season.get((season, champ), [])
+                after = {x["competitor_id"]: x for x in rows if x["round"] == r["round"]}
+                before = {x["competitor_id"]: x for x in rows if x["round"] == r["round"] - 1}
+                for cid, a in sorted(after.items(), key=lambda kv: kv[1]["position"] or 999)[:10]:
+                    b = before.get(cid)
+                    out.append({"id": cid, "pos": a["position"], "points": a["points"],
+                                "pos_before": b["position"] if b else None,
+                                "points_before": b["points"] if b else 0})
+                    ids.add(cid)
+                return out
+
+            impact = title_impact("driver", race_drv)
+            impact_teams = title_impact("constructor", race_team)
 
             _write(site / "race" / f"{season}-{r['round']:02d}.json", {
                 "season": season, "round": r["round"], "rounds_total": len(srows),
@@ -313,6 +319,7 @@ def run(con: duckdb.DuckDBPyConnection, out: Path, manifest: dict) -> None:
                     "sprint": [rowify(x) for x in res if x["session"] == "sprint"],
                 },
                 "impact": impact,
+                "impact_teams": impact_teams,
                 "drivers": {d: driver_info(d) for d in sorted(race_drv)},
                 "teams": {t: team_info(t, season) for t in sorted(race_team)},
             })
