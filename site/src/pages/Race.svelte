@@ -169,15 +169,26 @@
         <figcaption>
           <strong>{race.circuit.full_name}</strong>
           <span>{race.circuit.place}, {race.circuit.country}</span>
-          {#if race.laps || race.circuit.type === "STREET" || race.indy}
-            <span class="facts">
-              {#if race.laps}{lapLine}{/if}
-              {#if race.circuit.type === "STREET"}<span class="tag">Street circuit</span>{/if}
-              {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
-            </span>
-          {/if}
+          {#if race.laps}<span class="facts">{lapLine}</span>{/if}
+          <!-- Markers get a row of their own that is always there, empty on most circuits, so a
+               street circuit's tag doesn't wrap the lap line or make the header taller. -->
+          <span class="tags">
+            {#if race.circuit.type === "STREET"}<span class="tag">Street circuit</span>{/if}
+            {#if race.indy}<span class="tag">Indianapolis 500</span>{/if}
+          </span>
         </figcaption>
       </figure>
+    </div>
+
+    <!-- The session switch always takes its row, empty when there was no sprint, so the page
+         below starts at the same height on every race. -->
+    <div class="tabs">
+      {#if race.results.sprint.length}
+        <div class="seg" role="tablist">
+          <button role="tab" aria-pressed={session === "race"} aria-selected={session === "race"} onclick={() => setQuery({ s: undefined })}>Grand Prix</button>
+          <button role="tab" aria-pressed={session === "sprint"} aria-selected={session === "sprint"} onclick={() => setQuery({ s: "sprint" })}>Sprint</button>
+        </div>
+      {/if}
     </div>
 
     {#if !race.completed}
@@ -186,13 +197,6 @@
         <p>This race is scheduled for {fmtDate(race.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}{race.time ? ` at ${race.time} UTC` : ""}.{race.sprint ? " It's a sprint weekend." : ""} Results appear after the next data update.</p>
       </div>
     {:else}
-      {#if race.results.sprint.length}
-        <div class="seg tabs" role="tablist">
-          <button role="tab" aria-pressed={session === "race"} aria-selected={session === "race"} onclick={() => setQuery({ s: undefined })}>Grand Prix</button>
-          <button role="tab" aria-pressed={session === "sprint"} aria-selected={session === "sprint"} onclick={() => setQuery({ s: "sprint" })}>Sprint</button>
-        </div>
-      {/if}
-
       <div class="layout">
         <section class="card results">
           <div class="section-head">
@@ -263,6 +267,26 @@
               <p class="note"><a href={href(["season", year], { r: race.round })}>Full standings after round {race.round}</a></p>
             </section>
           {/if}
+          {#if race.impact_teams?.length}
+            <section class="card">
+              <h3>Constructors' Championship After This Round</h3>
+              <table class="impact">
+                <thead><tr><th class="num">Pos</th><th>Team</th><th class="num">Pts</th><th class="num">+</th></tr></thead>
+                <tbody>
+                  {#each race.impact_teams as m}
+                    {@const mv = m.pos_before ? m.pos_before - m.pos : null}
+                    <tr>
+                      <td class="num">{m.pos} <span class="delta" class:up={mv > 0} class:down={mv < 0}>{mv ? delta(mv) : ""}</span></td>
+                      <td><span class="swatch" style:background={team(m.id).color}></span>{team(m.id).label}</td>
+                      <td class="num strong">{fmtPts(m.points)}</td>
+                      <td class="num dim">{m.points - m.points_before ? `+${fmtPts(m.points - m.points_before)}` : ""}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+              <p class="note"><a href={href(["season", year], { c: "constructor", r: race.round })}>Full standings after round {race.round}</a></p>
+            </section>
+          {/if}
           {#if retired.length}
             <section class="card">
               <h3>Retirements and Other Non-Finishers</h3>
@@ -284,8 +308,8 @@
           <div class="section-head">
             <h2>Start to Finish<Info>Each row is one driver, ordered by result. The line runs from the grid slot to the finishing position, so a line pointing right means places gained. A square start is a pit-lane start. The column on the right is places gained, or why the car didn't finish.</Info></h2>
             <span class="note key">
-              <span class="k start"></span> start <span class="k fin"></span> finish
-              {#if hasQuali}<span class="k pen"></span> qualifying, where it differs from the grid{/if}
+              <span class="ki"><span class="k start"></span> start</span> <span class="ki"><span class="k fin"></span> finish</span>
+              {#if hasQuali}<span class="ki"><span class="k pen"></span> qualifying, where it differs from the grid</span>{/if}
             </span>
           </div>
           <Chart label="Qualifying, grid and finishing positions" make={positionsChart} />
@@ -323,13 +347,15 @@
   figcaption { display: flex; flex-direction: column; gap: 1px; margin-top: 6px; font-size: 0.82rem; color: var(--text-3); line-height: 1.35; }
   figcaption strong { color: var(--text); font-weight: 600; font-size: 0.88rem; }
   .facts { font-variant-numeric: tabular-nums; }
-  .facts .tag { margin-left: 6px; }
+  .tags { display: flex; gap: 6px; justify-content: end; min-height: 20px; margin-top: 3px; }
+  @media (max-width: 720px) { .tags { justify-content: start; } }
   @media (max-width: 720px) {
     .head { grid-template-columns: minmax(0, 1fr); }
     .circuit { width: 100%; flex-direction: row; align-items: center; text-align: left; gap: 16px; }
     .circuit svg { width: 160px; height: 96px; flex: none; order: 1; }
   }
-  .tabs { margin-bottom: 14px; }
+  /* Same height as .seg, so the row holds its space when there's no sprint switch. */
+  .tabs { display: flex; min-height: 38px; margin-bottom: 14px; }
   /* The classification needs the full width; the side cards sit in a row beneath it. */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
@@ -344,7 +370,8 @@
   .ret .why { color: var(--text-3); font-size: 0.82rem; padding-left: 12px; }
   .impact { font-size: 0.85rem; }
   .impact td, .impact th { padding: 5px 6px; }
-  .key { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+  .ki { display: inline-flex; align-items: center; gap: 6px; }
   .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
   .k.start { border: 2px solid var(--text-2); }
   .k.fin { background: var(--text-2); width: 12px; height: 12px; }

@@ -6,7 +6,7 @@
   <div class="card later">
     <h1>{page?.label ?? "Not found"}</h1>
     {#if page}
-      <p>This page isn't built yet. Every other page is ready.</p>
+      <p>This page is future state: it isn't built yet.</p>
     {:else}
       <p>There's no page at this address.</p>
     {/if}

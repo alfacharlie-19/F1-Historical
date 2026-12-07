@@ -86,6 +86,13 @@
             {#if daysTo != null && daysTo >= 0}<span class="tag accent">{daysTo === 0 ? "Today" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>{/if}
           </p>
         </a>
+      {:else if race}
+        <!-- Between seasons there's no next race; the card keeps its place so the board stays balanced. -->
+        <div class="card race off">
+          <h3>Next Race</h3>
+          <p class="big">Off season</p>
+          <p>The {index.current_season} season is over. The {index.current_season + 1} races show here once their calendar is in the data.</p>
+        </div>
       {/if}
     </div>
 
@@ -136,10 +143,18 @@
     <ul class="pages">
       {#each pages as p}
         <li class:later={p.later}>
-          <a href={`#/${p.id}`}>
-            <span class="name">{p.label}{#if p.later} <span class="tag">Coming later</span>{/if}</span>
-            <span class="blurb">{p.blurb}</span>
-          </a>
+          {#if p.later}
+            <!-- Not built yet, so not a link: there's nowhere to go. -->
+            <div class="item">
+              <span class="name">{p.label} <span class="tag">Future state</span></span>
+              <span class="blurb">{p.blurb}</span>
+            </div>
+          {:else}
+            <a class="item" href={`#/${p.id}`}>
+              <span class="name">{p.label}</span>
+              <span class="blurb">{p.blurb}</span>
+            </a>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -174,7 +189,7 @@
   @media (max-width: 640px) { .races { grid-template-columns: 1fr; } }
 
   .race { text-decoration: none; display: block; }
-  .race:hover { border-color: var(--line-strong); }
+  .race:not(.off):hover { border-color: var(--line-strong); }
   .race p { margin: 4px 0 0; color: var(--text-2); }
   .race .big { font-size: 1.75rem; font-weight: 800; font-stretch: 118%; letter-spacing: -0.015em; color: var(--text); margin-top: 6px; }
   .when { display: flex; gap: 8px; align-items: center; }
@@ -206,10 +221,10 @@
   .pages-wrap h2 { padding-bottom: 10px; border-bottom: 1.5px solid var(--text); }
   .pages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 32px; }
   .pages li { border-bottom: 1px solid var(--line); }
-  .pages a { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; text-decoration: none; }
+  .pages .item { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; text-decoration: none; }
   .pages a:hover .name { text-decoration: underline; }
   .pages .name { font-weight: 700; font-stretch: 112%; font-size: 1.05rem; }
   .pages .blurb { color: var(--text-2); font-size: 0.9rem; }
   .pages li.later .name { color: var(--text-2); }
-  .pages .tag { margin-left: 6px; font-stretch: 100%; font-weight: 500; }
+  .pages .tag { margin-left: 6px; font-stretch: 108%; font-weight: 650; }
 </style>

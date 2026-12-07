@@ -73,8 +73,8 @@
         {/each}
         {#if active.races.length > 40}<li class="note">and {active.races.length - 40} more</li>{/if}
       </ul>
-    {:else if noStart}
-      <p class="note">Failed to qualify {noStart} time{noStart === 1 ? "" : "s"}.</p>
+    {:else}
+      <p class="note">Hover or click a band or bar to list its races.{#if noStart} Failed to qualify {noStart} time{noStart === 1 ? "" : "s"}.{/if}</p>
     {/if}
   </div>
 </section>

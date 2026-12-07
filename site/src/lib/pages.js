@@ -6,5 +6,6 @@ export const PAGES = [
   { id: "eras", label: "Eras", blurb: "Champions, leaders and the share of wins by team in each regulation era." },
   { id: "all-time", label: "All-time", blurb: "Leaderboards for wins, poles, podiums and titles, raw or per start." },
   { id: "head-to-head", label: "Head-to-head", blurb: "Two drivers compared: career stats, career arcs and the races they shared." },
-  { id: "scenarios", label: "Scenarios", blurb: "What if a driver wins the next race, or the next three? Pick results and see the standings change." },
+  // Future state: the scenario planner is planned for next season. Out of the nav until then.
+  { id: "scenarios", label: "Scenarios", later: true, blurb: "What if a driver wins the next race, or the next three? Pick results and see the standings change." },
 ];

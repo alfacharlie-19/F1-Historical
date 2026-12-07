@@ -102,6 +102,8 @@
     return scoped.filter((r) => r.results?.some((x) => x && x.s && x.s !== "DNQ" && x.s !== "DNP") || teamFilter);
   });
   const doneRaces = $derived(races.filter((r) => r.completed));
+  // Per-driver results are indexed by completed race; map each round to that index.
+  const resultIdx = $derived(new Map(doneRaces.map((r, i) => [r.round, i])));
 
   function cellClass(x) {
     if (!x || !x.f) return "empty";
@@ -137,43 +139,6 @@
 </script>
 
 <div class="wrap">
-  <div class="head">
-    <div>
-      <h1>{year} season</h1>
-      {#if data}
-        <p class="sub">
-          {#if data.era_name}<span class="era">{data.era_name}.</span>{/if}
-          {data.completed} of {data.rounds_total} rounds run{#if !isFinal && asOfRace}, standings after round {asOf}, {asOfRace.name}{/if}.
-          {#if data.has_drops}<span class="tag">Dropped scores</span>{/if}
-        </p>
-      {/if}
-    </div>
-  </div>
-
-  {#if data && rounds.length}
-    <!-- Leader tiles -->
-    <section class="card tiles" aria-label="Season leaders">
-      {#each tiles as t}
-        <div class="tile">
-          <h3>Most {t.key[0].toUpperCase() + t.key.slice(1)}</h3>
-          {#each [["Driver", t.driver], ["Team", t.team]] as [label, l]}
-            {#if l}
-              <div class="leader">
-                <span class="who">
-                  <span class="lab">{label}</span>
-                  {#if l.rows.length === 0}–{:else if l.rows.length > 2}{l.rows.length} tied{:else}
-                    {#each l.rows as r, i}{i ? " & " : ""}<span class="swatch" style:background={r.color}></span>{r.name}{/each}
-                  {/if}
-                </span>
-                <span class="val num">{l.value}</span>
-              </div>
-            {/if}
-          {/each}
-        </div>
-      {/each}
-    </section>
-  {/if}
-
   <div class="controls card bar" role="group" aria-label="Season filters">
     <label class="field"><span>Era</span>
       <select value={era} onchange={(e) => setEra(e.currentTarget.value)}>
@@ -208,6 +173,43 @@
   </div>
   {#if data && !data.has_constructors}
     <p class="note">There was no constructors' championship before 1958.</p>
+  {/if}
+
+  <div class="head">
+    <div>
+      <h1>{year} season</h1>
+      {#if data}
+        <p class="sub">
+          {#if data.era_name}<span class="era">{data.era_name}.</span>{/if}
+          {data.completed} of {data.rounds_total} rounds run{#if !isFinal && asOfRace}, standings after round {asOf}, {asOfRace.name}{/if}.
+          {#if data.has_drops}<span class="tag">Dropped scores</span>{/if}
+        </p>
+      {/if}
+    </div>
+  </div>
+
+  {#if data && rounds.length}
+    <!-- Leader tiles -->
+    <section class="card tiles" aria-label="Season leaders">
+      {#each tiles as t}
+        <div class="tile">
+          <h3>Most {t.key[0].toUpperCase() + t.key.slice(1)}</h3>
+          {#each [["Driver", t.driver], ["Team", t.team]] as [label, l]}
+            {#if l}
+              <div class="leader">
+                <span class="who">
+                  <span class="lab">{label}</span>
+                  {#if l.rows.length === 0}–{:else if l.rows.length > 2}{l.rows.length} tied{:else}
+                    {#each l.rows as r, i}{i ? " & " : ""}<span class="swatch" style:background={r.color}></span>{#if label === "Driver"}<a href={href(["driver", r.id])}>{r.name}</a>{:else if r.constructor_id}<a href={href(["constructor", r.constructor_id])}>{r.name}</a>{:else}{r.name}{/if}{/each}
+                  {/if}
+                </span>
+                <span class="val num">{l.value}</span>
+              </div>
+            {/if}
+          {/each}
+        </div>
+      {/each}
+    </section>
   {/if}
 
   {#if loadError}
@@ -357,8 +359,8 @@
           <thead>
             <tr>
               <th>Driver</th>
-              {#each doneRaces as r}
-                <th class="rc" class:sel={r.round === asOf}>
+              {#each races as r}
+                <th class="rc" class:sel={r.round === asOf} class:upcoming={!r.completed}>
                   <a href={href(["race", year, r.round])} title={`R${r.round} ${r.name}`}><span class={`fi fi-${r.cc}`}></span><br />{r.round}</a>
                 </th>
               {/each}
@@ -369,10 +371,11 @@
             {#each matrixLimit ? matrixRows.slice(0, 25) : matrixRows as d (d.id)}
               <tr>
                 <td class="who"><span class="swatch" style:background={d.color}></span>{d.short}</td>
-                {#each doneRaces as race, i}
-                  {@const x = d.results?.[i]}
-                  <td class={`cell ${cellClass(x)}`} class:after={race.round > asOf}
-                    title={x ? `${race.name}: ${x.s === "Finished" ? `P${x.f}` : x.s}${x.sp ? `, sprint P${x.sp}` : ""}${x.p ? `, ${fmtPts(x.p)} pts` : ""}${x.q ? ", pole" : ""}${x.fl ? ", fastest lap" : ""}` : race.name}>
+                {#each races as race}
+                  {@const i = resultIdx.get(race.round)}
+                  {@const x = i == null ? null : d.results?.[i]}
+                  <td class={`cell ${cellClass(x)}`} class:after={race.round > asOf} class:upcoming={!race.completed}
+                    title={x ? `${race.name}: ${x.s === "Finished" ? `P${x.f}` : x.s}${x.sp ? `, sprint P${x.sp}` : ""}${x.p ? `, ${fmtPts(x.p)} pts` : ""}${x.q ? ", pole" : ""}${x.fl ? ", fastest lap" : ""}` : race.completed ? race.name : `${race.name}: upcoming`}>
                     {cellText(x)}{#if x?.sp && Number(x.sp) <= 8}<sup>{x.sp}</sup>{/if}
                   </td>
                 {/each}
@@ -392,16 +395,18 @@
 </div>
 
 <style>
-  .head { padding: 32px 0 16px; }
+  .head { padding: 24px 0 16px; }
   .sub { color: var(--text-2); margin: 8px 0 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .bar { padding: 14px 16px; }
+  .bar { padding: 14px 16px; margin-top: 24px; }
   .era { color: var(--text); font-weight: 500; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 20px; padding: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); padding: 0; }
   .tile { padding: 16px 22px 18px; }
   .tile + .tile { border-left: 1px solid var(--line); }
   @media (max-width: 760px) { .tile + .tile { border-left: 0; border-top: 1px solid var(--line); } }
   .leader { display: flex; justify-content: space-between; align-items: flex-end; align-items: last baseline; gap: 8px; margin-top: 10px; }
   .who { font-weight: 500; min-width: 0; }
+  .who a { color: inherit; text-decoration: none; }
+  .who a:hover { text-decoration: underline; }
   .lab { display: block; font-size: 0.8rem; color: var(--text-3); }
   .val { font-size: 2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .chips .add { field-sizing: content; font-size: 0.9rem; font-weight: 650; font-stretch: 100%; height: 30px; }
@@ -431,6 +436,8 @@
     border-right: 2px solid var(--surface); border-radius: 3px;
   }
   td.cell.after { opacity: 0.35; }
+  td.cell.upcoming { opacity: 1; background: color-mix(in srgb, var(--text) 3%, var(--surface)); }
+  .matrix th.rc.upcoming { opacity: 0.5; }
   .cell sup { font-size: 0.62rem; margin-left: 1px; }
   /* One hue, ordinal: win darkest to finished lightest. Retirements are text-only. */
   .cell.win { background: var(--text); color: var(--surface); font-weight: 600; }
@@ -456,5 +463,4 @@
   .calendar tr.upcoming td { color: var(--text-3); }
   .calendar tr.upcoming .gp { color: var(--text-2); }
   @media (max-width: 760px) { .calendar .lo { display: none; } }
-  .tiles + .controls, .tiles ~ .controls { margin-top: 16px; }
 </style>

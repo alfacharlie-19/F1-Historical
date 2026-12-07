@@ -133,6 +133,39 @@
   // Rows without a constructors' title keep an empty slot so the drivers' title tags line up.
   const anyTitle = $derived(inRange.some((s) => s.champion));
   const engines = (s) => [...new Set(s.teams.map((t) => t.engine))].join(", ");
+
+  // ---- season-by-season sorting: newest first on load ----
+  // [key, label, value, first-click direction]. Null values (blank or "–" cells) always sort last;
+  // wins, poles and podiums show zero as a blank cell, so zero counts as empty there.
+  const SEASON_COLS = [
+    ["season", "Season", (s) => s.season, -1],
+    ["engine", "Engine", (s) => engines(s), 1],
+    ["drivers", "Drivers", (s) => s.drivers.map((x) => d.drivers[x.id]?.last ?? name(x.id)).join(", ") || null, 1],
+    ["pos", "Pos", (s) => s.pos ?? null, 1],
+    ["points", "Points", (s) => s.cpoints ?? null, -1],
+    ["wins", "Wins", (s) => s.wins || null, -1],
+    ["poles", "Poles", (s) => s.poles || null, -1],
+    ["podiums", "Podiums", (s) => s.podiums || null, -1],
+    ["races", "Races", (s) => s.races, -1],
+  ];
+  const NUMERIC = new Set(["season", "pos", "points", "wins", "poles", "podiums", "races"]);
+  let seasonSort = $state({ key: "season", dir: -1 });
+  function sortSeasons(k) {
+    if (seasonSort.key === k) seasonSort = { key: k, dir: -seasonSort.dir };
+    else seasonSort = { key: k, dir: SEASON_COLS.find((c) => c[0] === k)[3] };
+  }
+  const seasonRows = $derived.by(() => {
+    const { key, dir } = seasonSort;
+    const val = SEASON_COLS.find((c) => c[0] === key)[2];
+    const cmp = (a, b) => (typeof a === "string" ? a.localeCompare(b) : a - b);
+    return inRange
+      .map((s) => ({ s, v: val(s) }))
+      .sort((a, b) => {
+        if (a.v == null || b.v == null) return (a.v == null) - (b.v == null) || b.s.season - a.s.season;
+        return cmp(a.v, b.v) * dir || b.s.season - a.s.season;
+      })
+      .map((x) => x.s);
+  });
 </script>
 
 <div class="wrap">
@@ -300,10 +333,17 @@
         <div class="table-wrap">
           <table class="seasons">
             <thead>
-              <tr><th>Season</th><th>Engine</th><th>Drivers</th><th class="num">Pos</th><th class="num">Points</th><th class="num">Wins</th><th class="num">Poles</th><th class="num">Podiums</th><th class="num">Races</th></tr>
+              <tr>
+                {#each SEASON_COLS as [k, label]}
+                  {@const on = seasonSort.key === k}
+                  <th class:num={NUMERIC.has(k) && k !== "season"} aria-sort={on ? (seasonSort.dir > 0 ? "ascending" : "descending") : "none"}>
+                    <button class="sort" class:on onclick={() => sortSeasons(k)}>{label}<span class="arrow" aria-hidden="true">{on ? (seasonSort.dir > 0 ? "↑" : "↓") : ""}</span></button>
+                  </th>
+                {/each}
+              </tr>
             </thead>
             <tbody>
-              {#each [...inRange].reverse() as s (s.season)}
+              {#each seasonRows as s (s.season)}
                 <tr onclick={() => pickSeason(s.season)}>
                   <td class="nowrap"><span class="swatch" style:background={s.team.color}></span><button class="link strong" onclick={(e) => { e.stopPropagation(); pickSeason(s.season); }}>{s.season}</button>
                     {#if s.champion}<span class="tag strong">Constructors' title</span>{:else if anyTitle}<span class="tag strong slot" aria-hidden="true">Constructors' title</span>{/if}{#if s.driver_champion}<span class="tag" title={`${name(s.driver_champion)}`}>Drivers' title</span>{/if}{#if s.excluded}<span class="tag">Excluded</span>{/if}</td>
@@ -392,4 +432,7 @@
   .seasons .tag { margin-left: 8px; }
   .seasons .tag.slot { visibility: hidden; }
   .seasons button.link { font-variant-numeric: tabular-nums; }
+  .seasons th button.sort.on { color: var(--text); }
+  .seasons th button.sort .arrow { display: inline-block; width: 1ch; margin-left: 3px; }
+  .seasons th button.sort:hover { color: var(--text); }
 </style>
