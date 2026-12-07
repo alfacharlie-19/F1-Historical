@@ -99,7 +99,9 @@
     if (!data || !asOf) return [];
     const drv = champ === "driver" ? rows : competitorsAsOf(data, "driver", asOf);
     const scoped = teamFilter ? drv.filter((r) => r.teams.some((t) => data.teams[t]?.constructor_id === teamFilter)) : drv;
-    return scoped.filter((r) => r.results?.some((x) => x && x.s && x.s !== "DNQ" && x.s !== "DNP") || teamFilter);
+    // Only drivers who raced by the "standings after" round; later rounds are blank in the grid.
+    const upTo = races.filter((r) => r.completed && r.round <= asOf).length;
+    return scoped.filter((r) => r.results?.slice(0, upTo).some((x) => x && x.s && x.s !== "DNQ" && x.s !== "DNP") || teamFilter);
   });
   const doneRaces = $derived(races.filter((r) => r.completed));
   // Per-driver results are indexed by completed race; map each round to that index.
@@ -360,7 +362,7 @@
             <tr>
               <th>Driver</th>
               {#each races as r}
-                <th class="rc" class:sel={r.round === asOf} class:upcoming={!r.completed}>
+                <th class="rc" class:sel={r.round === asOf} class:upcoming={!r.completed || r.round > asOf}>
                   <a href={href(["race", year, r.round])} title={`R${r.round} ${r.name}`}><span class={`fi fi-${r.cc}`}></span><br />{r.round}</a>
                 </th>
               {/each}
@@ -370,12 +372,14 @@
           <tbody>
             {#each matrixLimit ? matrixRows.slice(0, 25) : matrixRows as d (d.id)}
               <tr>
+                <!-- Rounds after the "standings after" round are left blank, as if not yet run. -->
                 <td class="who"><span class="swatch" style:background={d.color}></span>{d.short}</td>
                 {#each races as race}
-                  {@const i = resultIdx.get(race.round)}
+                  {@const later = !race.completed || race.round > asOf}
+                  {@const i = later ? null : resultIdx.get(race.round)}
                   {@const x = i == null ? null : d.results?.[i]}
-                  <td class={`cell ${cellClass(x)}`} class:after={race.round > asOf} class:upcoming={!race.completed}
-                    title={x ? `${race.name}: ${x.s === "Finished" ? `P${x.f}` : x.s}${x.sp ? `, sprint P${x.sp}` : ""}${x.p ? `, ${fmtPts(x.p)} pts` : ""}${x.q ? ", pole" : ""}${x.fl ? ", fastest lap" : ""}` : race.completed ? race.name : `${race.name}: upcoming`}>
+                  <td class={`cell ${cellClass(x)}`} class:upcoming={later}
+                    title={x ? `${race.name}: ${x.s === "Finished" ? `P${x.f}` : x.s}${x.sp ? `, sprint P${x.sp}` : ""}${x.p ? `, ${fmtPts(x.p)} pts` : ""}${x.q ? ", pole" : ""}${x.fl ? ", fastest lap" : ""}` : !race.completed ? `${race.name}: upcoming` : later ? `${race.name}: after round ${asOf}` : race.name}>
                     {cellText(x)}{#if x?.sp && Number(x.sp) <= 8}<sup>{x.sp}</sup>{/if}
                   </td>
                 {/each}
@@ -435,7 +439,6 @@
     text-align: center; font-variant-numeric: tabular-nums; min-width: 30px; border-bottom: 2px solid var(--surface); color: var(--text);
     border-right: 2px solid var(--surface); border-radius: 3px;
   }
-  td.cell.after { opacity: 0.35; }
   td.cell.upcoming { opacity: 1; background: color-mix(in srgb, var(--text) 3%, var(--surface)); }
   .matrix th.rc.upcoming { opacity: 0.5; }
   .cell sup { font-size: 0.62rem; margin-left: 1px; }
